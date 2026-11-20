@@ -32,5 +32,5 @@ fit_pulse_template.md
 
 Work Notes:
 /Users/L00338853/work/PRad/prad2evviewer/analysis/pyscripts
-plans/plan_waveform.md
+notes/archive/plan_waveform.md
 Commands.md

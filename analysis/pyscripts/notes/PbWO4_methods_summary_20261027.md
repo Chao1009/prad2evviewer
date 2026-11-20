@@ -194,7 +194,7 @@ Energy: B50 matches R3 within errors at H2 and C and is worse at Ta; not promote
 | Iteration | ≤6 passes; windows refit in first 3, then frozen; `--fixed-windows` selects once | PCC:23-45 |
 | Fit pool | exactly one cluster > signal_min (500·kE); seed r < 200 mm; seed E ≥ 200·kE; rectangle out | B:2158, 2400-2412, 1752, 308-325; PCC:560-585 |
 | Fallbacks | never a member → g0; low statistics shrunk to g0; missing in table → g0 | PCC:242, 358-379 |
-| `percrystal_spl` | this fit on the spline-bank dump, `--splits all --fixed-windows` → `output/percrystal_spl/<run>/gains_<run>_all.tsv` ("spl" = spline, inference) | plans/plan_best50_pipeline_20261026.md:28; S:413 |
+| `percrystal_spl` | this fit on the spline-bank dump, `--splits all --fixed-windows` → `output/percrystal_spl/<run>/gains_<run>_all.tsv` ("spl" = spline, inference) | notes/archive/plan_best50_pipeline_20261026.md:28; S:413 |
 | Apply | `--gain-file`: E_cl = Σ g_i E_i | B:2749-2760 |
 | Seed-indexed step | per seed module CB pre-fit, window μ_M ± 2σ_M (`--window-nsigma 2`), g_M = E'(θ_M)/median in window; module excluded if elastic–Møller gap < 3σ_M or n < 30 in window; single pass | B:516-648, 1755, 1794 |
 
@@ -385,15 +385,16 @@ a/b fit, H2 only, SEM-only, 1 dof (S:184-219):
 *Fig. 8. Per-seed-module σ_M/μ_M on the HyCal face for R3 at 2.24 GeV H2 and 3.49 GeV H2 (medians 1.842 % and 1.519 %); colour scales differ between panels.*
 
 ## 9. Open caveats
+> Reviewed 2026-11-19: 2 answered/done, 2 superseded, 3 still open (open ones collected in notes/open_questions_20261119.md).
 
-- Gains and R3 hybrid maps are in-sample; held-out gains: 0.01–0.02 pp smaller (S:541).
-- Gains not refit after position correction (S:542).
-- Peak-yield ratio R2/R1 = 0.986 at 0.73 GeV not investigated (S:543).
+- Gains and R3 hybrid maps are in-sample; held-out gains: 0.01–0.02 pp smaller (S:541). [superseded 2026-11-12: notes/plan_energy_resolution_improvement_20261112.md Decisions D3 "Anything fitted on data (gains, maps, refinement, NL, tuned cuts) is judged on the out-of-sample"]
+- Gains not refit after position correction (S:542). [open 2026-11-19 -> notes/open_questions_20261119.md]
+- Peak-yield ratio R2/R1 = 0.986 at 0.73 GeV not investigated (S:543). [open 2026-11-19 -> notes/open_questions_20261119.md]
 - Ta has ≈16 calibrated modules per split (S:546). No Ta run reaches N > 1000 in any module on its own (RM), so per-run module medians do not exist.
 - Ta per-run R3 legacy values agree within 1 SE (§8); per-run R1/R2 values were not extracted (RS).
-- Gate W not re-selected on R3; Ta rescan deferred (S:582).
-- Hybrid map code uncommitted (S:547, 592).
+- Gate W not re-selected on R3; Ta rescan deferred (S:582). [superseded 2026-11-13: notes/plan_energy_resolution_improvement_20261112.md Log 2026-11-13 "P17: done" (Ta gate 8 -> 4 ns, calibrated gate P15)]
+- Hybrid map code uncommitted (S:547, 592). [done 2026-11-19: position_corr.py is tracked and unmodified (git log -S poly8: 3566071)]
 - B uses SimpleProfile, production uses Geant4 profiles; docs clustering constants disagree with the JSON in three places (S:134, 145-149).
-- C++ deconvolver still two-τ; spline and best-50 banks not in C++ (S:566).
-- Possible ±0.4% sub-sample-phase bias of the MF energy, measured with the production (R3) bank on best-50 candidates; untested reading (S:92; N25:881).
+- C++ deconvolver still two-τ; spline and best-50 banks not in C++ (S:566). [open 2026-11-19 -> notes/open_questions_20261119.md]
+- Possible ±0.4% sub-sample-phase bias of the MF energy, measured with the production (R3) bank on best-50 candidates; untested reading (S:92; N25:881). [answered 2026-11-13: notes/plan_energy_resolution_improvement_20261112.md Log 2026-11-13 "P10: done; D5 PHASE_CORR=False worsens"]
 - Split count: 118 vs 119 disagreement (S:602).

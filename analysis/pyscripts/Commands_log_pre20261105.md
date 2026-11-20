@@ -67,6 +67,7 @@ the physics window. Runs 024590/025320/024512 = 0.7/2.2/3.5 GeV beam energies.
 ---
 
 ## Diagnostics
+> Reviewed 2026-11-19: 0 answered/done, 0 superseded, 2 still open (the two key questions of the compare_templates run; open ones collected in notes/open_questions_20261119.md).
 
 **Peaks-per-channel distribution (three denominators + event-level pile-up):**
 ```bash
@@ -93,7 +94,7 @@ Compares PbWO4 tau_r/tau_f across all 9 height cuts x 7 t0 cuts x 3 energies
 (0.7/2.2/3.5 GeV). Missing cells show "—". Produces vs-energy, vs-hmin, and
 vs-t0min plots. Key questions: (1) does tau_r drop at high height-min
 (900-1500 ADC) indicating PMT saturation? (2) is tau_r energy-independent
-at fixed amplitude cut?
+at fixed amplitude cut? [open 2026-11-19 -> notes/open_questions_20261119.md]
 
 ---
 

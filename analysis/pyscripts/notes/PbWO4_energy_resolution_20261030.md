@@ -108,17 +108,18 @@ Decomposition of 20–50 ADC bad fits, pooled (bad 34.0 % of 976,750 pulses; `X/
 - **Correction to an earlier statement in this study:** "bad fits are ~40 % low in amplitude" holds only for out-of-cluster crosstalk. Bad non-members have amp/h 0.50–0.60 (1.00 at 0.73 GeV), bad members 0.99–1.03, and all bad hits together a median of 0.93.
 
 ## 7. Open items
+> Reviewed 2026-11-19: 1 answered/done, 3 superseded, 2 still open (open ones collected in notes/open_questions_20261119.md).
 
-- **0.73 GeV CB excess:** +0.273 ± 0.017 pp of the CB rise over R4 is not attributed (§4). Needs an ablation at 0.73 GeV.
-- **0.73 GeV CB vs Gaussian:** still open (20261029 §8). §4 shows the Gaussian gain there is mostly a cut artefact.
-- **Noise model:** refit with a larger model term to test the normal-shaped bad fits (§6).
-- **Crosstalk:** cross-crate coupling path and cross-crate k (§6).
-- **Coverage:** the §6 study has no Ta split.
-- **Data consistency:** 2.6 % of cluster members (32,963 of 1,268,754) have member_e and e_mev differing by more than 10⁻³ MeV, up to about 43 MeV (`q56_amp.txt`, `q56_energy.txt`). Cause not investigated.
+- **0.73 GeV CB excess:** +0.273 ± 0.017 pp of the CB rise over R4 is not attributed (§4). Needs an ablation at 0.73 GeV. [superseded 2026-11-13: notes/plan_energy_resolution_improvement_20261112.md Log 2026-11-13 "P1 closed with the 0.088 pp residual named"]
+- **0.73 GeV CB vs Gaussian:** still open (20261029 §8). §4 shows the Gaussian gain there is mostly a cut artefact. [answered 2026-11-12: notes/plan_energy_resolution_improvement_20261112.md Risks "0.73 GeV CB and Gaussian widths disagree"]
+- **Noise model:** refit with a larger model term to test the normal-shaped bad fits (§6). [open 2026-11-19 -> notes/open_questions_20261119.md]
+- **Crosstalk:** cross-crate coupling path and cross-crate k (§6). [superseded 2026-11-12: notes/plan_energy_resolution_improvement_20261112.md Scope Notes "crosstalk correction (< 0.03 pp"]
+- **Coverage:** the §6 study has no Ta split. [superseded 2026-11-12: notes/plan_energy_resolution_improvement_20261112.md Scope Notes "crosstalk correction (< 0.03 pp"]
+- **Data consistency:** 2.6 % of cluster members (32,963 of 1,268,754) have member_e and e_mev differing by more than 10⁻³ MeV, up to about 43 MeV (`q56_amp.txt`, `q56_energy.txt`). Cause not investigated. [open 2026-11-19 -> notes/open_questions_20261119.md]
 
 ## 8. R6: C++ energy-bias correction in place of the Python position map
 
-R6 is the R5nr recipe (refine off) with `--pos-corr` removed and the C++ `energy_bias_correction` enabled per job through `output/energy_bias_20261028/tools/eb_wrap.py --carry --energy-bias`. No global default, `database/` file or C++ file changed. Plan: `plans/plan_r6_20261030.md`; outputs: `output/r6_20261030/` (tables in `tables/`). Evaluation: 41 reference splits, Δ = arm − R5nr in pp (CB core σ headline), paired per split, mean ± SE, Ta per run.
+R6 is the R5nr recipe (refine off) with `--pos-corr` removed and the C++ `energy_bias_correction` enabled per job through `output/energy_bias_20261028/tools/eb_wrap.py --carry --energy-bias`. No global default, `database/` file or C++ file changed. Plan: `notes/archive/plan_r6_20261030.md`; outputs: `output/r6_20261030/` (tables in `tables/`). Evaluation: 41 reference splits, Δ = arm − R5nr in pp (CB core σ headline), paired per split, mean ± SE, Ta per run.
 
 **Arms.** `nopos` (R5nr minus `--pos-corr`), `r6db` (repo `database/energy_bias` tables), `r6rd` (tables re-derived on the R5nr gains, zero mean per module; the R6 candidate), `r6rd_ho` (same, derived without the 41 reference splits). Ta uses the pooled 2.24 GeV H2 grid.
 

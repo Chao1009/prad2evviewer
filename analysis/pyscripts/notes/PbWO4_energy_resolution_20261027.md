@@ -2,7 +2,7 @@
 
 **Date:** 2026-10-27
 **Branch:** `waveform_jz` (HEAD `3566071`; everything since is uncommitted, as in 20261026 §1.2)
-**Plan:** `analysis/pyscripts/plans/plan_best50_pipeline_20261026.md` (S2, S3, S4 module medians; outputs moved to the paths below)
+**Plan:** `analysis/pyscripts/notes/archive/plan_best50_pipeline_20261026.md` (S2, S3, S4 module medians; outputs moved to the paths below)
 **Previous notes:** `analysis/pyscripts/notes/PbWO4_energy_resolution_20261026.md` (§8 bank, §9 reduced pipeline), `analysis/pyscripts/notes/PbWO4_energy_resolution_summary.md` (§4 R3)
 
 Paths are relative to `analysis/pyscripts/` in `/Users/L00338853/work/PRad/prad2evviewer` unless they start with `prad2dec/` (repo root). σ/E, preferred fit, legacy/gated, Δ in pp and the run-type names are as in the summary note; ±2σ Gaussian. R3 = `output/resolution_fit_20261026/r3_splits` (summary §4). B50 = the best-50 bank `output/templates_spline_best50_20261026/` (20261026 §8).
@@ -70,12 +70,13 @@ Per-split uncertainty σ_Δ = the split-to-split SD of the paired Δ within the 
 B50 σ_t per module and per cluster: 20261026 §9.4 (`output/best50_20261026/compare/`); the per-cluster arm there used the `percrystal_spl` gains.
 
 ## 3. Caveats and open items
+> Reviewed 2026-11-19: 1 answered/done, 1 superseded, 1 still open (open ones collected in notes/open_questions_20261119.md).
 
 | Item | Detail |
 |---|---|
-| Ta weight | Ta is "reported, not interpreted" in the summary (≈ 16 calibrated modules per split, 8 modules in the median). The non-promotion rests on Ta alone. If Ta is excluded from the grading, B50 qualifies as equal at the four H2/C run types; that is a user decision. |
-| Ta gated vs legacy | The Ta Δ is larger on the gated path (+0.078) than on legacy (+0.031); B50 Ta gated is 1.956 vs legacy 2.010, R3 1.878 vs 1.978. Not investigated. |
-| In-sample | B50 gains and the R3 hybrid maps are both fitted on the splits they are applied to; the maps were fitted on R3 (production-bank) energies and not refitted for B50. |
+| Ta weight | Ta is "reported, not interpreted" in the summary (≈ 16 calibrated modules per split, 8 modules in the median). The non-promotion rests on Ta alone. If Ta is excluded from the grading, B50 qualifies as equal at the four H2/C run types; that is a user decision. [answered 2026-10-28: notes/PbWO4_energy_resolution_summary.md 5.1 "adopted as R4 (10-28)"] |
+| Ta gated vs legacy | The Ta Δ is larger on the gated path (+0.078) than on legacy (+0.031); B50 Ta gated is 1.956 vs legacy 2.010, R3 1.878 vs 1.978. Not investigated. [open 2026-11-19 -> notes/open_questions_20261119.md] |
+| In-sample | B50 gains and the R3 hybrid maps are both fitted on the splits they are applied to; the maps were fitted on R3 (production-bank) energies and not refitted for B50. [superseded 2026-11-12: notes/plan_energy_resolution_improvement_20261112.md Decisions D3 "Anything fitted on data (gains, maps, refinement, NL, tuned cuts) is judged on the out-of-sample"] |
 | Not changed (§2) | Summary note, `database/`, code, `plans/`. The plan checkboxes of `plan_best50_pipeline_20261026.md` S2–S4 are not ticked (outputs live under the paths of this note, not `output/best50_20261026/`). |
 
 ## 4. How to run
@@ -163,6 +164,7 @@ E ≥ 500 MeV (e500):
 The per-module ratios (cfd_f/cfd_0.5, cfd_f/MF, lin_f/MF) are in the same file; the per-module values in `sigma_t_modules.tsv`; the curves in `cfd_scan.pdf`.
 
 ### 5.4 Discussion
+> Reviewed 2026-11-19: 0 answered/done, 0 superseded, 1 still open (open ones collected in notes/open_questions_20261119.md).
 
 (a) **The log-normal refinement degrades the time.** At f = 0.2–0.6, cfd_f is worse than lin_f in every split and band. At the production f = 0.5, cfd is 0.207–0.226 ns vs lin 0.150–0.173 ns (e100). At f = 0.7 the gap is 0.5–7 % at e100, and at e500 cfd is 1.6–3.6 % better in three of four splits. A likely contributor is the non-converging fit of §5.2.
 
@@ -170,7 +172,7 @@ The per-module ratios (cfd_f/cfd_0.5, cfd_f/MF, lin_f/MF) are in the same file; 
 
 (c) **σ_t(f) is not smooth.** lin_f is poor at 0.3 and 0.7, cfd_f at 0.4 and 0.7. Much of the lin_f structure comes from the sub-sample-phase non-linearity (DNL) of the linear interpolation between samples; cfd_f adds the fit instability. A one-split in-sample check on 25320 (sub-sample phase mapped through its empirical CDF) makes lin σ_t monotone in f, 0.117–0.144 ns for f = 0.2–0.7 (`report.md`; not saved as a table). f = 0.6 is therefore optimal only without a phase correction.
 
-(d) **Next steps (study items, not scheduled):** a sub-sample phase correction on all four splits, held-out; a finer scan at f = 0.55–0.65; a check of the walk vs amplitude.
+(d) **Next steps (study items, not scheduled):** a sub-sample phase correction on all four splits, held-out; a finer scan at f = 0.55–0.65; a check of the walk vs amplitude. [open 2026-11-19 -> notes/open_questions_20261119.md]
 
 **Decision.** No C++ change was made. A production change (fraction 0.6, dropping or fixing the log-normal refinement) awaits the user's decision; `report.md` recommends linear CFD at f = 0.6 without the refinement.
 
@@ -344,6 +346,7 @@ Common chain (R3): FADC waveform → pedestal → matched-filter pulse fit with 
 Commands: `python3 pileup_rates.py dump --sample --parallel 8 --out output/pileup_rates_20261027/dump --max-events 60000` (about 7-12 min wall at `--parallel 8`, 25 splits), `python3 pileup_rates.py analyse --dump-dir output/pileup_rates_20261027/dump --out output/pileup_rates_20261027`. Figures and report in that directory are the regenerated versions: module maps colour modules with N fired >= 200, the top-5 lists keep N fired >= 2000, and the dt marginal is drawn over all bins with denominators named in the captions.
 
 ## 11. Hidden doublets in template pools (2026-10-27)
+> Reviewed 2026-11-19: 1 answered/done, 0 superseded, 0 still open (open ones collected in notes/open_questions_20261119.md).
 
 - Question: the best-50 spline templates are built from pulses that may contain a second pulse. Does that widen the Ta (X17) templates relative to e-p? Script `template_doublet_audit.py` (numpy/scipy; 111 s, 18 workers); output `output/templates_spline_best50_20261026/doublet_audit/` (`report.md`, per-bank pulse and module TSVs, rebuilt templates, PDF).
 - Pool: the selected indices are not stored. They are rebuilt with `spline_template_extract`'s own loader, argv and hold-out (top 50 by `mf_energy` of the p0 or p1 chain pool). `n_pool` matches for every module of all 5 banks. `process_module` re-run on 8 modules per bank reproduces the shipped shape with max|Δf| = 0, also for the pool-restricted call used for the rebuilds.
@@ -352,5 +355,5 @@ Commands: `python3 pileup_rates.py dump --sample --parallel 8 --out output/pileu
 - Modules with ≥ 3 flagged of 50: 4 / 20 / 32 / 14 / 4 (same bank order). Selection bias, flagged % top-10 / bottom-10 amplitude (ratio): 0.42 / 0.62 (0.7), 1.73 / 0.66 (2.6), 1.30 / 0.98 (1.3), 0.91 / 0.88 (1.0, Ta), 0.82 / 0.26 (3.1).
 - Shape impact (top-20 flagged modules, pool minus flagged, same build routine): Ta median |Δ| rise / w99 / FWHM 0.03 / 0.10 / 0.07 ns, max|Δf| median 1.6 % vs 1.5 % for removing the same number of random pulses (σ of one 50-pulse template rise / w99 0.11 / 0.23 ns; split-half max|Δf| 3.5 %, xtype 2.6–2.9 %). 2.24 H2: 0.10 / 0.18 / 0.09 ns, 1.9 % vs 2.3 %. About a third of the rebuilds switch the held-out λ, which also happens under random removal.
 - Ta vs 2.24 H2, shipped templates, 1082 modules (Ta − H2, median [16, 84 %]): rise −0.010 [−0.29, +0.16] ns, w99 −0.04 [−0.53, +0.44], FWHM +0.03 [−0.29, +0.33]; noise σ of the difference 0.14 / 0.29 / 0.14 ns. Ta is wider by > 2σ in 121 (rise) and narrower in 176 modules. Run-type averages rise / FWHM: Ta 5.49 / 23.41, 2.24 H2 5.52 / 23.38, 0.73 H2 5.45 / 23.10, 3.49 H2 5.54 / 23.46. W325: Δrise −0.12 ns, Δw99 +0.59 ns (2.1σ), ΔFWHM 0.00, flagged pulses 0/50 (Ta), 1/50 (H2).
-- Answer: no. Hidden doublets in the pools are rare and no more frequent in Ta than in 2.24 e-p, removing them moves the templates by the random-removal amount, and the shipped Ta templates are not wider than 2.24 H2 (median differences within noise; per-module scatter 1.5–2× split-half noise, both signs, uncorrelated with n_flag). Open: the Ta pool is lower-amplitude (45 % below 600 ADC vs 12 % for 2.24 H2), so an amplitude-dependent shape is the next suspect.
+- Answer: no. Hidden doublets in the pools are rare and no more frequent in Ta than in 2.24 e-p, removing them moves the templates by the random-removal amount, and the shipped Ta templates are not wider than 2.24 H2 (median differences within noise; per-module scatter 1.5–2× split-half noise, both signs, uncorrelated with n_flag). Open: the Ta pool is lower-amplitude (45 % below 600 ADC vs 12 % for 2.24 H2), so an amplitude-dependent shape is the next suspect. [answered 2026-10-28: notes/PbWO4_energy_resolution_20261028.md 2 "Amplitude dependence of the pulse shape"]
 - Caveats: Δχ² threshold is calibrated on typical clean pulses (U0), not on the pool amplitude mix; pool pulses are template build inputs (lower Δχ², biases the count low); pool = pre-outlier-rejection top 50 (the build keeps about 40).

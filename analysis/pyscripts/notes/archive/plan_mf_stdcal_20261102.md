@@ -1,8 +1,10 @@
+Archived 2026-11-19: completed 2026-11-02 (Log 2026-11-02 "S1-S5 done"; V1 gate failed, results in notes/mfstd_20261102.md)
+
 # Plan: spline-template MF pulse extraction under the standard HyCal energy calibration (2026-11-02)
 
 **Status:** draft for user approval. Drafted by planner 2026-11-02. **Branch:** `waveform_jz` (HEAD 71e049f).
 **User request (verbatim):** "docs/analysis_notes/replay_functions_and_tools.md, if we want to adapt the current spline fit and Matched filter extraction to the standard energy calibration introduced in the note, how do we do it?"
-**Inputs read:** `docs/analysis_notes/replay_functions_and_tools.md` (RF below), `docs/analysis_notes/physics_calibration.md` (PC), `docs/analysis_notes/gain_correction.md` (GC), `notes/ep_resolution_walkthrough_20261102.md` (WT), `plans/plan_r6_20261030.md`, and the code cited below.
+**Inputs read:** `docs/analysis_notes/replay_functions_and_tools.md` (RF below), `docs/analysis_notes/physics_calibration.md` (PC), `docs/analysis_notes/gain_correction.md` (GC), `notes/ep_resolution_walkthrough_20261102.md` (WT), `notes/archive/plan_r6_20261030.md`, and the code cited below.
 
 Paths are relative to `analysis/pyscripts/` unless they start with `docs/`, `database/`, `prad2det/`, `prad2dec/`, `python/` or `analysis/`. `B` = `benchmark_hycal_timing_test_20261021.py`. `WA` = `prad2dec/src/WaveAnalyzer.cpp`. `PCc` = `analysis/tools/physics_calib.cpp`.
 
@@ -169,8 +171,8 @@ Delivers `notes/mfstd_20261102.md`: the step table of Goal, the V1 and V2 tables
 ## Scope Notes
 
 - In: steps 4 and 6 of the standard chain on MF energies; V1, V2; the report.
-- Out: C++, binding and `database/` edits (R5 decision 5, `plans/plan_r5_20261028.md`); LMS and nonlinearity re-derivation; Ta, C and X17; full recon from MF; option (a) implementation.
-- Do not reopen: κ = 1 and the R5nr MF settings (WT S3); refine-off for B arms (`plans/plan_r5_20261028.md:48-64`).
+- Out: C++, binding and `database/` edits (R5 decision 5, `notes/archive/plan_r5_20261028.md`); LMS and nonlinearity re-derivation; Ta, C and X17; full recon from MF; option (a) implementation.
+- Do not reopen: κ = 1 and the R5nr MF settings (WT S3); refine-off for B arms (`notes/archive/plan_r5_20261028.md:48-64`).
 
 ## Assumptions
 
@@ -178,8 +180,9 @@ Delivers `notes/mfstd_20261102.md`: the step table of Goal, the V1 and V2 tables
 - Each calibration run's local splits give ≥ 40 entries for the inner modules (checked by the count of fitted modules in S2/S4).
 
 ## Open Questions
+> Reviewed 2026-11-19: 6 answered/done, 0 superseded, 1 still open (open ones collected in notes/open_questions_20261119.md).
 
-1. **Route and effort.** Recommended: (b) now; decide (a) after S4.
+1. **Route and effort.** Recommended: (b) now; decide (a) after S4. [answered 2026-11-02: notes/archive/plan_mf_stdcal_20261102.md "OQ1: route (b) now"] (the follow-up "decide (a) C++ port after the results" has no recorded decision) [open 2026-11-19 -> notes/open_questions_20261119.md]
 
    | Option | What | Effort |
    |---|---|---|
@@ -187,12 +190,12 @@ Delivers `notes/mfstd_20261102.md`: the step table of Goal, the V1 and V2 tables
    | (b) this plan | `physics_calib` on MF; constants in the standard format | ≈ 500 lines; 3-4 days plus ≈ 8 h machine |
    | (c) Python `physics_calib` | duplicate of the C++ selection | ≈ 350 lines; 1-1.5 weeks including parity with C++ |
 
-2. **What the constants are for.** Recommended: analysis-only. They are a candidate replacement for R5's seed file × per-crystal gains in B, not a `database/` submission. A submission would also need nonlinearity and the C++ route.
-3. **Points.** Recommended: 3.49, 2.24 H2 and 0.73 GeV only. C shares the 2.24 calibration period. Ta uses the X17 files and its own bank.
-4. **Seed.** Recommended: the R5nr `old/` files (Decision 9), which give nl = 0 and parity with R5nr. The alternative is the run-period default (`calibration_factor_3p5_June7_nonLinear.json`, with nl1/nl2 on 1006 W modules), which is closer to the collaboration's current state.
-5. **Raw replay location.** Recommended: outside the repo, next to `$E` (for example `/Users/L00338853/work/PRad/data/replay_raw_mfstd`), deleted after S4.
-6. **LMS at 2.24 GeV (run 25320).** Recommended: keep the standard behaviour in `physics_calib` (database `gain_corr`) and the R5nr LMS in B, headline only `mfstd − wastd` there (Decision 13). Alternative: LMS off on both sides (a shadow `PRAD2_DATABASE_DIR` without the 25320 `gain_corr`, as R6 did for `energy_bias/`, plus `--lms-corr off`), which makes `mfstd − nopos` comparable but departs from both the standard chain and R5nr.
-7. **Rebuild the tools before S1.** The built `$BIN/prad2ana_physics_calib` and `prad2ana_replay_rawdata` date from Sep 14 and predate the source changes the plan relies on: the CB fit, `FillPeaksFromWaveforms` (`PCc:559`) and the LMS loader (commits 2711d35, 165a00c, d606375, b7f9dbc, 6e638c6). Recommended: yes, `cmake --build build --target physics_calib replay_rawdata -j4` at HEAD (build directory only, no source edit), with the binary sha1s recorded.
+2. **What the constants are for.** Recommended: analysis-only. They are a candidate replacement for R5's seed file × per-crystal gains in B, not a `database/` submission. A submission would also need nonlinearity and the C++ route. [answered 2026-11-02: notes/archive/plan_mf_stdcal_20261102.md "OQ2: analysis-only"]
+3. **Points.** Recommended: 3.49, 2.24 H2 and 0.73 GeV only. C shares the 2.24 calibration period. Ta uses the X17 files and its own bank. [answered 2026-11-02: notes/archive/plan_mf_stdcal_20261102.md "OQ3 (default, no objection)"]
+4. **Seed.** Recommended: the R5nr `old/` files (Decision 9), which give nl = 0 and parity with R5nr. The alternative is the run-period default (`calibration_factor_3p5_June7_nonLinear.json`, with nl1/nl2 on 1006 W modules), which is closer to the collaboration's current state. [answered 2026-11-02: notes/archive/plan_mf_stdcal_20261102.md "OQ4: iteration-1 seed"]
+5. **Raw replay location.** Recommended: outside the repo, next to `$E` (for example `/Users/L00338853/work/PRad/data/replay_raw_mfstd`), deleted after S4. [answered 2026-11-02: notes/archive/plan_mf_stdcal_20261102.md "OQ5 (default)"]
+6. **LMS at 2.24 GeV (run 25320).** Recommended: keep the standard behaviour in `physics_calib` (database `gain_corr`) and the R5nr LMS in B, headline only `mfstd − wastd` there (Decision 13). Alternative: LMS off on both sides (a shadow `PRAD2_DATABASE_DIR` without the 25320 `gain_corr`, as R6 did for `energy_bias/`, plus `--lms-corr off`), which makes `mfstd − nopos` comparable but departs from both the standard chain and R5nr. [answered 2026-11-02: notes/archive/plan_mf_stdcal_20261102.md "OQ6: keep both LMS conventions"]
+7. **Rebuild the tools before S1.** The built `$BIN/prad2ana_physics_calib` and `prad2ana_replay_rawdata` date from Sep 14 and predate the source changes the plan relies on: the CB fit, `FillPeaksFromWaveforms` (`PCc:559`) and the LMS loader (commits 2711d35, 165a00c, d606375, b7f9dbc, 6e638c6). Recommended: yes, `cmake --build build --target physics_calib replay_rawdata -j4` at HEAD (build directory only, no source edit), with the binary sha1s recorded. [answered 2026-11-02: notes/archive/plan_mf_stdcal_20261102.md "OQ7 (default): tools rebuilt at HEAD"]
 
 ## User Decisions (2026-11-02)
 
@@ -211,6 +214,7 @@ Delivers `notes/mfstd_20261102.md`: the step table of Goal, the V1 and V2 tables
 - 2026-11-02 executor: S1-S5 done, all three points; V1 gate failed (median -2.2 %, see notes/mfstd_20261102.md); V2 mfstd < wastd by 0.23-0.50 pp, nopos/r5nr better than mfstd; deferred: none
 
 ## Todo
+> Reviewed 2026-11-19: 8 answered/done, 0 superseded, 0 still open (open ones collected in notes/open_questions_20261119.md).
 
 - [x] S1: rebuild `physics_calib` and `replay_rawdata` (Open Question 7); raw replay of 24503.00020 into `$RAW`
 - [x] S1: write `mf_raw_writer.py` (Decisions 1, 5-7) and run the five S1 tests

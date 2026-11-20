@@ -1,3 +1,5 @@
+Archived 2026-11-19: superseded by notes/plan_energy_resolution_improvement_20261112.md (the 2026-10-20 roadmap was replaced by the dated plans of 2026-10-21 to 2026-11-04 and then by the improvement program)
+
 # Waveform Analysis Roadmap
 
 **Author:** Jingyi Zhou (jyzhou)
@@ -29,8 +31,9 @@
 ---
 
 ## 2. Near-Term Priorities
+> Reviewed 2026-11-19: 3 answered/done, 0 superseded, 0 still open (open ones collected in notes/open_questions_20261119.md).
 
-### 2a. Cluster-level timing gate (roadmap item 4)
+### 2a. Cluster-level timing gate (roadmap item 4) [done 2026-10-21: notes/archive/plan_20261021.md "8. Phase 1 results (2026-10-21)"]
 
 **Goal:** Filter per-module hits by ΔT-to-seed-time at the cluster level. Modules whose pulse time disagrees with the cluster seed time by more than ΔT_max(E) are excluded from the cluster energy sum. This rejects accidental pile-up at the cluster level, complementing the per-channel deconvolution.
 
@@ -49,7 +52,7 @@
 
 ---
 
-### 2b. Calibration harness (roadmap item 5)
+### 2b. Calibration harness (roadmap item 5) [done 2026-10-22: notes/archive/plan_20261022.md "Phase 3: energy-resolution comparison, rawsum vs mf"]
 
 **Goal:** Run three energy estimators (firmware Mode-2 integral, WaveAnalyzer + timing gate, deconv + timing gate) on the same events through the same iteration/cuts/framework. Only the per-module energy estimator changes. Emit side-by-side σ(E)/E plots.
 
@@ -66,7 +69,7 @@
 
 ---
 
-### 2c. Luminosity / pile-up scan (roadmap item 6)
+### 2c. Luminosity / pile-up scan (roadmap item 6) [done 2026-10-24: notes/archive/plan_20261024.md "Fixed pile-up rescan"]
 
 **Goal:** Measure timing-gate and deconvolver performance as a function of pile-up rate.
 
@@ -81,8 +84,9 @@
 ---
 
 ## 3. Medium-Term Improvements
+> Reviewed 2026-11-19: 1 answered/done, 3 superseded, 1 still open (open ones collected in notes/open_questions_20261119.md).
 
-### 3a. Hybrid WA + MF peak finder
+### 3a. Hybrid WA + MF peak finder [superseded 2026-10-22: notes/archive/plan_20261022.md "by the mf finder (§4.2)"]
 
 **Priority: HIGH.** WA and MF excel in complementary regimes. A hybrid approach would:
 
@@ -96,7 +100,7 @@
 
 ---
 
-### 3b. MF-seeded deconvolution
+### 3b. MF-seeded deconvolution [superseded 2026-10-22: notes/archive/plan_20261022.md "the joint linear amplitude fit (§4.2 step 7)"]
 
 **Priority: HIGH.** Currently the deconvolver is seeded by WA's peak positions. If WA misses a peak, the deconvolver cannot find it. Use MF-found peaks to seed the deconvolver instead:
 
@@ -110,7 +114,7 @@ This combines MF's detection sensitivity with the deconvolver's amplitude recove
 
 ---
 
-### 3c. Non-parametric templates
+### 3c. Non-parametric templates [done 2026-10-24: notes/archive/plan_20261024.md "sampled (spline) per-module pulse templates per run type"]
 
 **Priority: MEDIUM.** The two-τ model has a ~3% leading-edge misfit (absorbed by `--model-err-floor 0.03`). Non-parametric templates (storing the full waveform shape as ~100 sample values per material, like Wassim's approach in `best_ref_shape_fit.C`) would:
 
@@ -122,7 +126,7 @@ This combines MF's detection sensitivity with the deconvolver's amplitude recove
 
 ---
 
-### 3d. NNLS deconvolver (roadmap item 3 from jist.md)
+### 3d. NNLS deconvolver (roadmap item 3 from jist.md) [superseded 2026-10-27: notes/ML_pileup_cnn_20261029.md "Two-pulse χ² fit (U0"]
 
 **Priority: MEDIUM.** Replace the current per-event LM fit with non-negative least-squares on a fixed time grid with measured pedestal-autocorrelation noise covariance (CMS-MAHI style). Requires:
 
@@ -134,18 +138,19 @@ This combines MF's detection sensitivity with the deconvolver's amplitude recove
 
 ---
 
-### 3e. Multi-pulse pile-up generator
+### 3e. Multi-pulse pile-up generator (pileup_generator.py has no multi-pulse mode; no later record) [open 2026-11-19 -> notes/open_questions_20261119.md]
 
 **Priority: LOW (for now).** Extend `pileup_generator.py` to inject 2–6 pulses per event, drawing pulse count from the measured npeaks distribution (Section 2c of `fit_pulse_template.md`) and ΔT from a Poisson process at the PRad-II accidental rate. Required for the "Poisson-random pile-up ROC vs. luminosity" plot from jist.md roadmap item 2, and for benchmarking at realistic pile-up multiplicities.
 
 ---
 
 ## 4. X17-Specific Work
+> Reviewed 2026-11-19: 0 answered/done, 0 superseded, 1 still open (open ones collected in notes/open_questions_20261119.md).
 
 - X17 runs (026138) show ~5% two-peak pile-up rate (8× higher than Carbon/ep elastic runs) and ~21% background contamination (vs. ~5% for other runs).
 - X17 three-cluster topology means: three real clusters coincident in time, with accidental pile-up threats on any of them.
 - The timing gate (item 2a) is particularly important for X17: it rejects both inter-cluster accidentals and the Population B background identified in `fit_pulse_template.md`.
-- X17-specific deliverable: fake-three-cluster rate vs. real-three-cluster efficiency as a function of ΔT_max (ROC curve).
+- X17-specific deliverable: fake-three-cluster rate vs. real-three-cluster efficiency as a function of ΔT_max (ROC curve). (fake-three-cluster ROC vs ΔT_max not produced; X17 three-cluster work is deferred, plans/plan_ml_clustering_20261027.md) [open 2026-11-19 -> notes/open_questions_20261119.md]
 
 ---
 
@@ -265,8 +270,9 @@ Result: All three time slices show identical double-peak structure — **not gai
 ---
 
 ## Current Open Investigations
+> Reviewed 2026-11-19: 2 answered/done, 0 superseded, 3 still open (open ones collected in notes/open_questions_20261119.md).
 
-### A. Why does run 25320 show bimodality but 24386 doesn't?
+### A. Why does run 25320 show bimodality but 24386 doesn't? (2.24 GeV spectrum bimodality: mechanism never established; later plans route around it with per-crystal gains) [open 2026-11-19 -> notes/open_questions_20261119.md]
 **Status:** OPEN — mechanism unclear
 
 Observations so far:
@@ -283,17 +289,17 @@ Remaining candidate mechanisms:
 
 The current full-detector scan (Section 4 above) with 25260, 25299, 25800, 26230 new H2/X17 2.24 GeV runs will tell us whether the issue is 25320-specific or a 2.24 GeV phenomenon.
 
-### B. Signal-min cut adjustment for 24590
+### B. Signal-min cut adjustment for 24590 [done 2026-10-21: notes/archive/plan_benchmark_hycal_timing_test_20261021.md "Energy-resolution summary: full scan"]
 **Status:** DONE — code change applied, scan in progress
 
 The 24590 (729 MeV beam) run was being processed with --signal-min 500 MeV, which truncated the elastic peak's low-energy radiative tail. The Gaussian σ was artificially inflated to ~8%.
 
 Fix: `_SIGNAL_MIN_MAP` added to `benchmark_hycal_timing_scan.py`. 24590 now uses 200 MeV cut; all other runs keep 500 MeV. Scan re-run in progress to apply this to 24590.
 
-### C. Pre-calibration Crystal Ball fit addition
+### C. Pre-calibration Crystal Ball fit addition [done 2026-10-21: notes/archive/plan_benchmark_hycal_timing_test_20261021.md "Energy-resolution summary: full scan"]
 **Status:** DONE — benchmark_hycal_timing.py now fits CB on both pre and post spectra, new TSV columns `mu_cb_pre_MeV`, `sigma_cb_pre_MeV`, `alpha_cb_pre`, `n_cb_pre`, `sigma_over_E_cb_pre` added. Scan script updated to parse new columns and plot both Gaussian + CB on the same chart (solid vs dashed lines). Full re-run needed to populate new columns (in progress with current scan).
 
-### D. Known subprocess hang bug
+### D. Known subprocess hang bug (file stays quarantined; cause of the hang on 24386.00040 not investigated) [open 2026-11-19 -> notes/open_questions_20261119.md]
 **Status:** OPEN — workaround applied
 
 File `prad_024386.evio.00040` reliably hangs benchmark_hycal_timing.py when processed. Observed twice independently. CPU time stays near zero while wall time grows indefinitely. Hangs ~2 minutes into processing (consistent).
@@ -302,7 +308,7 @@ Workaround: file moved to `/Users/L00338853/work/PRad/data/evio_quarantine/` so 
 
 Investigation needed: is the EVIO file corrupted, or does it trigger a C++ decoder bug? Not blocking current analysis.
 
-### E. ThreadPoolExecutor orchestrator hangs in aggregation phase
+### E. ThreadPoolExecutor orchestrator hangs in aggregation phase (workaround only; cause not investigated) [open 2026-11-19 -> notes/open_questions_20261119.md]
 **Status:** OPEN — workaround known
 
 The scan orchestrator sometimes hangs after all worker subprocesses complete, before the aggregation phase. Pattern: all per-file TSVs present on disk, orchestrator process alive but 99.9% idle. Workaround: kill orchestrator, re-run with `--parallel 1 --skip-benchmark` to reuse the completed TSVs and aggregate single-threaded.
@@ -324,11 +330,12 @@ The scan orchestrator sometimes hangs after all worker subprocesses complete, be
 ---
 
 ## Open Questions for Next Session
+> Reviewed 2026-11-19: 2 answered/done, 0 superseded, 2 still open (open ones collected in notes/open_questions_20261119.md).
 
-1. **25260/25299 bimodality:** Do the new 2.24 GeV H2 runs (25260, 25299) show the same bimodality pattern as 25320? If yes → 2.24 GeV configuration issue. If no → 25320-specific.
-2. **X17 run comparison:** How do 25800, 26138, 26230 (Ta target, 2.24 GeV) compare to the H2 runs?
-3. **Scan hang investigation:** Can we identify the mechanism of the orchestrator hang and fix it, or is a known-good `--parallel 1 --skip-benchmark` recovery pattern sufficient?
-4. **24386/split_00040 hang:** Is it the file (corruption), the content (some pathological event), or something else? Low priority but needs eventual resolution.
+1. **25260/25299 bimodality:** Do the new 2.24 GeV H2 runs (25260, 25299) show the same bimodality pattern as 25320? If yes → 2.24 GeV configuration issue. If no → 25320-specific. [answered 2026-10-21: notes/archive/plan_20261021.md "30–35% of modules are bimodal in 25260, 25299 and 25320"]
+2. **X17 run comparison:** How do 25800, 26138, 26230 (Ta target, 2.24 GeV) compare to the H2 runs? [answered 2026-10-21: notes/archive/plan_benchmark_hycal_timing_test_20261021.md "New is better (−0.02 to −0.14 pp)"]
+3. **Scan hang investigation:** Can we identify the mechanism of the orchestrator hang and fix it, or is a known-good `--parallel 1 --skip-benchmark` recovery pattern sufficient? (same as investigation E) [open 2026-11-19 -> notes/open_questions_20261119.md]
+4. **24386/split_00040 hang:** Is it the file (corruption), the content (some pathological event), or something else? Low priority but needs eventual resolution. (same as investigation D) [open 2026-11-19 -> notes/open_questions_20261119.md]
 
 ---
 

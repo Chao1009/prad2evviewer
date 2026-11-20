@@ -1,3 +1,5 @@
+Archived 2026-11-19: superseded by notes/plan_pileup_fit_validation_20261116.md (exotic-events packages P1-P13 replaced phase B; study closed 2026-11-18)
+
 # Plan: exotic waveforms in the HyCal pile-up fit — a module-complete check, then the fit — 2026-11-12
 
 Working dir `analysis/pyscripts` (branch `waveform_jz`); paths are relative to it. PR =
@@ -10,19 +12,25 @@ Environment: `source setup_env.sh`, `MPLBACKEND=Agg`.
 
 ## Open Questions
 
+> Reviewed 2026-11-19: 1 answered, 3 superseded, 0 still open.
+
 None blocks the plan. Each has a default that holds unless changed at approval.
 
 1. Rescan eight runs, two per run type, with the new per-channel variables into a new directory (slice 3; 8 CPUs,
    about 1.4 h in parallel)? Recommended: yes, runs 24590, 24603, 25320, 25228, 24698, 24911, 26138, 25800: two independent
    runs per type are what confirms a flagged module (X7). Alternative: four runs (one per type), with the two
    halves of each run as the independent samples.
+   [superseded 2026-11-18: full 13-run exotic scan, notes/plan_pileup_fit_validation_20261116.md Log 2026-11-18 "P4 done. Full exotic scan"]
 2. Benchmark side: BM gets an acceptance or refit change only as one arm of P8's first test (`Amend parent:` in
    X12); the per-hit class word in BM is proposed at the P5 review, not added to P8. Recommended: yes.
+   [answered 2026-11-18: only the opt-in EXOTIC_HOOK and the V3 veto, notes/plan_pileup_fit_validation_20261116.md Log 2026-11-18 "Yes go with V3."; .supervisor/memory/decisions/2026-11-18-exotic-waveforms-study-2026-11-17-18.md]
 3. Is the HV archive (`/data/prad2/hv_data`, read by `hv_channel_trace`, `../../python/bind_dec.cpp:1146`; not on
    this machine) reachable, and who are the contacts for base history and the fADC250 boards? Recommended: answer
    when slice 6 delivers the list of anomalous modules (X8).
+   [superseded 2026-11-18: slice 6 never ran; flags stay event markers, .supervisor/memory/decisions/2026-11-18-exotic-waveforms-study-2026-11-17-18.md]
 4. Lead glass: its channels get table rows and maps where the scans hold kept channels, reported apart from PbWO4
    and without a width or tail measure (the template banks hold the 1152 PbWO4 modules only). Recommended: yes.
+   [superseded 2026-11-17: PbWO4-only convention, .supervisor/memory/conventions/2026-11-17-waveform-studies-look-at-pbwo4-only.md]
 
 ## Goal
 
@@ -404,6 +412,8 @@ still runs (a scratch output directory: `pileup_rates_out/` is not overwritten).
 - 2026-11-13 lead: S1 and S2 (phase A) done: `exotic_study/results.md`, `exotic_survey.py records` (3.4 min), 4 module tables, 11 anomalous lists, hot re-rank, 25-page maps, 62 example pages; checks table_complete, w121_counts, w493_multi, event_lookup, hot_rerank pass; W493 not on the f_loc list (z 0.8, typical inner-ring module) and the Ta/H2 f_acc median ratio is 3.4, not 20-115 (33 in rings 1-2), reported not tuned; deferred: S3-S7 (phase B decision by the user)
 
 ## Todo
+
+> Reviewed 2026-11-19: S1-S2 done; S3-S7 superseded 2026-11-18 by the exotic-events packages P1-P13 (notes/plan_pileup_fit_validation_20261116.md, "## Exotic events: impact packages"; study closed Log 2026-11-18 "Exotic study closed out"). The fit-side parts of S4/S5 (truth bench, fit options) live on as T3/T5 of that plan.
 
 - [x] S1 (phase A) record event-display results as the two validation cases — ED done — 0.1 d — `XS/results.md`
 - [x] S2 (phase A) all-module table, maps, outlier lists, stability, hot lists, examples from the 13 scans — none —

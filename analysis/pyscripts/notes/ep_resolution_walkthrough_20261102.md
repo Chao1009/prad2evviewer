@@ -649,7 +649,7 @@ The calibration actually applied in R5nr is therefore cal_factor (S5) × per-cry
 
 **Caveats.**
 - "post = pre" holds exactly for the energies, but the window pass still decides **which seed modules** enter the spectrum: 138 modules and 29712 legacy events in the example split. That selection includes the 3σ Møller-gap exclusion.
-- The decision to turn refinement off is recorded in `plans/plan_r5_20261028.md:48-64` (contract change 2026-10-29). Refined R5 was 0.02-0.04 pp better on e-p (`$O/tables/r5nr_table.md`), but refinement is in-sample.
+- The decision to turn refinement off is recorded in `notes/archive/plan_r5_20261028.md:48-64` (contract change 2026-10-29). Refined R5 was 0.02-0.04 pp better on e-p (`$O/tables/r5nr_table.md`), but refinement is in-sample.
 
 ### S15. The fitted spectrum
 
@@ -783,8 +783,8 @@ The same fit appears in `$O/tables/r3_r4_r5nr.md`, where R5nr is relabelled "R5"
 - **Integration range: moot.** `int_tail_ratio` is a per-module constant absorbed by the gains; the pedestal floor moves σ by ≤ 0.0005 pp. Sources: `notes/PbWO4_energy_resolution_20261030.md` §2, `$O/intscan/tables/intscan.md`.
 - **CB window: ≤ 0.023 pp on σ** (largest at C), although χ²/ndf at 0.73 GeV drops from 186.67 to 4.84. The patch was not applied. Sources: `$O/cbrange/tables/cb_range.md`, notes 20261030 §3.
 - **Møller over-subtraction at 0.73 GeV:** the rule's σ (≈3.0 %) is below the measured 3.45-3.68 %, so the cut removes 5.51 % of elastic events and widens CB σ by +0.168 ± 0.007 pp (`nomoller` − R5nr: ΔCB −0.156 ± 0.011, ΔG +0.234 ± 0.017). Sources: notes 20261030 §4, `output/moller_oversub_20261029/`, `$O/tables/ablation_nr.md`.
-- **Position correction is worth** (nopos − R5nr, legacy CB) +0.141 ± 0.015 pp at 3.49, +0.053 ± 0.005 at 2.24 H2 and +0.015 ± 0.002 at 0.73. Sources: `output/r6_20261030/tables/promotion_r6.md:118`, `plans/plan_r6_20261030.md`.
-- **Gate scans:** no global gate W beats legacy on e-p by more than 0.004 pp, and tight gates hurt (for example +0.45 pp). The 16 ns gate matters only for Ta. Sources: `notes/PbWO4_energy_resolution_summary.md:136-138`, `plans/plan_20261021.md` §8, `gate_scan_20261021.py`, `gate_scan_20261022.py`.
+- **Position correction is worth** (nopos − R5nr, legacy CB) +0.141 ± 0.015 pp at 3.49, +0.053 ± 0.005 at 2.24 H2 and +0.015 ± 0.002 at 0.73. Sources: `output/r6_20261030/tables/promotion_r6.md:118`, `notes/archive/plan_r6_20261030.md`.
+- **Gate scans:** no global gate W beats legacy on e-p by more than 0.004 pp, and tight gates hurt (for example +0.45 pp). The 16 ns gate matters only for Ta. Sources: `notes/PbWO4_energy_resolution_summary.md:136-138`, `notes/archive/plan_20261021.md` §8, `gate_scan_20261021.py`, `gate_scan_20261022.py`.
 - **Other ablations** (variant − R5nr, CB pp, n = 4, at 3.49 / 2.24 / 0.73): seed 10 MeV +0.009 / +0.012 / +0.016; lw 3.6 −0.041 / −0.015 / +0.008; simple profile 0.000 / −0.004 / +0.003; R4 gains +0.003 / −0.008 / +0.025; legacy fit 0.000. Source: `$O/tables/ablation_nr.md`.
 
 ## Is anything iterative?
@@ -813,7 +813,8 @@ The same fit appears in `$O/tables/r3_r4_r5nr.md`, where R5nr is relabelled "R5"
 Code- and configuration-internal inconsistencies are flagged as caveats in their steps: the wrapper log line (S6), `time_calib: true` (P4), the duplicate `--mf-scale` (S0, S3), LMS on for 25308/25320 (S4), the stale `r5_jobs.py:132` comment (P3), the meaning of `n_rejected` and the d91af9b7/08b19869 split (P2), and the copied `job.cmd` paths (S0).
 
 ## Open questions and coverage gaps
+> Reviewed 2026-11-19: 0 answered/done, 0 superseded, 2 still open (open ones collected in notes/open_questions_20261119.md).
 
 - See also the inference-labelled caveats in P1, P3 and S6.
-- The count of pool modules that could contribute, versus the 138 used, was not derived.
-- The +0.0078 ± 0.0047 pp result for plan_r5 decision 2 (R4 gains vs R5 gains) was not re-verified.
+- The count of pool modules that could contribute, versus the 138 used, was not derived. [open 2026-11-19 -> notes/open_questions_20261119.md]
+- The +0.0078 ± 0.0047 pp result for plan_r5 decision 2 (R4 gains vs R5 gains) was not re-verified. [open 2026-11-19 -> notes/open_questions_20261119.md]

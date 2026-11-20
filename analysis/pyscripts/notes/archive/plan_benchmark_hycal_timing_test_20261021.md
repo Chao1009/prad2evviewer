@@ -1,3 +1,5 @@
+Archived 2026-11-19: completed 2026-10-21 (Todo 1-15 ticked except 13, annotated below; full-scan summary at the end of this file)
+
 # Plan: `benchmark_hycal_timing_test_20261021.py`, LMS-corrected benchmark with elastic-window gain refinement
 
 **Status:** draft, awaiting user approval
@@ -410,17 +412,19 @@ User request: support e-p runs at every beam energy, and on the X17 runs do gain
   - The runs other than the 25320 family and 25308 have no `gain_corr` file, so those smoke runs use `--lms-corr off`.
 
 ## Open Questions
+> Reviewed 2026-11-19: 1 answered/done, 4 superseded, 0 still open (open ones collected in notes/open_questions_20261119.md).
 
-1. **Where do we regenerate at -b 1600?** It needs all 400+ splits of 025320, and only 8 are local. Options are the JLab farm or wherever the full run lives, or copying the run (about 900 GB). *Default:* develop and validate on the existing -b 4000 file, then run V7 once you produce the -b 1600 file.
-2. **May we install `uproot` into the miniforge env** (`python3 -m pip install uproot`)? It is missing today and needed to read the ROOT file. *Default:* yes. Without it only `--lms-corr off` works.
-3. **Moller-aware pre-fit floor.** `lo = max(E'(1−15%), (E' + E_Moller)/2)` is an addition to the agreed −15%/+10% range.
+1. **Where do we regenerate at -b 1600?** It needs all 400+ splits of 025320, and only 8 are local. Options are the JLab farm or wherever the full run lives, or copying the run (about 900 GB). *Default:* develop and validate on the existing -b 4000 file, then run V7 once you produce the -b 1600 file. [superseded 2026-10-25: notes/archive/plan_20261025.md "LMS off for the other 10 runs"; notes/plan_energy_resolution_improvement_20261112.md "within-run LMS correction (measured +0.000 pp)"]
+2. **May we install `uproot` into the miniforge env** (`python3 -m pip install uproot`)? It is missing today and needed to read the ROOT file. *Default:* yes. Without it only `--lms-corr off` works. [answered 2026-10-21: notes/archive/plan_benchmark_hycal_timing_test_20261021.md "After Open Question 2: `python3 -m pip install uproot`"]
+3. **Moller-aware pre-fit floor.** `lo = max(E'(1−15%), (E' + E_Moller)/2)` is an addition to the agreed −15%/+10% range. [superseded 2026-10-29: notes/archive/plan_r5_20261028.md "Contract change 2026-10-29: gain refinement OFF"]
    - It binds for r ≲ 88 mm.
    - It matters for r ≲ 56 mm, where the Moller peak lies 6–14% below E' and would otherwise sit inside the fit range.
    - *Default:* on. Say if you want the plain −15% edge.
-4. **A window that reaches below the Moller floor** (`w_lo < lo`, possible at r ≈ 33 mm with the global-σ fallback). *Default:* keep the window literal and flag the module (`flag_moller_overlap`). The alternative is to clip `w_lo` to `lo`.
-5. **`--min-per-module` counts in-window events** (the refinement sample), not all events of the module. *Default:* in-window. This uses fewer modules than the old method on the same data.
+4. **A window that reaches below the Moller floor** (`w_lo < lo`, possible at r ≈ 33 mm with the global-σ fallback). *Default:* keep the window literal and flag the module (`flag_moller_overlap`). The alternative is to clip `w_lo` to `lo`. [superseded 2026-10-29: notes/archive/plan_r5_20261028.md "Contract change 2026-10-29: gain refinement OFF"]
+5. **`--min-per-module` counts in-window events** (the refinement sample), not all events of the module. *Default:* in-window. This uses fewer modules than the old method on the same data. [superseded 2026-10-29: notes/archive/plan_r5_20261028.md "Contract change 2026-10-29: gain refinement OFF"]
 
 ## Todo
+> Reviewed 2026-11-19: 16 answered/done, 1 superseded, 0 still open (open ones collected in notes/open_questions_20261119.md).
 
 - [x] P0. Snapshot the protected paths, run from the repo root: `git diff --stat -- analysis/pyscripts/benchmark_hycal_timing.py analysis/pyscripts/benchmark_hycal_timing_scan.py database analysis/src analysis/tools analysis/include docs/technical_notes > <scratch>/protected_before.txt` (any location outside the repo).
 - [x] P1. After Open Question 2: `python3 -m pip install uproot` in `/Users/L00338853/Software/opt/miniforge3`. Verify with `python3 -c "import uproot, prad2py"` after `source setup_env.sh`.
@@ -436,7 +440,7 @@ User request: support e-p runs at every beam energy, and on the X17 runs do gain
 - [x] 10. Outputs: the TSV header comment lines, `_lms.tsv`, `_lms.png`, `_window.tsv`, the stdout LMS and window blocks, and the title tags (§5.5).
 - [x] 11. Run V4 and V5. Record the numbers.
 - [x] 12. Run V6. Record the comparison table in the hand-off report.
-- [ ] 13. (Host with the full run) Produce `prad_025320_gain_corr_b1600.root` per §8, then run V7.
+- [ ] 13. (Host with the full run) Produce `prad_025320_gain_corr_b1600.root` per §8, then run V7. [superseded 2026-10-25: notes/archive/plan_20261025.md "LMS off for the other 10 runs"; notes/plan_energy_resolution_improvement_20261112.md "within-run LMS correction (measured +0.000 pp)"]
 - [x] 14. Addendum §11: energy scaling, calibration check, `--target` kinematics, Moller exclusion.
 - [x] 15. Addendum validation: V1/V3/V4, 025320 8-split explicit and auto, smoke runs at the other energies and targets.
 

@@ -268,31 +268,34 @@ Data availability and our usage:
   in our local set.
 
 ## Open questions for the user
+> Reviewed 2026-11-19: 4 answered/done, 0 superseded, 1 still open (open ones collected in notes/open_questions_20261119.md).
 
 1. Is a run-type list available from RCDB (clasweb.jlab.org/rcdb) that we can use instead of
-   shift-log text? The logbook gives types for most but not all runs.
-2. Which non-production runs should be fetched first? Suggested set:
+   shift-log text? The logbook gives types for most but not all runs. [answered 2026-11-17: notes/rcdb_and_fetch_20261117.md "obtained off-site, no login needed"; run_config is the type key, the run_type column is still empty, see Gaps]
+2. Which non-production runs should be fetched first? Suggested set: [answered 2026-11-17: notes/plan_pileup_fit_validation_20261116.md Log 2026-11-17 "24578 first (local), then one beam-off and 26266 cosmics"]
+  [open 2026-11-19 -> notes/open_questions_20261119.md] fetch of 26263 and 26266 (and 26214, 25864) not run, recipe only; ifarm login broken (.supervisor/memory/facts/2026-11-19-ifarm-task-list.md)
    - 24578 (already local);
    - one beam-off external-trigger run per month in X17 (25650, 25833, 26263);
    - X17 cosmics 26266;
    - carbon calibration 26214;
    - empty-target run 25864 (3 to 7 nA ramp).
 3. Does our energy-resolution analysis account for the inner-layer HV change of 08-10 to 08-14
-   for run 26230?
+   for run 26230? [done 2026-11-17: waveform_analysis/energy_resolution/2p24GeV_Ta_X17_hvcheck/README.md; notes/plan_pileup_fit_validation_20261116.md Log 2026-11-17 "HV check"]
 4. Should the 06-23/24 special-test runs (detail in entries 4515733 and 4515793, outside
-   PRADLOG) be pulled?
+   PRADLOG) be pulled? [done 2026-11-17: notes/rcdb_and_fetch_20261117.md "Special-test reports" (4515733, 4515793 fetched as HBLOG HTML)]
 
 ## Gaps
+> Reviewed 2026-11-19: 1 answered/done, 0 superseded, 4 still open (open ones collected in notes/open_questions_20261119.md).
 
 Not obtained on 2026-11-17:
 
-- Bodies were read truncated at 4000 characters. Long shift summaries lose their run tables, so
+- Bodies were read truncated at 4000 characters. Long shift summaries lose their run tables, so [open 2026-11-19 -> notes/open_questions_20261119.md]
   some run ranges are incomplete (for example runs 25995-26048).
-- Attachments (spreadsheets, plots, HV and gain tables) were not opened.
-- The two special-test shift reports outside PRADLOG (lognumbers 4515733, 4515793, 06-23/24) were
+- Attachments (spreadsheets, plots, HV and gain tables) were not opened. [open 2026-11-19 -> notes/open_questions_20261119.md]
+- The two special-test shift reports outside PRADLOG (lognumbers 4515733, 4515793, 06-23/24) were [done 2026-11-17: notes/rcdb_and_fetch_20261117.md "Special-test reports"]
   not obtained.
-- Data-file availability (cache vs tape) was not obtained: no entry states it for any run.
+- Data-file availability (cache vs tape) was not obtained: no entry states it for any run. [open 2026-11-19 -> notes/open_questions_20261119.md]
 - Auto-generated monitoring reports (1075 runs, 24361-26275) were used only for run dates.
-- Some run numbers are marked "inferred" or "not given" where the entries are unclear.
+- Some run numbers are marked "inferred" or "not given" where the entries are unclear. [open 2026-11-19 -> notes/open_questions_20261119.md]
 
 User decisions 2026-11-17: fetch RCDB run-type list (in progress); start with local run 24578, then one beam-off run and 26266 cosmics; re-examine run 26230 against the 08-10/08-14 HV change; pull the two special-test reports.

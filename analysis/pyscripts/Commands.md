@@ -124,7 +124,7 @@ line (section 3); banks: `output/templates_spline_best50_20261026/<type>/templat
 ## 3. Energy-resolution chain (reference R5nr-ri, `output/r5ri_20261104/tools/`)
 
 Stages `dump -> gains -> map -> maps -> final -> repro`. Gates G0-G6 are defined in
-`plans/plan_ri_20261104.md`; G2-G4 and G6 are checked inline by `chain_ri.sh` (`GATE FAILED (<chain>): ...`
+`notes/archive/plan_ri_20261104.md`; G2-G4 and G6 are checked inline by `chain_ri.sh` (`GATE FAILED (<chain>): ...`
 in `logs/chain.out`, exit 1), G5 is not. Job lists: dump 119, map 118, final 118, repro 1.
 
 ```bash

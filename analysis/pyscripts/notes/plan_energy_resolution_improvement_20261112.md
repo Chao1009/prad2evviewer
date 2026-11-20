@@ -1,5 +1,7 @@
 # Plan: further HyCal energy-resolution improvements (measure first, then implement) — 2026-11-12
 
+**Status 2026-11-19: every package is done except P14 (snake scan). Next step: the P14.7 farm pass on ifarm (blocked: ifarm ssh login fails, `.supervisor/memory/facts/2026-11-19-ifarm-task-list.md`), then the P14 transfer gate in `notes/plan_p14_snake_scan_20261114.md`, then the curator close-out of this plan.**
+
 Working dir `analysis/pyscripts` (branch `waveform_jz`); paths are relative to it. Evidence base (not repeated here):
 `notes/energy_resolution_improvement_options_20261112.md` ("RA"; its option numbers 1-11 are kept). BM =
 `waveform_analysis/energy_resolution_benchmark.py`; OLD = `benchmark_hycal_timing_test_20261021.py`; ER =
@@ -344,8 +346,8 @@ measured, null or deferred, and `sep_pi`, `tail_hi3`, `eff_cut` and `leak_cut` p
 In: P0-P5, P12, P13 as written; child plans and execution of the phase-2 packages that pass D7. Phase-1 packages do
 not edit BM; a missing switch goes back to P0 as an `Amend parent:`. Out by user decision: lead-glass resolution and
 non-linearity (U1); temperature and HV corrections (U5); gain refinement as a default (U2;
-`notes/PbWO4_energy_resolution_20261029.md:24`, `plans/plan_r5_20261028.md:50`); a change of the Møller-rejection or
-non-linearity default before the P1 table (U3); the runinfo calibration basis stays (`plans/plan_ri_20261104.md`); no
+`notes/PbWO4_energy_resolution_20261029.md:24`, `notes/archive/plan_r5_20261028.md:50`); a change of the Møller-rejection or
+non-linearity default before the P1 table (U3); the runinfo calibration basis stays (`notes/archive/plan_ri_20261104.md`); no
 commits; concise code. Out, dropped by the research (RA §4.3), not to be reopened: crosstalk correction (< 0.03 pp;
 rms 2-3 MeV per cluster), saturation (0.0003-0.014 % of clusters), within-run LMS correction (measured +0.000 pp),
 tighter time gates and χ² cuts (lose yield or energy) (reopened 2026-11-13 by user decision as P15: with per-module time offsets applied; the raw-time scan is superseded), leakage, Geant4 profile, `min_module_energy` as a σ lever
@@ -666,4 +668,6 @@ Phase 2: implement (each starts at its D7 gate, in the D13 order; child plans at
 - [x] P10: onset-phase correction verdict
 - [x] P11: boundary clusters and lead glass
 - [x] Phase 2: control v3 built; final table in improvement/control_phase2_v3.md
-- [ ] Phase 2: child plan, then execute, for each approved package in the D13 order; P11 and P14 when unblocked
+- [x] Phase 2: child plan, then execute, for each approved package in the D13 order; P11 and P14 when unblocked [done 2026-11-14 except P14: Log 2026-11-14 "Phase-2 control v3 = v2 + P16 BELOW_THR"; P11 closed Log 2026-11-14 "P11 outermost-PbWO4-layer fiducial cut not applied"]
+- [ ] P14: farm pass, transfer gate, then P14.6 or the P14 conclusion (child plan `notes/plan_p14_snake_scan_20261114.md`; blocked on ifarm login)
+- [ ] Close-out (`curator`) after the P14 verdict: final table, decisions, roadmap trim

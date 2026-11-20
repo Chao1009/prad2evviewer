@@ -200,6 +200,7 @@ other than the one nearest t1 lies within 4 ns of t2 with an amplitude within 30
   keeps the pedestal bias below +1.7 sigma (worst cell, dt = -128 ns; 32 <= |dt| <= 64 ns: +-0.1).
 
 ## 8 Conclusion
+> Reviewed 2026-11-19: 1 answered/done, 0 superseded, 0 still open (open ones collected in notes/open_questions_20261119.md).
 
 Bumps within 8 samples (32 ns) of the peak are rare: 0.09 % of good pulses with A >= 200 ADC,
 with no module above the 10 % hot threshold and none above 2 % with more than 100 pulses. The
@@ -217,7 +218,7 @@ or more, except when the secondary lies in the pedestal window (dt = -128 ns, an
 -96 ns, section 7), with 27 false positives in 150 000 single-pulse controls. Whether the
 time-gated clustering built on this filter improves the energy resolution is tested in
 `waveform_analysis/energy_resolution/`;
-that validation is still open.
+that validation is still open. [answered 2026-11-13: waveform_analysis/energy_resolution/improvement/P15_tgate_calibrated.md; time-gated clustering adopted in the chain, .supervisor/memory/decisions/2026-11-14-control-v3-is-the-energy-resolution-chain.md]
 
 ## 9 Reproduction
 

@@ -51,6 +51,7 @@ The oos minimum is at the P5 gate on four types (0.73: 20 and 16 tie within 0.00
 Legacy reproduction (`repro_legacy/`, the three `--set` above, gates 8 12): `summary.tsv` and the `res_cb`, `tail_hi3`, `tail_lo_f`, `leak_cut`, `eff_cut` rows of `regions_splits.tsv` match `baseline_20261112/pre/<RT>` exactly (max |diff| 0) for 0.73, 2.24, Ta, 3.49 old and 3.49 (3.49 with `EXCLUDE_RUNS=()`, 20 splits). The no-gate default was checked on 0.73 GeV (gate 20 row identical to the control's).
 
 ## Run 24937 effect (3.49 GeV)
+> Reviewed 2026-11-19: 1 answered/done, 0 superseded, 1 still open (open ones collected in notes/open_questions_20261119.md).
 
 24937's 4 splits are NaN in every report, so dropping it removes 4 of 20 split rows and leaves the 16 valid splits; the only other channel is its 389 clusters in the gain solve.
 Same defaults with `EXCLUDE_RUNS=()` (`control_phase2_20261113/with_24937/`), paired over the 16 valid splits, with − without:
@@ -66,3 +67,4 @@ The reported split count at 3.49 GeV goes from 20 to 16 (n_pairs already 16 in P
 (The first Ta legacy reproduction failed with rc=1 because the 2.24 GeV repro report it borrows was not yet built; rerun in `with_24937.sh`, rc=0.) The `p2_code.sha1` hashes are those at the run; afterwards only a comment in `CONTROL_GATE` changed (P15 one-SE values corrected).
 
 Open: Ta rebuild order dependence (above); Ta gate 5 vs 8 ns.
+  [answered 2026-11-13: Ta gate, notes/plan_energy_resolution_improvement_20261112.md Log 2026-11-13 decision "Ta gate 4 ns adopted"] [open 2026-11-19 -> notes/open_questions_20261119.md] infrastructure: Ta control depends on the 2.24 GeV control being rebuilt first (the Ta position correction reads the 2.24 GeV H2 polynomials); documented in energy_resolution/README.md, not removed

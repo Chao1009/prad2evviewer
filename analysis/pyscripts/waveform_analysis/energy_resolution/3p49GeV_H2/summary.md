@@ -1,5 +1,7 @@
 # 3p49GeV_H2: PbWO4 energy resolution, legacy versus time-gated clustering
 
+[superseded 2026-11-14: control v3, improvement/control_phase2_v3.md; the numbers below are the pre-control default arm (baseline_20261112); control v3 out-of-sample Crystal Ball sigma/E for this run type is 1.470 %. Run 24937 listed below is dropped from the 3.49 GeV chain (notes/plan_energy_resolution_improvement_20261112.md Log 2026-11-13 decision "run 24937 dropped from D4").]
+
 Runs 24698, 24911, 24937; mean ± standard error over 20 splits; default arm = gains and position correction.  The scan over the gates 2, 2.5, 3, 3.5, 4, 4.5, 5, 5.5, 6, 6.5, 7, 7.5, 8, 8.5, 9, 9.5, 10, 10.5, 11, 11.5, 12, 12.5, 13, 13.5, 14, 14.5, 15, 15.5, 16, 16.5, 17, 17.5, 18, 18.5, 19, 19.5, 20, 20.5, 21, 21.5, 22, 22.5, 23, 23.5, 24 ns is in summary.tsv; columns are defined in README.md.
 
 ## Default arm, legacy and gate 12 ns (differences gated - legacy in percentage points)

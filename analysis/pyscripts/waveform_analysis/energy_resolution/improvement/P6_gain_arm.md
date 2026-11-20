@@ -91,5 +91,8 @@ seed-indexed step 264 factors per run on a median 218 (min 47) in-window cluster
 - D6 rebuild not run: it could only restate a note-only in-sample number; the decision (no out-of-sample gain) does not depend on it.
 
 ## Recommendation
+> Reviewed 2026-11-19: 1 answered/done, 0 superseded, 1 still open (open ones collected in notes/open_questions_20261119.md).
 
 Keep gain refinement a comparison arm, default OFF. Do not promote it: its apparent −0.03 to −0.18 pp is in-sample (per-split self-fit); held out it is 0 at 2.24 and 3.49 GeV and ≤ 0.02 pp elsewhere. Only the 0.73 GeV run-level −0.012 pp deserves a replication (second 0.73 GeV run set) before anyone cites it, and it is far below the 0.04 pp decision scale. U2 stays the user's call; no default changed.
+  [answered 2026-11-13: notes/plan_energy_resolution_improvement_20261112.md Log 2026-11-13 decision "P6 closed without the D6 rebuild"] (comparison arm, default OFF; U2 settled)
+  [open 2026-11-19 -> notes/open_questions_20261119.md] energy resolution: 0.73 GeV run-level -0.012 pp seed-indexed refinement, replication on a second 0.73 GeV run set (below the 0.04 pp decision scale)

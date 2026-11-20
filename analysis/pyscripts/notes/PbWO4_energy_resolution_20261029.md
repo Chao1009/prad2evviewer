@@ -2,7 +2,7 @@
 
 **Date:** 2026-10-29
 **Branch:** `waveform_jz` (R5nr code state: commit `71e049f`, benchmark sha1 08b19869; S0 state in `output/r5_20261028/configs/git_state.txt`)
-**Plan:** `analysis/pyscripts/plans/plan_r5_20261028.md` (S0–S6; this note is S7)
+**Plan:** `analysis/pyscripts/notes/archive/plan_r5_20261028.md` (S0–S6; this note is S7)
 **Previous notes:** `analysis/pyscripts/notes/PbWO4_energy_resolution_20261028.md` (§8 seed scan, §9 merge, §10 Møller, §11 Geant4 profile), `analysis/pyscripts/notes/PbWO4_energy_resolution_summary.md` (§1.4, §4)
 
 Paths are relative to `analysis/pyscripts/` in `/Users/L00338853/work/PRad/prad2evviewer` unless stated; `$O` = `output/r5_20261028`. R4 = `output/resolution_fit_20261027_best50/r4_splits` (e-p/C) and `output/resolution_fit_20261028_ta/n200/splits` (Ta). R5nr = `$O/scan/r5nr_splits` (118 splits = 93 e-p/C + 25 Ta). Refined R5 = `$O/scan/r5_splits` (same recipe with the gain refinement applied; reference arm only). Fit convention from 10-29 (user decision 1): the headline is the CB core σ for every run type, and the iterative ±2σ Gaussian is a secondary column. Where the two disagree (|mean(d_CB − d_G)| > 2 SE or > 0.05 pp, paired), the row is flagged CB≠G and no fit is chosen. Δ in pp, paired per split, mean ± SE. Ta runs are reported per run (25800, 26138, 26230) and never pooled.
@@ -113,13 +113,14 @@ Arm `r4gains` = R5nr on the 41 splits with the R4 gains (`--gain-file` = R4 tabl
 Under the plan, R5nr is reported, not promoted. The user's decision of 2026-10-29 makes R5nr the working reference regardless. R4 stays documented as the previous reference (summary §4). The presentation (`output/presentation_20261028/`) is not updated: S7 updates it only on promotion.
 
 ## 8. Open items
+> Reviewed 2026-11-19: 2 answered/done, 1 superseded, 2 still open (open ones collected in notes/open_questions_20261119.md).
 
-- **0.73 GeV: CB or Gaussian (open, not decided).** R5nr gives CB 3.416 ± 0.009 and Gauss 3.450 ± 0.011. Against R4, CB is +0.442 ± 0.019 and Gauss −0.264 ± 0.008 (Δ(CB − G) +0.705 ± 0.022). R4's CB (2.974) was a single CB fitted over the Møller peak, with χ²/ndf ~50 (20261028 §10). The ablated ingredients account for +0.129 ± 0.022 of the +0.449 ± 0.029 CB rise on the 4 reference splits; on the Gaussian the sum is close (−0.262 vs −0.241) but differs at 3 SE. The headline, criterion 3 and the a/√E ⊕ b fit all depend on this choice.
-- **Ta regression.** CB worse than R4 on all three runs (legacy +0.046 ± 0.028 / +0.145 ± 0.111 / +0.152 ± 0.073). Part of it is the refinement (§3.1: +0.07 to +0.09 pp). The ablated ingredients do not account for 25800 (§5). Not resolved.
-- **Integration-range scan:** running, output to `$O/intscan/` (no result tables yet when this note was made).
-- **Per-run-type spectra for R5nr:** `$O/figures/spectra_r5nr.pdf` (PNGs in `$O/figures/spectra_r5nr/`); not yet reviewed in these notes.
-- **S1 residual** at 0.73 GeV and Ta 26138 / 26230 (§3.1): reported, not acted on.
+- **0.73 GeV: CB or Gaussian (open, not decided).** R5nr gives CB 3.416 ± 0.009 and Gauss 3.450 ± 0.011. Against R4, CB is +0.442 ± 0.019 and Gauss −0.264 ± 0.008 (Δ(CB − G) +0.705 ± 0.022). R4's CB (2.974) was a single CB fitted over the Møller peak, with χ²/ndf ~50 (20261028 §10). The ablated ingredients account for +0.129 ± 0.022 of the +0.449 ± 0.029 CB rise on the 4 reference splits; on the Gaussian the sum is close (−0.262 vs −0.241) but differs at 3 SE. The headline, criterion 3 and the a/√E ⊕ b fit all depend on this choice. [answered 2026-11-12: notes/plan_energy_resolution_improvement_20261112.md Risks "0.73 GeV CB and Gaussian widths disagree"]
+- **Ta regression.** CB worse than R4 on all three runs (legacy +0.046 ± 0.028 / +0.145 ± 0.111 / +0.152 ± 0.073). Part of it is the refinement (§3.1: +0.07 to +0.09 pp). The ablated ingredients do not account for 25800 (§5). Not resolved. [open 2026-11-19 -> notes/open_questions_20261119.md]
+- **Integration-range scan:** running, output to `$O/intscan/` (no result tables yet when this note was made). [done 2026-10-30: notes/PbWO4_energy_resolution_20261030.md 2 "the redundant variants were stopped"]
+- **Per-run-type spectra for R5nr:** `$O/figures/spectra_r5nr.pdf` (PNGs in `$O/figures/spectra_r5nr/`); not yet reviewed in these notes. [superseded 2026-11-12: waveform_analysis/energy_resolution/0p73GeV_H2/spectra.npz (per-run-type spectra regenerated in the 11-12 program)]
+- **S1 residual** at 0.73 GeV and Ta 26138 / 26230 (§3.1): reported, not acted on. [open 2026-11-19 -> notes/open_questions_20261119.md]
 
 ## 9. Sources
 
-`$O/tables/{promotion,r3_r4_r5nr,r5nr_table,ablation_nr,window_gain_check_nr}.md` (with `.tsv` and `.log`), `$O/fit/out_r5.txt` (phase0.py, `$O/fit/phase0.py`), `$O/figures/resolution_fit_r5nr.png`, `output/cluster_profile_20261028/report.md`, `plans/plan_r5_20261028.md` (user decisions of 10-28 and 10-29, contract change of 10-29, S5–S7).
+`$O/tables/{promotion,r3_r4_r5nr,r5nr_table,ablation_nr,window_gain_check_nr}.md` (with `.tsv` and `.log`), `$O/fit/out_r5.txt` (phase0.py, `$O/fit/phase0.py`), `$O/figures/resolution_fit_r5nr.png`, `output/cluster_profile_20261028/report.md`, `notes/archive/plan_r5_20261028.md` (user decisions of 10-28 and 10-29, contract change of 10-29, S5–S7).

@@ -7,6 +7,7 @@
 Paths are relative to `analysis/pyscripts/`; `$F` = `output/poscorr_form_20261105`, `$R` = `output/r5ri_20261104`. σ_E/E is the Crystal Ball (CB) core width of the inner-ring elastic peak, mean ± SE over splits, in %; "[G]" = iterative ±2σ Gaussian; Δ in pp, paired per split. Held-out χ²/ndf is the 5-fold per-module figure of merit of the form study (6 × 6 grid, bins with ≥ 30 events, event-mean normalisation, no parameters subtracted; `$F/tables/<slug>_heldout.md`, footnote). All numbers are on the runinfo basis; none is compared with a result from before 2026-11-04.
 
 ## 1. Decision
+> Reviewed 2026-11-19: 1 answered/done, 0 superseded, 0 still open (open ones collected in notes/open_questions_20261119.md).
 
 The forms already in production in the r5ri chain are kept. Per run type:
 
@@ -15,7 +16,7 @@ The forms already in production in the r5ri chain are kept. Per run type:
 - **Ta 25800, 26138, 26230 (each run separately, never pooled): the 2.24 GeV H2 bilinear map, by symlink.** No Ta module reaches 3000 clusters, so a per-module form cannot be fitted; a Ta-trained pooled poly8 is not better than the H2 map where it can be tested (section 2).
 - **even6 and even4** (c6 = c7 = 0; c3 to c7 = 0) beat poly8 in no run type and are not used.
 
-The R7ri variant (energy-dependent W0) is a separate decision, not taken here (section 4).
+The R7ri variant (energy-dependent W0) is a separate decision, not taken here (section 4). [answered 2026-11-13: notes/plan_energy_resolution_improvement_20261112.md Log 2026-11-13 "log weight R7ri 3.6576"]
 
 ## 2. Held-out form comparison
 

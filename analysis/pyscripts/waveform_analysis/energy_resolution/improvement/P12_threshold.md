@@ -66,8 +66,9 @@ power fits the onset: the c = 12 point lies above every fit, so t = max(c, media
 the data: the peak-height edge (9.5 ADC) is that of a single-sample 10 ADC crossing. Not measurable here: loss below the hardware edge itself.
 
 ## 4. Consequence
+> Reviewed 2026-11-19: 2 answered/done, 0 superseded, 0 still open (open ones collected in notes/open_questions_20261119.md).
 
-A KTeV-style below-threshold correction meets the plan's criterion and becomes an `Amend parent:` candidate: a per-module (not per-ADC) threshold from
+A KTeV-style below-threshold correction meets the plan's criterion and becomes an `Amend parent:` candidate: a per-module (not per-ADC) threshold from [done 2026-11-13: waveform_analysis/energy_resolution/improvement/P16_threshold_corr.md; adopted 2026-11-14 in control v3]
 the 1148-module edge table (`raw/edge_*.npz`), an expected-loss term from the neighbours' energies, tested in P1-style paired reports. Before that,
 the extrapolation should be tightened: a scan with a lower effective hardware threshold does not exist, so the only cross-check is Geant4-free
-module-wise (select modules with edge < 8 vs > 11 MeV and compare res_cb and mu_none; not run, outside this block).
+module-wise (select modules with edge < 8 vs > 11 MeV and compare res_cb and mu_none; not run, outside this block). [done 2026-11-13: waveform_analysis/energy_resolution/improvement/P16_threshold_corr.md Slice 1]

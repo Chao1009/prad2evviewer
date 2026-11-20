@@ -96,6 +96,7 @@ correction that 0.73 GeV lacks, beyond the presence term.
 The same result holds for the other estimators (splits.tsv, control gate, in sample, full table): `res_g2` Δ −0.201 / −0.027 / −0.017 / −0.014.
 
 ## Recommendation (U7, D3)
+> Reviewed 2026-11-19: 2 answered/done, 1 superseded, 1 still open (open ones collected in notes/open_questions_20261119.md).
 
 - **Adopt at 0.73 GeV, 3.49 GeV and 3.49 GeV old.** Both figures of merit gain or hold, and every guard passes:
   - `res_cb` oos improves by 7-18 SE at all three H2 energies, the 3.49 GeV gain replicates in the old runs, and 0.73 GeV gains most
@@ -105,15 +106,16 @@ The same result holds for the other estimators (splits.tsv, control gate, in sam
     `tail_hi_f`, which is null).
   - `eff_cut` up or null, `tail_lo_f` null or lower at these three, and the yield changes by at most 0.05 % or rises (0.73 GeV: +2.5 %).
 - **2.24 GeV: one guard fails formally.** `tail_lo_f` rises by +0.053 ± 0.006 (9 SE). That is 0.2 % of its 26.9 % control value, while
-  `eff_cut` rises by +0.05 and `res_cb` and `leak_cut` gain at 13 and 17 SE. Adopting at 2.24 GeV needs a ruling on this guard.
-- Mechanism of the 2.24 GeV `tail_lo_f` rise: not measured. Plausibly the table is built at the elastic energy and gives the low-energy
+  `eff_cut` rises by +0.05 and `res_cb` and `leak_cut` gain at 13 and 17 SE. Adopting at 2.24 GeV needs a ruling on this guard. [answered 2026-11-14: notes/plan_energy_resolution_improvement_20261112.md Log 2026-11-14 decision "waived by the user"]
+- Mechanism of the 2.24 GeV `tail_lo_f` rise: not measured. Plausibly the table is built at the elastic energy and gives the low-energy [open 2026-11-19 -> notes/open_questions_20261119.md] energy resolution: mechanism of the 2.24 GeV tail_lo_f rise (waived, not explained; waveform_analysis/energy_resolution/improvement/control_phase2_v3.md (e))
   tail clusters (Møller and radiative, inside the fit range at 2.24 GeV) less relative energy than the peak.
-- The switch stays default off, as briefed. Turning it on means setting `BELOW_THR` to a directory holding the tables of the adopted run
+- The switch stays default off, as briefed. Turning it on means setting `BELOW_THR` to a directory holding the tables of the adopted run [superseded 2026-11-14: BELOW_THR defaults to 'auto' in control v3, improvement/control_phase2_v3.md 'Defaults decision']
   types: a run type without a table is unchanged.
-- **Ta (2.24 GeV X17).** Not measured. Ta borrows the 2.24 GeV position correction from the report root. If the 2.24 GeV report is built
+- **Ta (2.24 GeV X17).** Not measured. Ta borrows the 2.24 GeV position correction from the report root. If the 2.24 GeV report is built [answered 2026-11-14: Ta own table fails tail_lo_f +0.86 / eff_cut -0.64 and is not adopted, notes/plan_energy_resolution_improvement_20261112.md Log 2026-11-14 executor "Ta own table fails"]
   with the correction, Ta needs its own table first, or Ta's borrowed map no longer matches its energies.
 
 ## Benchmark edits (additive, default off; flagged P16 in the file)
+> Reviewed 2026-11-19: 2 answered/done, 0 superseded, 2 still open (open ones collected in notes/open_questions_20261119.md).
 
 - Two new switches, both in `OVERRIDABLE`:
   - `THR_DUMP` (False) writes `thr_clusters.npz`: the control-gate pool clusters with e (in sample), e_oos, er, position, raw members, the
@@ -126,5 +128,7 @@ The same result holds for the other estimators (splits.tsv, control gate, in sam
 - Default regression: the control rerun with `THR_DUMP` on reproduces control v2 exactly; `BELOW_THR` "" leaves the code path untouched.
 
 Open: the 2.24 GeV `tail_lo_f` guard ruling; a Ta table; whether the 0.73 GeV gain partly replaces a position correction (a 0.73 GeV
+  [answered 2026-11-14: guard ruling and Ta table, see the tags in the Recommendation section] [open 2026-11-19 -> notes/open_questions_20261119.md] energy resolution: 0.73 GeV position-correction arm on top of the P16 correction (untested)
+  [open 2026-11-19 -> notes/open_questions_20261119.md] energy resolution: slice-1 module-property confound (rising energy with T_w) not identified
 position-correction arm on top of the correction is untested); the slice-1 module-property confound (rising energy with T_w) is not
 identified.

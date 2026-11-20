@@ -76,13 +76,15 @@ The procedure:
    - [inf] One split per type, and no trigger mask; the prior method's mask removed the LMS/alpha spike. These are minor.
 
 ## 4. Minimal changes to reproduce the prior method
+> Reviewed 2026-11-19: 3 answered/done, 1 superseded, 1 still open (open ones collected in notes/open_questions_20261119.md).
 
-1. **Calibrated t_cluster.** Rerun the `ct_*_e100` benchmark jobs with `--time-calib database/hycal_time_offsets/time_calib.json`. Alternatively, subtract the seed module's offset in the script, mapping `seed_module_id` to time_calib.json. I have not verified that mapping.
-2. **2.24 GeV sample.** Replace 025228 with a split of 25299 or 25320.
-3. **Veto pulse.** Require v_int > 2000 and \|t_veto − t_ref − D0\| < 10 ns before choosing the largest integral. t_ref can be the calibrated t_cluster with D0 ≈ −33.4 ns, or PMT's `pick_veto_idx` with t_event. Apply the trigger mask from the dump `trig`.
-4. **Fit.** Use 0.2 ns bins (0.5 ns at most) and PMT's `fit_core`, an iterative ±2σ Gaussian without a constant.
-5. **Optional, to compare like with like.** Add a per-seed-module version: histogram per `seed_module_id` with N > 10⁴, then the median σ. Also apply the PMT counter shifts b_k if the counters are pooled.
+1. **Calibrated t_cluster.** Rerun the `ct_*_e100` benchmark jobs with `--time-calib database/hycal_time_offsets/time_calib.json`. Alternatively, subtract the seed module's offset in the script, mapping `seed_module_id` to time_calib.json. I have not verified that mapping. [done 2026-11-07: time_study/README.md "Method scan and best method (2026-11-07)"]
+2. **2.24 GeV sample.** Replace 025228 with a split of 25299 or 25320. [done 2026-11-07: time_study/README.md "025320/50"]
+3. **Veto pulse.** Require v_int > 2000 and \|t_veto − t_ref − D0\| < 10 ns before choosing the largest integral. t_ref can be the calibrated t_cluster with D0 ≈ −33.4 ns, or PMT's `pick_veto_idx` with t_event. Apply the trigger mask from the dump `trig`. [done 2026-11-07: time_study/README.md "veto pulse in time (+-10 ns around the first-pass mode) with integral > 2000"]
+4. **Fit.** Use 0.2 ns bins (0.5 ns at most) and PMT's `fit_core`, an iterative ±2σ Gaussian without a constant. [superseded 2026-11-07: time_study/README.md "fit on 0.25 ns bins with Gauss + constant within +-5 ns" replaces the PMT fit_core]
+5. **Optional, to compare like with like.** Add a per-seed-module version: histogram per `seed_module_id` with N > 10⁴, then the median σ. Also apply the PMT counter shifts b_k if the counters are pooled. [open 2026-11-19 -> notes/open_questions_20261119.md]
 
 ## Gaps
+> Reviewed 2026-11-19: 0 answered/done, 0 superseded, 1 still open (open ones collected in notes/open_questions_20261119.md).
 
-- The rank between causes 1 and 3 at 3.49 GeV is a judgement call.
+- The rank between causes 1 and 3 at 3.49 GeV is a judgement call. [open 2026-11-19 -> notes/open_questions_20261119.md]

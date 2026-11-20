@@ -1,3 +1,5 @@
+Archived 2026-11-19: completed 2026-10-26 (Progress log 2026-10-26 10:30 "Executed S0–S7"; Todo 1-8 ticked; results in notes/PbWO4_energy_resolution_20261026.md)
+
 # Plan: per-run RF time calibration of the PbWO4 modules (`rf_time_calib.py`)
 
 **Status:** executed 2026-10-26 (S0–S7); results in the Progress log, `output/rf_calib_20261026/` and note 20261025 §9.7.
@@ -141,7 +143,7 @@ Acceptance: §4.5 gates (ii), (v), (vi) PASS in `rf_calib_validation.txt`, repor
 
 - `notes/PbWO4_energy_resolution_20261025.md`: new §9.7 "RF time calibration per run (10-26)" after §9.6: method (condensed §3), the per-type σ and tier counts, the global 25800 → 26230 jump and the board table (iv), the 33-module table (v) with the finding that the central block is shifted in 26230 only and W525/W528/W597/W697 in all three X17 runs, 24386/24503 treatment, the (vi) numbers, output list; §10 rows "RF time calibration" → done with the caveats (time definition, template bank, allE walk) and the correction that the run-to-run phase change is global, not per board; §11(h) gets the S0 acceptance command and the S6 command.
 - `notes/PbWO4_energy_resolution_summary.md`: §3.9 one finding row ("Per-run RF offsets derived …", with the 26230-only finding), §5.1 row "RF time calibration" → Done with the key numbers and `output/rf_calib_20261026/`; the §3.9 row "The FADC–RF phase changes per run" loses "partly per board".
-- `plans/plan_20261025.md`: Todo 34 checked with a pointer to this plan and the output dir; one progress-log entry with the timestamp.
+- `notes/archive/plan_20261025.md`: Todo 34 checked with a pointer to this plan and the output dir; one progress-log entry with the timestamp.
 - This plan: Progress log and Todo synced.
 
 Acceptance: every number in the documents is traceable to `rf_calib_validation.txt`, `rf_calib_runs.tsv` or `rf_calib_modules.tsv`; no number typed from memory.
@@ -155,8 +157,8 @@ Acceptance: every number in the documents is traceable to `rf_calib_validation.t
 | `output/rf_calib_20261026/` (new, outside git) | `<run>.json` ×13, `rf_calib_modules.tsv`, `rf_calib_runs.tsv`, `rf_calib_validation.txt`, `rf_calib_<run>.pdf` ×13, `run.log` |
 | `notes/PbWO4_energy_resolution_20261025.md` | §9.7 new; §10 and §11(h) rows |
 | `notes/PbWO4_energy_resolution_summary.md` | §3.9 rows, §5.1 row |
-| `plans/plan_20261025.md` | Todo 34, progress log |
-| `plans/plan_rf_calib_20261026.md` | this plan: log and Todo |
+| `notes/archive/plan_20261025.md` | Todo 34, progress log |
+| `notes/archive/plan_rf_calib_20261026.md` | this plan: log and Todo |
 
 Not touched: `database/`, any C++ file, `module_timing_dump.py`, `rf_time_dump.py`, `plot_module_timing.py`, the `module_timing_20261025` outputs.
 
@@ -235,11 +237,12 @@ Per-step criteria are in §5. Global: gates (ii), (v), (vi) of §4.5 PASS; 24386
 Applying the offsets in the clusterer or benchmark; any C++ change; writing under `database/` or `database/runinfo`; a `time_calib.json` candidate for the X17 period (the TSV column `dt_tcal_ns` holds the numbers if wanted later); new evio processing; new X17 data; the 24386 DAQ question (Todo 35 of `plan_20261025`); the 131 → 128.25 ns doc fix (Todo 37).
 
 ## Open Questions
+> Reviewed 2026-11-19: 2 answered/done, 0 superseded, 2 still open (open ones collected in notes/open_questions_20261119.md).
 
-1. Adoption: once the files exist, which runs (if any) should be copied to `database/hycal_rf_offsets/` and wired in `database/runinfo/general.json` (`time_cuts.hycal_rf_offsets`)? Given the time-definition mismatch with `Replay.cpp` (§8, row 1), the user may prefer to keep them as Python-pipeline inputs only.
-2. Should the continuous corrections D² for the X17 runs be turned into a per-period `time_calib.json` candidate (same schema as the current file)? Not planned here.
-3. Is E ≥ 100 MeV the right plateau definition for the offsets, or should the threshold follow the cluster-seed energy of each run type?
-4. The central-block shift of ≈ −1.6 ns exists in run 26230 only (25800 and 26138 agree with the prior), and W525, W528, W597, W697 are ≈ −1 ns early in all three X17 runs. Does the run log record a configuration change at 26230 (central-region FADC, trigger or threshold settings)? This is a question for the user / DAQ, not for the executor.
+1. Adoption: once the files exist, which runs (if any) should be copied to `database/hycal_rf_offsets/` and wired in `database/runinfo/general.json` (`time_cuts.hycal_rf_offsets`)? Given the time-definition mismatch with `Replay.cpp` (§8, row 1), the user may prefer to keep them as Python-pipeline inputs only. (blocked by the time-definition mismatch with Replay.cpp, notes/PbWO4_energy_resolution_20261026.md "Adoption into `database/hycal_rf_offsets/` is blocked") [open 2026-11-19 -> notes/open_questions_20261119.md]
+2. Should the continuous corrections D² for the X17 runs be turned into a per-period `time_calib.json` candidate (same schema as the current file)? Not planned here. (not planned in this plan; no later record) [open 2026-11-19 -> notes/open_questions_20261119.md]
+3. Is E ≥ 100 MeV the right plateau definition for the offsets, or should the threshold follow the cluster-seed energy of each run type? [answered 2026-10-26: notes/PbWO4_energy_resolution_20261026.md "RF calibration per run, E ≥ 100 MeV (tier e100 in both)"]
+4. The central-block shift of ≈ −1.6 ns exists in run 26230 only (25800 and 26138 agree with the prior), and W525, W528, W597, W697 are ≈ −1 ns early in all three X17 runs. Does the run log record a configuration change at 26230 (central-region FADC, trigger or threshold settings)? This is a question for the user / DAQ, not for the executor. [answered 2026-11-17: notes/elog_pradlog_summary_20261117.md "Run 26230 (08-12, which we use) falls between the inner-layer HV raise"]
 
 ## Progress log
 
@@ -249,6 +252,7 @@ Applying the offsets in the clusterer or benchmark; any C++ change; writing unde
   - **Deviations from the expectations.** (1) S2 acceptance: run 24512 has 999 measured modules (< 1000); `pred` counts 94 / 151 / 128 at 24503 / 24512 / 24603 (the plan expected "a handful"). (2) (iii): \|ρ^r\| < 0.3 for 0.876–0.945 per usable run (expected ≳ 0.95); e100 tier alone 0.969–0.984 (26230: 0.894). (3) (iv): boards outside ±0.1 ns of the jump: (3,15) +1.578, (3,8) +0.322 as expected, and (3,18) +0.143 (not expected). (4) (v): at the 2.24 GeV runs \|D²\| ≤ 0.4 for 24 of 33 (expected 33), none beyond 0.7. (5) (ii) gate denominator is the set with dhalf defined, 13 011 of 13 254; the plan's 'of measured' wording gives 0.9802 < 0.99, open for the user. (6) `m_fb` rows exist: 660 in the full set (§2 said none), dropped from the histograms. (7) 26230 D² upper end −0.34 against the expected −0.4 (0.06 ns outside).
 
 ## Todo
+> Reviewed 2026-11-19: 8 answered/done, 0 superseded, 0 still open (open ones collected in notes/open_questions_20261119.md).
 
 - [x] 1. S0: `RF:prep` returns `sel`; `RF:pass1` deletes it; before/after `--runs 26138` outputs identical.
 - [x] 2. S1: `rf_time_calib.py` skeleton, CLI, geometry, prior, board map, `passA`, per-run aggregation; smoke on 26138.

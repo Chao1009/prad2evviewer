@@ -59,8 +59,9 @@ NL as applied by the clusterer's factor widens the 3.49 GeV core by about 0.1 pp
 unstable Gaussian fit there (`opens.md:5`), not used. No adoption on D3 at any energy; kill for the H2 energies where it matters.
 
 ## Verdicts
+> Reviewed 2026-11-19: 2 answered/done, 0 superseded, 0 still open (open ones collected in notes/open_questions_20261119.md).
 
 - Møller rejection: no adoption (worse on H2 core at 0.73 and 2.24 GeV, null at 3.49 GeV; Ta marginal, with a tail_hi3 worsening).
 - NL: no adoption (worse at 3.49 GeV, replicated; a small 0.73 GeV gain that fails g12 and replication).
-- Both default OFF stands; the user decides on the table (U3).
-- Open for the user: close P1 on the residual (0.088 pp, mostly the old gain solve) or authorise the D6 fallback (about 3 CPU-h).
+- Both default OFF stands; the user decides on the table (U3). [answered 2026-11-13: notes/plan_energy_resolution_improvement_20261112.md Log 2026-11-13 decision "U3 defaults stay OFF"]
+- Open for the user: close P1 on the residual (0.088 pp, mostly the old gain solve) or authorise the D6 fallback (about 3 CPU-h). [answered 2026-11-13: notes/plan_energy_resolution_improvement_20261112.md Log 2026-11-13 decision "P1 closed with the 0.088"]

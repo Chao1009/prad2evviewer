@@ -187,13 +187,14 @@ Tools:
 - New: `tools/p2v3_table.py`.
 
 ## (e) Open
+> Reviewed 2026-11-19: 0 answered/done, 0 superseded, 9 still open (open ones collected in notes/open_questions_20261119.md).
 
-- 2.24 GeV `tail_lo_f` +0.056: the mechanism behind P16's low-tail rise is not measured. It is waived, not explained.
-- Ta P16: the own table fails the low-side guards. A Ta-specific mechanism (heavier radiative tail, different threshold classes; the T class edges 9.0 / 9.8 MeV were set for H2 and most Ta modules fall below 9.0) is not investigated.
-- 0.73 GeV M1 is null in the stack (kept by decision). The 0.73 GeV P16 gain partly acts as the missing position correction (P16 note). A 0.73 GeV position-correction arm on v3 is untested.
-- The 2.24 GeV M-ring step is half of P7 alone. Its cause is not separated: P16 absorbing module-scale effects, or the training set without O and T.
-- The U2 gap rises on the rings (+0.04 to +0.30 pp, waived). The O and T rings stay on the prior (P14 and Møller constants are deferred).
-- The resolution function has zero degrees of freedom without the 3.49 GeV old runs. The four-point fit has χ² 6.9/1, because 3.49 and 3.49 old differ by 0.027 ± 0.010 pp.
-- `poscorr_comparison.py` uses `cluster_events` directly and so sees neither P16 nor M1. It is out of the chain, unchanged.
-- The P7 ring constants still need a production consumer (a per-cluster seed-ring lookup).
-- Second-order paths of the cross fit, as in P10 and P16 alone: the M1 targets and the P16 peak selection use the in-sample gains, and the oos gains of one half are fitted on clusters of the other half corrected with tables built on the first.
+- 2.24 GeV `tail_lo_f` +0.056: the mechanism behind P16's low-tail rise is not measured. It is waived, not explained. [open 2026-11-19 -> notes/open_questions_20261119.md] energy resolution: mechanism of the 2.24 GeV tail_lo_f rise behind P16 (waived, not explained)
+- Ta P16: the own table fails the low-side guards. A Ta-specific mechanism (heavier radiative tail, different threshold classes; the T class edges 9.0 / 9.8 MeV were set for H2 and most Ta modules fall below 9.0) is not investigated. [open 2026-11-19 -> notes/open_questions_20261119.md] energy resolution: Ta-specific mechanism for the failed Ta P16 table (heavier radiative tail, threshold classes)
+- 0.73 GeV M1 is null in the stack (kept by decision). The 0.73 GeV P16 gain partly acts as the missing position correction (P16 note). A 0.73 GeV position-correction arm on v3 is untested. [open 2026-11-19 -> notes/open_questions_20261119.md] energy resolution: 0.73 GeV position-correction arm on v3 (the P16 gain there partly replaces it)
+- The 2.24 GeV M-ring step is half of P7 alone. Its cause is not separated: P16 absorbing module-scale effects, or the training set without O and T. [open 2026-11-19 -> notes/open_questions_20261119.md] energy resolution: cause of the sub-additive 2.24 GeV M-ring step (P16 absorption or training set without O and T)
+- The U2 gap rises on the rings (+0.04 to +0.30 pp, waived). The O and T rings stay on the prior (P14 and Møller constants are deferred). [open 2026-11-19 -> notes/open_questions_20261119.md] energy resolution: O and T ring constants from P14 and Moller pairs (gap rise waived 2026-11-14, plan Log decision 'U2 gap clause waived')
+- The resolution function has zero degrees of freedom without the 3.49 GeV old runs. The four-point fit has χ² 6.9/1, because 3.49 and 3.49 old differ by 0.027 ± 0.010 pp. [open 2026-11-19 -> notes/open_questions_20261119.md] energy resolution: resolution function has zero degrees of freedom without the 3.49 GeV old runs (chi2 6.9/1)
+- `poscorr_comparison.py` uses `cluster_events` directly and so sees neither P16 nor M1. It is out of the chain, unchanged. [open 2026-11-19 -> notes/open_questions_20261119.md] infrastructure: poscorr_comparison.py sees neither P16 nor M1 (out of the chain, unchanged)
+- The P7 ring constants still need a production consumer (a per-cluster seed-ring lookup). [open 2026-11-19 -> notes/open_questions_20261119.md] energy resolution: production consumer for the P7 ring constants (per-cluster seed-ring lookup)
+- Second-order paths of the cross fit, as in P10 and P16 alone: the M1 targets and the P16 peak selection use the in-sample gains, and the oos gains of one half are fitted on clusters of the other half corrected with tables built on the first. [open 2026-11-19 -> notes/open_questions_20261119.md] energy resolution: second-order paths of the cross fit (M1 targets and P16 peak selection use in-sample gains)

@@ -47,6 +47,7 @@ not pooled), so here the pooled `lms_scan.tsv` and `transfer_*.tsv` are byte-ide
 `lms_scan.tsv` will differ from the 23701-only primary and has to be judged with `lms_scan_per_run.tsv`.
 
 ## Other checks
+> Reviewed 2026-11-19: 0 answered/done, 0 superseded, 1 still open (open ones collected in notes/open_questions_20261119.md).
 
 - Default `--keep-every 2` (23701.00000 alone, W599): pass-1 s 1.02979 vs wave 1 pass-1 1.02981; W580 emulated from the keep-every 1 product
   (events with even number): s 0.95897 vs 0.95925 all events, fit error 1.07e-3 vs 0.76e-3.
@@ -62,7 +63,7 @@ not pooled), so here the pooled `lms_scan.tsv` and `transfer_*.tsv` are byte-ide
   (00000/03/06/09), all 23744 splits, stray file ignored, missing directory reported with a non-zero exit; `jcache.sh` with a stub `jcache`
   (batches), `--check` counting present/missing; `submit_swif2.sh` and `submit_sbatch.sh` generate the lines (not executed: no swif2/slurm
   here); `farm_missing.sh` lists the files without product and deletes stale partial files.
-- Not tested (no farm): swif2/sbatch option syntax, project/account names, /cache path mapping, the ifarm Python/bindings build.
+- Not tested (no farm): swif2/sbatch option syntax, project/account names, /cache path mapping, the ifarm Python/bindings build. [open 2026-11-19 -> notes/open_questions_20261119.md] ifarm: swif2/sbatch option syntax, project/account names, /cache path mapping and the ifarm Python/bindings build untested; ifarm ssh login broken
 
 ## Residue
 

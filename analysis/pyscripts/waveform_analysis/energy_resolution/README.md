@@ -6,6 +6,7 @@ runs 24386, 24503, 24512; beam energy 3488.43 MeV from `database/runinfo/general
 `2p24GeV_Ta_X17`.  Run `2p24GeV_H2` before `2p24GeV_Ta_X17`: the Ta position correction reads the 2.24 GeV H2 polynomials and map.
 
 ## Chain
+> Reviewed 2026-11-19: 1 answered/done, 2 superseded, 0 still open (open ones collected in notes/open_questions_20261119.md).
 
 1. `scan` (one run): physics events (trigger bits == 0x100; X17: trigger bits & 0xf00 without the light-monitoring bit, as
    `template_extract.py`); every PbWO4 channel fitted by the matched filter of
@@ -29,6 +30,7 @@ runs 24386, 24503, 24512; beam energy 3488.43 MeV from `database/runinfo/general
 5. Arms.  The corrections are derived from the legacy pool (step 3 cuts, all splits) and applied identically to every path.  An
    arm is a set of switches; the default arm (all on) is fitted for legacy and every gate, the other arms for legacy and the
    gate `ARM_GATE` = 12 ns:
+  [superseded 2026-11-14: control v3, improvement/control_phase2_v3.md; the 'all on (default)' arm below contradicts the switch note under the table (Møller rejection and NONLINEAR are off by default), and the default chain now also has TIME_OFFSETS, calibrated gates, log weight, shape factor, BELOW_THR, PHASE_RESID and ring constants]
 
    | arm | gains + position | Møller rejection | non-linearity |
    |---|---|---|---|
@@ -38,7 +40,7 @@ runs 24386, 24503, 24512; beam energy 3488.43 MeV from `database/runinfo/general
    | + non-linearity | yes | no | yes |
    | all on (default) | yes | yes | yes |
 
-   `MOLLER_REJECT` and `NONLINEAR` (both False by default, pending confirmation, 2026-11-12) switch these two effects on in every arm that has them.
+   `MOLLER_REJECT` and `NONLINEAR` (both False by default, pending confirmation, 2026-11-12) switch these two effects on in every arm that has them. [answered 2026-11-13: notes/plan_energy_resolution_improvement_20261112.md Log 2026-11-13 decision "U3 defaults stay OFF"; improvement/P1_reconcile.md Verdicts]
 
    - Per-crystal gains (`percrystal_calib.py`): one gain per member module and run, solved on all splits of the run: the
      sum of g_i E_i of the events inside their seed module's elastic window is matched to E', with a prior pulling every gain to
@@ -46,6 +48,7 @@ runs 24386, 24503, 24512; beam energy 3488.43 MeV from `database/runinfo/general
    - Position correction (`position_corr.py`, notes/position_correction_20261105.md): u, v = (cluster centroid - seed module
      centre) / module size; corrected E = E / R(u, v), R fitted to r = E / E' of the pool (r in 0.85-1.12, mean 1) with the gains.
      Setting per run type (`PC_SETTING`, the best out-of-sample variant of `poscorr_comparison.tsv`): hybrid (own eight-coefficient
+  [superseded 2026-11-14: control v3, improvement/control_phase2_v3.md; the position-correction setting list predates the shape factor (PC_EXTRA_BY_RT, control_phase2_v2.md) and the M1/P16/ring tables, which are benchmark defaults since control v3]
      polynomial per seed module with >= 1000 clusters, the 12 x 12 bilinear map elsewhere) at 3.49 and 2.24 GeV H2, no position
      correction (gains only) at 0.73 GeV, and the full 2.24 GeV H2 hybrid (own polynomials and map) for Ta.  Map bins are fitted with the Crystal Ball at 3.49 GeV and the Gaussian within 2 sigma elsewhere.
    - Møller rejection = the old chain's `--moller-reject kin` (`benchmark_hycal_timing_test_20261021.py:3297-3306`, N = 3, M = 2):

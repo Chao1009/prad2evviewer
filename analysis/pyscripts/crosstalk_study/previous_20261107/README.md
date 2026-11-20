@@ -11,7 +11,7 @@ commands are run from `analysis/pyscripts` after `source setup_env.sh`. Everythi
 ## Dependencies
 - Frozen `benchmark_hycal_timing_test_20261021.py` (sha1 3293ab96870cef4580e886eb2dda5ec37c8821d1), chain job lines
   `output/r5ri_20261104/jobs/final.txt` + `--cluster-times --pulse-dump`.
-- prad2py with `dec.WaveAnalyzer.analyze_fit` / `Peak.time_algo` / `LogNormalFitResult`: this comes from an uncommitted change of
+- prad2py with `dec.WaveAnalyzer.analyze_fit` / `Peak.time_algo` / `LogNormalFitResult`: this comes from an uncommitted change of [done 2026-11-16: commit 9e3d8dc contains the bind_dec.cpp change]
   `python/bind_dec.cpp` (see `README_prad2py_fit.md`; build `cd build && make prad2py`). Without it `--cfd-algo fit` stops with a message;
   `--cfd-algo all` and `--time-source mf` work without it.
 - `database/hycal_time_offsets/time_calib.json` (sha1 447d610db1..., 1152 entries, 1150 resolved, reference W495 = 0).

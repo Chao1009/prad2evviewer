@@ -5,12 +5,12 @@
 1. Calibration comes from the file that `database/runinfo/general.json` assigns to the run, with nl1/nl2 applied.
 2. Results are not compared with old-calibration numbers. They are regenerated as absolute numbers.
 
-This note is read-only and launches nothing. R5nr-ri, R7 and the f(A) ablation are planned separately in `plans/plan_ri_20261104.md`.
+This note is read-only and launches nothing. R5nr-ri, R7 and the f(A) ablation are planned separately in `notes/archive/plan_ri_20261104.md`.
 
 ## 1. Verified facts that set the frame
 
 - **No study ran with zero calibration.**
-  - `grep -rF "(-1 modules"` under `analysis/pyscripts` finds only prose ("ring-1 modules"): `output/offline_20261025/A/study_a.log:286`, `plans/plan_20261025.md:563`, `plans/plan_ml_clustering_20261027.md:19`.
+  - `grep -rF "(-1 modules"` under `analysis/pyscripts` finds only prose ("ring-1 modules"): `output/offline_20261025/A/study_a.log:286`, `notes/archive/plan_20261025.md:563`, `plans/plan_ml_clustering_20261027.md:19`.
   - Every `[setup] HC calib` loader line in every log reads `(1728 modules)`.
   - Dumps carry nonzero `m_E`. For example, the `module_timing_20261030` dumps have a median of 29-34 MeV.
 - **Why no zero calibration occurred.** Commit 165a00c (2026-09-16, which moved files to `old/`) is on `main`. It reached `waveform_jz` only through merge 2daedc9 (2026-10-28 13:41); `git merge-base --is-ancestor 165a00c 2daedc9^1` is false.
@@ -121,23 +121,24 @@ Calibration abbreviations:
 | R7 W0(E) and f(A) ablation (stopped 11-04) | `output/r7_20261104/README.md`, `output/fA_ablation_20261104/README.md` (last line: "Run stopped 2026-11-04 (old/ calibration ...)") | r7_jobs.py and the fA generator inherit `r5_jobs.py:36-37,93-95` (rewrites to old/); 52 and 216 `result.tsv` | Y | (i) = R7 and f(A) on R5nr-ri | Stopped and incomplete, on the old basis. `w0.md` W0 values (3.7073/3.6576/3.4101) are a fit input and independent of calibration |
 
 ## 3. Open items and their basis
+> Reviewed 2026-11-19: 4 answered/done, 4 superseded, 9 still open (open ones collected in notes/open_questions_20261119.md).
 
 | Open item | Where | On the new basis? |
 |---|---|---|
-| 0.73 GeV CB excess (+0.705 ± 0.022 pp CB−G; +0.273 pp unattributed), CB vs Gaussian | summary §1.4, §3.14; 1029 §8; 1030 §4, §7 | Yes. Redo only after R5nr-ri, because nl at 0.73 GeV may change it |
-| b² < 0 in a/√E ⊕ b; c² < 0 in the three-term fits | summary §3.6; 1026 §2; 1028 §4 | Yes, from R5nr-ri |
-| member_e vs e_mev mismatch (2.6 % of members, up to 43 MeV) | 1030 §7 | Diagnose on R5nr-ri dumps; the gain-file path may be involved (see §4) |
-| Ta regression; S1 residual at 0.73 GeV and Ta; Ta gate rescan; Ta gated vs legacy | 1029 §3.1, §8; 1027 §3; summary §5.1 | Yes |
-| Ta 26230 timing (+1.99 ns, crate 3 slots 15/8/18) | 1026 §3; daq_queries §3 | The jump is pure timing (no). The E-tiered numbers and tseed_dt need runinfo (x17_26214). LMS slot 15 +110.9 % at 26230 (1028 §7) is consistent with a recalibration |
-| Beam offset from the non-linearity study ((0.8-1.0, 1.0) mm at 2.24 GeV, etc.) | `nonlin_20261104/step3/beam_offsets.tsv` | Yes. Re-derive from R5nr-ri, then decide whether to apply |
-| In-sample templates, gains and maps (holdout check) | walkthrough :109, :161, :205, :799; 1023 §10; methods §9 | Gains and maps: yes. Template-shape check: no |
-| Gains not refit after position correction or per clustering variant; ring dependence; seed-30 promotion; Geant4 profile mechanism; log_weight 5.2 | 1025 §10; 1028 §8-11; 1029 §5 | Yes (log_weight is R7) |
-| Energy-bias table placeholders; radians/degrees bug at `hycal_energy_bowl_shape.cpp:179-183,231-235` | plan_r6 D5; 1030 §8 | Tables: yes. Code bug: no, fix it regardless |
-| LMS convention at 2.24 GeV (physics_calib gain_corr vs pre-merge blob) | plan_mf_stdcal D13 | Yes |
-| Noise-model refit (larger model term, `nps`/`nps_ped`); normal-shaped bad fits | 1030 §6; summary §3.14 | No |
-| Cross-crate crosstalk path; no Ta split in crosstalk | crosstalk note :189 | No. Energy-fraction numbers, if extended, use runinfo |
-| mfstd V1 gate failure (MF/WA −2.2 % at low amplitude); MF phase bias ±0.4 %; W335 template; RF offsets in database/; 24386 veto; CFD production; U5 threshold; ML U3/U4/U7 | various | No |
-| ML U6 (σE/E on 4 splits per type) | plan_ml_pileup :68 | Yes |
+| 0.73 GeV CB excess (+0.705 ± 0.022 pp CB−G; +0.273 pp unattributed), CB vs Gaussian | summary §1.4, §3.14; 1029 §8; 1030 §4, §7 | Yes. Redo only after R5nr-ri, because nl at 0.73 GeV may change it [answered 2026-11-12: notes/plan_energy_resolution_improvement_20261112.md Risks "0.73 GeV CB and Gaussian widths disagree"] |
+| b² < 0 in a/√E ⊕ b; c² < 0 in the three-term fits | summary §3.6; 1026 §2; 1028 §4 | Yes, from R5nr-ri [open 2026-11-19 -> notes/open_questions_20261119.md] |
+| member_e vs e_mev mismatch (2.6 % of members, up to 43 MeV) | 1030 §7 | Diagnose on R5nr-ri dumps; the gain-file path may be involved (see §4) [open 2026-11-19 -> notes/open_questions_20261119.md] |
+| Ta regression; S1 residual at 0.73 GeV and Ta; Ta gate rescan; Ta gated vs legacy | 1029 §3.1, §8; 1027 §3; summary §5.1 | Yes [superseded 2026-11-13: notes/plan_energy_resolution_improvement_20261112.md Log 2026-11-13 "P17: done" (Ta gate 8 -> 4 ns, calibrated gate P15)] |
+| Ta 26230 timing (+1.99 ns, crate 3 slots 15/8/18) | 1026 §3; daq_queries §3 | The jump is pure timing (no). The E-tiered numbers and tseed_dt need runinfo (x17_26214). LMS slot 15 +110.9 % at 26230 (1028 §7) is consistent with a recalibration [open 2026-11-19 -> notes/open_questions_20261119.md] |
+| Beam offset from the non-linearity study ((0.8-1.0, 1.0) mm at 2.24 GeV, etc.) | `nonlin_20261104/step3/beam_offsets.tsv` | Yes. Re-derive from R5nr-ri, then decide whether to apply [superseded 2026-11-13: notes/plan_energy_resolution_improvement_20261112.md Decisions U3 "Møller rejection and non-linearity stay OFF"] |
+| In-sample templates, gains and maps (holdout check) | walkthrough :109, :161, :205, :799; 1023 §10; methods §9 | Gains and maps: yes. Template-shape check: no [superseded 2026-11-12: notes/plan_energy_resolution_improvement_20261112.md Decisions D3 "Anything fitted on data (gains, maps, refinement, NL, tuned cuts) is judged on the out-of-sample"] |
+| Gains not refit after position correction or per clustering variant; ring dependence; seed-30 promotion; Geant4 profile mechanism; log_weight 5.2 | 1025 §10; 1028 §8-11; 1029 §5 | Yes (log_weight is R7) [done 2026-11-13: notes/plan_energy_resolution_improvement_20261112.md Log 2026-11-13 "log weight R7ri 3.6576" (log_weight part only)] [open 2026-11-19 -> notes/open_questions_20261119.md] |
+| Energy-bias table placeholders; radians/degrees bug at `hycal_energy_bowl_shape.cpp:179-183,231-235` | plan_r6 D5; 1030 §8 | Tables: yes. Code bug: no, fix it regardless [open 2026-11-19 -> notes/open_questions_20261119.md] |
+| LMS convention at 2.24 GeV (physics_calib gain_corr vs pre-merge blob) | plan_mf_stdcal D13 | Yes [open 2026-11-19 -> notes/open_questions_20261119.md] |
+| Noise-model refit (larger model term, `nps`/`nps_ped`); normal-shaped bad fits | 1030 §6; summary §3.14 | No [open 2026-11-19 -> notes/open_questions_20261119.md] |
+| Cross-crate crosstalk path; no Ta split in crosstalk | crosstalk note :189 | No. Energy-fraction numbers, if extended, use runinfo [superseded 2026-11-12: notes/plan_energy_resolution_improvement_20261112.md Scope Notes "crosstalk correction (< 0.03 pp"] |
+| mfstd V1 gate failure (MF/WA −2.2 % at low amplitude); MF phase bias ±0.4 %; W335 template; RF offsets in database/; 24386 veto; CFD production; U5 threshold; ML U3/U4/U7 | various | No [answered 2026-11-13: notes/plan_energy_resolution_improvement_20261112.md Log 2026-11-13 "P10: done; D5 PHASE_CORR=False worsens"] [answered 2026-11-19: .supervisor/memory/facts/2026-11-19-w335-watch-list-module-for-ifarm-scans.md (W335 part only)] [open 2026-11-19 -> notes/open_questions_20261119.md] |
+| ML U6 (σE/E on 4 splits per type) | plan_ml_pileup :68 | Yes [open 2026-11-19 -> notes/open_questions_20261119.md] |
 
 ## 4. Prerequisites before any rerun
 
@@ -152,24 +153,26 @@ Calibration abbreviations:
 5. **Skipped jobs on rerun.** The harness `job_done` ignores the sha1 of the gain and calibration files (`gate_scan_20261022.py:828-858`). Write reruns to new output directories, or they are skipped silently.
 
 ## 5. Prioritized rerun list
+> Reviewed 2026-11-19: 0 answered/done, 5 superseded, 2 still open (open ones collected in notes/open_questions_20261119.md).
 
 Costs assume 118-119 jobs per full chain at about 7 min per job on 1 core, so about 14 core-hours per chain. module_timing_dump is about 111 splits, and its per-split time is not recorded here.
 
 | P | Rerun | Scope | Cost (rough) |
 |---|---|---|---|
 | 0 | Prerequisites in §4: nl/gain order, `r5_jobs.py`, x17 variant, tag check, new output dirs | code and decisions | none |
-| 1 | **R5nr-ri**: headline, per-crystal gains, position maps, a/√E ⊕ b refit | 1 dump chain + gain/map derivation + 1 final chain | 2-3 chains, about 28-42 core-h |
-| 2 | **R7** W0(E), then the **f(A) ablation**, on R5nr-ri (replaces the stopped runs) | as planned | R7 1-2 chains; f(A) 216 jobs, about 25 core-h |
-| 3 | **0.73 GeV Møller block**: kinematic rejection, two-peak CB, over-subtraction, CB-excess attribution | 16 splits at 0.73 GeV per arm | about 2 core-h per arm |
-| 4 | **energy_bias / Geant4 profile / R6** on R5nr-ri gains | as plan_r6 | 1-2 chains, about 14-28 core-h |
-| 5 | **Non-linearity steps 2-3**: seed ratios and beam offsets, from R5nr-ri clusters | offline | minutes |
-| 6 | **Ta timing**: module_timing_dump + RF e100 tier + tseed_dt + pileup_rates E columns, for 26138/26230 with the runinfo file (the scripts now resolve it) | Ta splits only (17 of about 111), or all 111 | Ta-only is a small fraction of a full dump |
-| 7 | Low priority (ii): gate scans, CFD bands, clustering seed 30, Wassim σE three-way, best-50 Ta cap, p1-shape arms, pile-up E columns, mfstd V1/V2 (only if mfstd continues; re-seed from runinfo with nl) | as needed | each up to 1 chain |
+| 1 | **R5nr-ri**: headline, per-crystal gains, position maps, a/√E ⊕ b refit | 1 dump chain + gain/map derivation + 1 final chain | 2-3 chains, about 28-42 core-h [superseded 2026-11-14: .supervisor/memory/decisions/2026-11-14-control-v3-is-the-energy-resolution-chain.md] |
+| 2 | **R7** W0(E), then the **f(A) ablation**, on R5nr-ri (replaces the stopped runs) | as planned | R7 1-2 chains; f(A) 216 jobs, about 25 core-h [superseded 2026-11-13: notes/plan_energy_resolution_improvement_20261112.md Log 2026-11-13 "log weight R7ri 3.6576"] |
+| 3 | **0.73 GeV Møller block**: kinematic rejection, two-peak CB, over-subtraction, CB-excess attribution | 16 splits at 0.73 GeV per arm | about 2 core-h per arm [superseded 2026-11-13: notes/plan_energy_resolution_improvement_20261112.md Log 2026-11-13 "P1: done"] |
+| 4 | **energy_bias / Geant4 profile / R6** on R5nr-ri gains | as plan_r6 | 1-2 chains, about 14-28 core-h [open 2026-11-19 -> notes/open_questions_20261119.md] |
+| 5 | **Non-linearity steps 2-3**: seed ratios and beam offsets, from R5nr-ri clusters | offline | minutes [superseded 2026-11-13: notes/plan_energy_resolution_improvement_20261112.md Decisions U3 "Møller rejection and non-linearity stay OFF"] |
+| 6 | **Ta timing**: module_timing_dump + RF e100 tier + tseed_dt + pileup_rates E columns, for 26138/26230 with the runinfo file (the scripts now resolve it) | Ta splits only (17 of about 111), or all 111 | Ta-only is a small fraction of a full dump [open 2026-11-19 -> notes/open_questions_20261119.md] |
+| 7 | Low priority (ii): gate scans, CFD bands, clustering seed 30, Wassim σE three-way, best-50 Ta cap, p1-shape arms, pile-up E columns, mfstd V1/V2 (only if mfstd continues; re-seed from runinfo with nl) | as needed | each up to 1 chain [superseded 2026-11-12: notes/plan_energy_resolution_improvement_20261112.md Log 2026-11-12 "P0: done"] |
 | — | No rerun (iii): mf validation, templates and f(A) shapes, synthetic pile-up, CNN, noise, crosstalk, waveform rates, LMS drift, integration range, pure timing | — | — |
 
 ## 6. Coverage gaps
+> Reviewed 2026-11-19: 0 answered/done, 0 superseded, 1 still open (open ones collected in notes/open_questions_20261119.md).
 
 - Several output trees are no longer on disk: `scan_20261021_full`, `gate_scan_2026102x`, `scan_20261024`, `scan_20261025` (R2/R3 job.cmd), `module_timing_20261025` and `rf_calib_20261026`. Their calibration is inferred from the unchanged `_HC_CALIB_MAP` (md5-identical from 315e4af to dae28ce) and from the R4 job.cmd.
 - The per-split logs of `pileup_20261024` were not kept. Its calibration is inferred from the script at 80e19b6.
 - The provenance of `dt_diagnostic_025320`, the `timing_gate_025308` sources, and the starting file of physics_calib for the 25320 investigation (plan_waveform §2) are not recorded.
-- It is unchecked whether `physics_calib` overrides its `-c` seed with runinfo.
+- It is unchecked whether `physics_calib` overrides its `-c` seed with runinfo. [open 2026-11-19 -> notes/open_questions_20261119.md]

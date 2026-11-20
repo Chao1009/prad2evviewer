@@ -182,6 +182,7 @@ run in parallel; P7 waits for P6.
 - Owns: a new BM switch (P0 `Amend parent:` route), `ER/improvement/P16_*`, `variants/P16/`. Deps: P12, P5. Cost: 3 reports, then low-medium.
 
 ## 6. Caveats
+> Reviewed 2026-11-19: 1 answered/done, 0 superseded, 0 still open (open ones collected in notes/open_questions_20261119.md).
 
 - **No re-baseline needed (D5).** The 2.24 GeV bank rebuild (15dfd867 → 7f125b75) leaves the hits unchanged: `h_e`, `h_t`, `h_a`,
   `h_extra`, `h_k` are bit-identical between the old scan and a current-code rescan for run 25320 (C0) and run 25228
@@ -192,7 +193,7 @@ run in parallel; P7 waits for P6.
   position correction (one run vs five), not the bank. Single-run Δ (P3B, P4a) are on that basis.
 - **Run 24937** (3.49 GeV): four 2.1 GB files hold 24 k events each (157 k in 24698's files of the same size), only 389 clusters
   reach the gain solve, and every channel is anomalous (exotic-waveform survey). Its splits are NaN in every report; the 3.49 GeV
-  numbers rest on 24698 and 24911 (16 splits). Recommend dropping it from D4.
+  numbers rest on 24698 and 24911 (16 splits). Recommend dropping it from D4. [answered 2026-11-13: notes/plan_energy_resolution_improvement_20261112.md Log 2026-11-13 decision "run 24937 dropped from D4"]
 - Quadrature sums assume independent terms; the measured combinations (§1) are the numbers to quote. Single-run and per-run-type
   training means split SEs understate run-to-run spread for fitted quantities (plan Risks); replication on 3.49 old is the guard.
 - P15's offsets come from WaveAnalyzer times (cross-basis); lead glass keeps offset 0, so T and lead-glass rows are not compared

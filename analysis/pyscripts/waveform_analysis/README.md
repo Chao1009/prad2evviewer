@@ -68,5 +68,7 @@ nohup waveform_analysis/pileup_analysis/run_pileup_scan.sh > output/run_pileup_s
 ```
 
 ## Notes
+> Reviewed 2026-11-19: 0 answered/done, 0 superseded, 1 still open (open ones collected in notes/open_questions_20261119.md).
 
 Baseline alternative (not implemented; considered as an alternative to the free baseline offset of the joint fit): take, per module and per file, a reference baseline (the median of the per-event 30-sample baselines) and allow the fitted baseline to differ from it by at most 3 sigma of the pedestal noise; where the 30-sample window is itself contaminated, fall back to the lowest-mean 15-sample window of the waveform.
+  [open 2026-11-19 -> notes/open_questions_20261119.md] pile-up fitter: baseline-offset alternative (reference baseline per module and file) still not implemented

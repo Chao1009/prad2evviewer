@@ -50,10 +50,11 @@ Mean ± SE over splits; d = variant - (a) per split; `res_cb`, d, `tail_hi3`, `e
 `tools/p11_null.py`: the pool rows (kind ep, all columns, shared run / split / path) of the five variant reports equal control v2: 0 differences over 32 / 84 / 32 / 56 / 50 rows. The treatment acts on T only.
 
 ## Recommendation under U7 (separation and tails) and fiducial consequence
+> Reviewed 2026-11-19: 2 answered/done, 0 superseded, 1 still open (open ones collected in notes/open_questions_20261119.md).
 
-1. Transition ring: keep (a). Neither the drop (b) nor a correction from lead-glass presence improves `sep_pi` or the tails.
-2. Fiducial: the lever is the seed layer. Dropping the outermost PbWO4 layer raises T `sep_pi` by about 0.4 at 0.73, 2.24 and 3.49 GeV (not at 3.49 old; Ta not testable) at the price of 43 to 47 % of T clusters; T is about 1 % of the pool's in-range clusters (P2 counts), so the pool-level cost is about 0.5 %. An acceptance decision (U7), not taken here.
-3. A true lead-glass correction (c) needs the raw lead-glass integral stored by a rescan (one run per energy, about 38 min each). Its ceiling is low: only layer 0 coincides and layer 0 is wide without a coincidence. Not recommended unless item 2 is refused.
+1. Transition ring: keep (a). Neither the drop (b) nor a correction from lead-glass presence improves `sep_pi` or the tails. [answered 2026-11-14: notes/plan_energy_resolution_improvement_20261112.md Log 2026-11-14 decision "outermost-PbWO4-layer fiducial cut not applied"]
+2. Fiducial: the lever is the seed layer. Dropping the outermost PbWO4 layer raises T `sep_pi` by about 0.4 at 0.73, 2.24 and 3.49 GeV (not at 3.49 old; Ta not testable) at the price of 43 to 47 % of T clusters; T is about 1 % of the pool's in-range clusters (P2 counts), so the pool-level cost is about 0.5 %. An acceptance decision (U7), not taken here. [answered 2026-11-14: notes/plan_energy_resolution_improvement_20261112.md Log 2026-11-14 decision "outermost-PbWO4-layer fiducial cut not applied"]
+3. A true lead-glass correction (c) needs the raw lead-glass integral stored by a rescan (one run per energy, about 38 min each). Its ceiling is low: only layer 0 coincides and layer 0 is wide without a coincidence. Not recommended unless item 2 is refused. [open 2026-11-19 -> notes/open_questions_20261119.md] energy resolution: lead-glass correction with the stored raw lead-glass integral (rescan, about 38 min per run); not run, the fiducial cut was also not applied
 4. Ta: T holds 502 clusters, below the per-split fit floor; no number.
 
 ## Caveats

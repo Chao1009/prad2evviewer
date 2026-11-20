@@ -128,6 +128,6 @@ Dropped, and why:
   onsets, no time calibration), and the request is about chi-squared vs cluster energy.
 - e-p and Moller selections: they need the benchmark's elastic kinematics and Moller tags; the new report uses every
   cluster with no kinematic selection, so the low-energy slices are populated.
-- The WaveAnalyzer log-normal fit time: it needs the uncommitted `python/bind_dec.cpp` change; replaced by a 50 %
+- The WaveAnalyzer log-normal fit time: it needs the uncommitted `python/bind_dec.cpp` change; replaced by a 50 % [done 2026-11-16: commit 9e3d8dc contains the bind_dec.cpp change; the fit time is still not used in the new chain]
   constant-fraction-discriminator time computed from the samples.
 - The n_mod < 20 variant and the self-referenced time offsets: tied to the old cluster and time-offset inputs.

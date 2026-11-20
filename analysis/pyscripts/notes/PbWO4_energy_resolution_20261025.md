@@ -2,14 +2,14 @@
 
 **Date:** 2026-10-25 (work of 2026-10-24 15:10 onward)
 **Branch:** `waveform_jz` (HEAD `3566071`, 10-25 14:14; later work uncommitted, §1.3)
-**Plan:** `analysis/pyscripts/plans/plan_20261025.md` (Phases 0–5; "Decisions (user, 2026-10-24)"; Progress log)
+**Plan:** `analysis/pyscripts/notes/archive/plan_20261025.md` (Phases 0–5; "Decisions (user, 2026-10-24)"; Progress log)
 **Previous notes:** `analysis/pyscripts/notes/PbWO4_energy_resolution_20261023.md` (per-crystal gains, centred rectangle, sampled templates), `analysis/pyscripts/notes/PbWO4_energy_resolution_summary.md` (state as of 2026-10-24)
 
 Paths are relative to `analysis/pyscripts/` in `/Users/L00338853/work/PRad/prad2evviewer` unless they start with `database/`, `docs/`, `prad2det/` or `python/` (repo root), or are absolute. σ/E, preferred fit (CB for 3.49 GeV H2, C, Ta; Gaussian for 2.24 and 0.73 GeV H2), legacy/gated, "paired" (mean ± SE of per-split differences), Δ in pp and the run-type names are as in the summary note; legacy path unless noted. **Every Gaussian number in this note uses the ±2σ definition of §2** unless marked "fixed150". "Reference" = `output/scan_20261024_spline/` (banks `output/templates_spline/`, gains `output/percrystal_spl/`, κ = 1.0, centred rectangle). R1 = the reference configuration rerun with the centroid columns (§3.6); R2 = R1 + position correction (§4.8).
 
 ## 1. Status
 
-Complete (`plans/plan_20261025.md` progress log to 10-25 01:42): all scans of P0–P4 and both add-ons are finished; nothing running at hand-off. Addendum 10-25 23:33, decision 10-26: the hybrid per-module position map of Study B was confirmed by a full scan and **adopted per run type as R3**: hybrid at 3.49 GeV, 2.24 GeV H2 and C, the bilinear R2 map at 0.73 GeV and Ta (0.73 GeV degrades with the hybrid; Ta has no own fits); no rescan (§4.9).
+Complete (`notes/archive/plan_20261025.md` progress log to 10-25 01:42): all scans of P0–P4 and both add-ons are finished; nothing running at hand-off. Addendum 10-25 23:33, decision 10-26: the hybrid per-module position map of Study B was confirmed by a full scan and **adopted per run type as R3**: hybrid at 3.49 GeV, 2.24 GeV H2 and C, the bilinear R2 map at 0.73 GeV and Ta (0.73 GeV degrades with the hybrid; Ta has no own fits); no rescan (§4.9).
 
 Addendum 10-25 14:30–23:00, module timing (§9): per-module t_module − t_ref of the PbWO4 matched-filter pulses against the veto counters, the event median, the seed module and the CEBAF RF, with six new scripts (§1.2). Outputs in `output/module_timing_20261025/` and `output/module_energy_20261025/`. The per-module timing resolution above 100 MeV is 0.18–0.30 ns (RF reference; diagnostic 10/25). Accidentals arrive in beam-bunch steps of 4.00755 ± 0.00013 ns, and no gate or veto-timing cut helps e-p or C. Open items in §10.
 
@@ -52,8 +52,8 @@ Deviation: every earlier output directory is read-only, so study-pulse dumps and
 | G0 after the clustering flags | Identical to base. `--cluster-non-linear-corr 0`: all TSVs identical except the `# cluster_cfg` line (§6.1). |
 | Install of the add-on code | Veto flags first installed at 19:14 (the veto matrix started on them). The fixed veto (true sub-50 MeV threshold), the ±2σ Gaussian and the clustering flags installed in the live files at 19:50 by atomic replace, after the review fixes (pre-install copies `$S/review/preinstall/`, diff `$S/review/install_addons.diff`). Jobs started before 19:50 ran on the previous file. |
 | Configs and run scripts | Copied to `output/scan_20261025/configs/` (`cfgs_*.json`, `run_*.sh`, `form_cmp.py`). |
-| Git | Modified since `80e19b6`: the benchmark, `compare_scan_dirs.py`, `mf_fit_study.py`, `mf_pulse.py`, `plot_module_resolution.py`, `spline_template_extract.py`, `notes/PbWO4_energy_resolution_summary.md`. Untracked: `mf_ampshape_diag.py`, `position_corr.py`, `regauss_tables.py`, `plans/plan_20261025.md`, this note. `output/` is gitignored. Nothing committed. |
-| Git, 10-25 23:40 | HEAD `3566071` (10-25 14:14, "energy_cali_benchmarking updates") committed the morning package: the benchmark, `compare_scan_dirs.py`, `mf_ampshape_diag.py`, `mf_fit_study.py`, `mf_pulse.py`, `plot_module_resolution.py`, `position_corr.py`, `regauss_tables.py`, `spline_template_extract.py`, this note, the summary and `plans/plan_20261025.md`. Modified since: the benchmark and `position_corr.py` (hybrid, §4.9), this note, the summary, the plan. Untracked: `module_timing_dump.py`, `plot_module_energy.py`, `plot_module_timing.py`, `plot_module_timing_rf.py`, `plot_module_timing_vs_integral.py`, `plot_template_overlay.py`, `rf_time_dump.py`. |
+| Git | Modified since `80e19b6`: the benchmark, `compare_scan_dirs.py`, `mf_fit_study.py`, `mf_pulse.py`, `plot_module_resolution.py`, `spline_template_extract.py`, `notes/PbWO4_energy_resolution_summary.md`. Untracked: `mf_ampshape_diag.py`, `position_corr.py`, `regauss_tables.py`, `notes/archive/plan_20261025.md`, this note. `output/` is gitignored. Nothing committed. |
+| Git, 10-25 23:40 | HEAD `3566071` (10-25 14:14, "energy_cali_benchmarking updates") committed the morning package: the benchmark, `compare_scan_dirs.py`, `mf_ampshape_diag.py`, `mf_fit_study.py`, `mf_pulse.py`, `plot_module_resolution.py`, `position_corr.py`, `regauss_tables.py`, `spline_template_extract.py`, this note, the summary and `notes/archive/plan_20261025.md`. Modified since: the benchmark and `position_corr.py` (hybrid, §4.9), this note, the summary, the plan. Untracked: `module_timing_dump.py`, `plot_module_energy.py`, `plot_module_timing.py`, `plot_module_timing_rf.py`, `plot_module_timing_vs_integral.py`, `plot_template_overlay.py`, `rf_time_dump.py`. |
 
 ## 2. Gaussian definition change (2026-10-24 ≈ 19:12)
 
@@ -763,7 +763,7 @@ Pulses from neighbouring bunches fold onto the same phase. The RF fold measures 
 
 ### 9.6 Gate provenance, timing cuts and the Ta-vs-W table
 
-The working point (raw times, W = 16 ns, pre-window 100–200 ns) comes from the 10-21 scan on the rawsum path (`plans/plan_20261021.md` §8; 20261022 §7) and was confirmed on h50 mf. It was not re-selected on the spline banks or on R2; R1 and R2 ran at it (`WP` in §11). The Ta gate gain was measured with the 26138-only bank.
+The working point (raw times, W = 16 ns, pre-window 100–200 ns) comes from the 10-21 scan on the rawsum path (`notes/archive/plan_20261021.md` §8; 20261022 §7) and was confirmed on h50 mf. It was not re-selected on the spline banks or on R2; R1 and R2 ran at it (`WP` in §11). The Ta gate gain was measured with the 26138-only bank.
 
 Δgate = gated − ungated σ/E, pp, preferred fit, half A unless noted. Rawsum rows: `output/gate_scan_20261021/gate_scan_runtype.tsv`; mf rows: `output/gate_scan_20261022/gate_scan_runtype.tsv`.
 
@@ -785,7 +785,7 @@ The working point (raw times, W = 16 ns, pre-window 100–200 ns) comes from the
 
 ### 9.7 RF time calibration per run (10-26)
 
-Plan `plans/plan_rf_calib_20261026.md` (executed 10-26, S0–S7). Script `rf_time_calib.py`, output `output/rf_calib_20261026/`, full run 80 s with 12 jobs (`run.log`). Inputs: the 111 dump and RF splits of §9.1. All numbers below come from `rf_calib_validation.txt`, `rf_calib_runs.tsv`, `rf_calib_modules.tsv` and `run.log` of that directory.
+Plan `notes/archive/plan_rf_calib_20261026.md` (executed 10-26, S0–S7). Script `rf_time_calib.py`, output `output/rf_calib_20261026/`, full run 80 s with 12 jobs (`run.log`). Inputs: the 111 dump and RF splits of §9.1. All numbers below come from `rf_calib_validation.txt`, `rf_calib_runs.tsv`, `rf_calib_modules.tsv` and `run.log` of that directory.
 
 **Method** (plan §3).
 - Rows: the §9.5 rows, φ = fold(t_module − t_RF) per (run, module), with `RF:prep` and `RF:fit_unwrapped` unchanged (S0 only exposes the event mask `sel`). `m_fb` rows are dropped: 660 of 272 356 802 rows (the plan expected none).
@@ -854,35 +854,36 @@ Plan `plans/plan_rf_calib_20261026.md` (executed 10-26, S0–S7). Script `rf_tim
 **Output** (`output/rf_calib_20261026/`): `<run>.json` ×13, `rf_calib_modules.tsv`, `rf_calib_runs.tsv`, `rf_calib_validation.txt`, `rf_calib_<run>.pdf` ×13, `run.log`.
 
 ## 10. Caveats and open items
+> Reviewed 2026-11-19: 4 answered/done, 4 superseded, 9 still open (open ones collected in notes/open_questions_20261119.md).
 
 | Item | Detail |
 |---|---|
-| W335, 0.73 GeV | Broken module template in the option (i)/(iii) 0.73 GeV bank: χ²/ndf 3375 (≤ 119 for every other 0.73 GeV module), I_int 4.52 vs 7.0–7.3 for the same module in the other run types and the two-τ value, lohi_iint_ratio 0.65. Its per-module f (1.231 / 1.133 / 1.100) partly offsets the bad integral. One module of 1103; not rebuilt. Also the 0.73 GeV pile-up hot channel. The reference bank `output/templates_spline/0p73GeV_H2/` has the same defect (χ²/ndf 3375, I_int 4.52, lohi_iint_ratio 0.65; the option (i) build reused the module template), so R1 and R2 carry it. |
-| In-sample gains and maps | The pooled gains are fitted on the splits they are applied to. `pos_all` uses the all-split map in-sample; the held-out halves (§4.6) give the same size at 3.49 GeV. |
-| pm f(A) rejection | The reading in §3.5 (template-noise imprint, Q_raw not an unbiased truth) is a hypothesis; not tested. |
-| Gains not refit | After the position correction and per clustering variant (first-order argument: the map has mean 1; member-sum changes ≲ 0.3 % absorbed by the seed-indexed step). |
-| Ring dependence | Not corrected: one map per run type; ring and side differences up to 0.8–1.7 % in single bins (§4.4). |
-| ε_peak with the position correction | Peak-yield ratio 0.986 at 0.73 GeV and 0.994 at 3.49 GeV in the full scan (§4.7; 0.985 / 0.994 held-out); not investigated. |
+| W335, 0.73 GeV | Broken module template in the option (i)/(iii) 0.73 GeV bank: χ²/ndf 3375 (≤ 119 for every other 0.73 GeV module), I_int 4.52 vs 7.0–7.3 for the same module in the other run types and the two-τ value, lohi_iint_ratio 0.65. Its per-module f (1.231 / 1.133 / 1.100) partly offsets the bad integral. One module of 1103; not rebuilt. Also the 0.73 GeV pile-up hot channel. The reference bank `output/templates_spline/0p73GeV_H2/` has the same defect (χ²/ndf 3375, I_int 4.52, lohi_iint_ratio 0.65; the option (i) build reused the module template), so R1 and R2 carry it. [answered 2026-11-19: .supervisor/memory/facts/2026-11-19-w335-watch-list-module-for-ifarm-scans.md (watch-list, no masking)] |
+| In-sample gains and maps | The pooled gains are fitted on the splits they are applied to. `pos_all` uses the all-split map in-sample; the held-out halves (§4.6) give the same size at 3.49 GeV. [superseded 2026-11-12: notes/plan_energy_resolution_improvement_20261112.md Decisions D3 "Anything fitted on data (gains, maps, refinement, NL, tuned cuts) is judged on the out-of-sample"] |
+| pm f(A) rejection | The reading in §3.5 (template-noise imprint, Q_raw not an unbiased truth) is a hypothesis; not tested. [open 2026-11-19 -> notes/open_questions_20261119.md] |
+| Gains not refit | After the position correction and per clustering variant (first-order argument: the map has mean 1; member-sum changes ≲ 0.3 % absorbed by the seed-indexed step). [open 2026-11-19 -> notes/open_questions_20261119.md] |
+| Ring dependence | Not corrected: one map per run type; ring and side differences up to 0.8–1.7 % in single bins (§4.4). [superseded 2026-11-14: notes/plan_energy_resolution_improvement_20261112.md Log 2026-11-14 "P7 U2 gap clause waived for ring-scoped calibrations" (ring-scoped gains; the map itself stays one per run type)] |
+| ε_peak with the position correction | Peak-yield ratio 0.986 at 0.73 GeV and 0.994 at 3.49 GeV in the full scan (§4.7; 0.985 / 0.994 held-out); not investigated. [open 2026-11-19 -> notes/open_questions_20261119.md] |
 | Veto screening | 40k events per split, ≈ 27 calibrated modules at 0.73 GeV; its Gaussian values are unstable. Only the full-statistics rows support the recommendation (§7). |
-| Decomposition | Two estimators disagree on b (0.98 % CB for all vs a negative b² with the preferred set); errors are SEM-only (§8). |
+| Decomposition | Two estimators disagree on b (0.98 % CB for all vs a negative b² with the preferred set); errors are SEM-only (§8). [open 2026-11-19 -> notes/open_questions_20261119.md] |
 | ±2σ Gaussian at 0.73 GeV | Non-convergence within 5 refits in 5 of 16 post spectra per path (§2). |
 | Mixed stored Gaussian columns | Scans started across the 19:50 install store fixed150 (jobs before) and ±2σ (jobs after) Gaussian columns: the rest of `pos_odd`, all of `pos_all`, the rest of the veto matrix. Never used in tables: every Gaussian number is refit from the stored histograms with `compare_scan_dirs.py --gauss-window 2sigma`. |
-| Harness resume | `job_done` compares the command string, pre-window, W, pulse and `bench_args` (`gate_scan_20261022.py:828-858`); it does not check the content (sha1) of files the command names. A JSON or gain table rewritten under the same path is not detected. |
+| Harness resume | `job_done` compares the command string, pre-window, W, pulse and `bench_args` (`gate_scan_20261022.py:828-858`); it does not check the content (sha1) of files the command names. A JSON or gain table rewritten under the same path is not detected. [open 2026-11-19 -> notes/open_questions_20261119.md] |
 | Ta | Maps 11/144 bins populated; never fitted; report only. |
-| Deferred | Full-run LMS files on ifarm (§5); option (ii) in the matched filter (needs a separate go); pile-up and efficiency tables were not redone (f(A) unchanged after the rejection). P4 variants: done (§6.2). |
-| RF time calibration | Done 10-26 (§9.7, `output/rf_calib_20261026/`, `plans/plan_rf_calib_20261026.md`): 12 usable runs, 24386 unusable. Caveats in §9.7: time definition (Python matched-filter `p_time`, not the `Replay.cpp` CFD time), template-bank dependence, `allE` walk bias; not adopted into `database/`. Correction: the run-to-run phase change is global, not per board (the three boards holding most of the 26230 central block, 23 of 33 modules, excepted). |
-| Run 24386 | RF phase drift between splits, two phases 1.33 ns apart within splits, veto peak at +18.49 ns; excluded from timing studies; DAQ/run-log question (§9.5). |
-| Veto hardware | V1 two timing populations at 0.73 GeV; 24386 peak at +18.49 ns; no coincidence peak in 25228, 25257, 25260 (§9.2). Run-log question. |
-| RF period in the docs | `docs/REPLAYED_DATA.md:201`, `test/evio_dump.cpp:685` and `prad2dec/include/TdcData.h:38` quote ≈ 131 ns; the measured spacing is 128.25 ns. Fix open. |
+| Deferred | Full-run LMS files on ifarm (§5); option (ii) in the matched filter (needs a separate go); pile-up and efficiency tables were not redone (f(A) unchanged after the rejection). P4 variants: done (§6.2). [superseded 2026-11-12: notes/plan_energy_resolution_improvement_20261112.md Scope Notes "within-run LMS correction (measured +0.000 pp)"] |
+| RF time calibration | Done 10-26 (§9.7, `output/rf_calib_20261026/`, `notes/archive/plan_rf_calib_20261026.md`): 12 usable runs, 24386 unusable. Caveats in §9.7: time definition (Python matched-filter `p_time`, not the `Replay.cpp` CFD time), template-bank dependence, `allE` walk bias; not adopted into `database/`. Correction: the run-to-run phase change is global, not per board (the three boards holding most of the 26230 central block, 23 of 33 modules, excepted). [open 2026-11-19 -> notes/open_questions_20261119.md] |
+| Run 24386 | RF phase drift between splits, two phases 1.33 ns apart within splits, veto peak at +18.49 ns; excluded from timing studies; DAQ/run-log question (§9.5). [open 2026-11-19 -> notes/open_questions_20261119.md] |
+| Veto hardware | V1 two timing populations at 0.73 GeV; 24386 peak at +18.49 ns; no coincidence peak in 25228, 25257, 25260 (§9.2). Run-log question. [open 2026-11-19 -> notes/open_questions_20261119.md] |
+| RF period in the docs | `docs/REPLAYED_DATA.md:201`, `test/evio_dump.cpp:685` and `prad2dec/include/TdcData.h:38` quote ≈ 131 ns; the measured spacing is 128.25 ns. Fix open. [done 2026-10-26: git 1b08689 "Docs: RF-bucket timing comments 131 ns -> 128.25 ns"] |
 | `module_timing_tcal.pdf` | Regenerated 10-26 on the aligned code (§9.2); the X17 seed-referenced blocks disappear with the database offsets. |
-| Gate | Ta-only re-scan on the final pipeline deferred until more X17 data are available (§9.6). |
+| Gate | Ta-only re-scan on the final pipeline deferred until more X17 data are available (§9.6). [superseded 2026-11-13: notes/plan_energy_resolution_improvement_20261112.md Log 2026-11-13 "P17: done" (Ta gate 8 -> 4 ns, calibrated gate P15)] |
 | R3 | Adopted 10-26 (§4.9). |
-| Best-50 templates (§4.10) | Not adopted; awaiting the user's decision. Banks in `output/templates_spline_best50_20261026/` (pass 1, grid and the (a) banks kept in `pass1_osc/`, `grid/`, `a_noesc/`); gains for five runs only; 4 splits per run type benchmarked. |
-| MF energy vs sub-sample phase | With the production bank as MF reference, E/⟨E⟩ varies by ±0.4 % over the sub-sample phase of mf_t0 (0.8 % peak to peak against 0.2 % for shuffled phases; 2.24 GeV H2 best-50 candidates, §4.10). Reading (not tested; measured on energy-selected candidates): a bias of the MF energy itself, which would also affect the production pipeline. Open: not measured with other banks, at other energies or in the cluster energy. |
+| Best-50 templates (§4.10) | Not adopted; awaiting the user's decision. Banks in `output/templates_spline_best50_20261026/` (pass 1, grid and the (a) banks kept in `pass1_osc/`, `grid/`, `a_noesc/`); gains for five runs only; 4 splits per run type benchmarked. [answered 2026-10-28: notes/PbWO4_energy_resolution_summary.md 5.1 "adopted as R4 (10-28)"] |
+| MF energy vs sub-sample phase | With the production bank as MF reference, E/⟨E⟩ varies by ±0.4 % over the sub-sample phase of mf_t0 (0.8 % peak to peak against 0.2 % for shuffled phases; 2.24 GeV H2 best-50 candidates, §4.10). Reading (not tested; measured on energy-selected candidates): a bias of the MF energy itself, which would also affect the production pipeline. Open: not measured with other banks, at other energies or in the cluster energy. [answered 2026-11-13: notes/plan_energy_resolution_improvement_20261112.md Log 2026-11-13 "P10: done; D5 PHASE_CORR=False worsens"] |
 | Best-50 held-out numbers | λ is chosen on the same next-best-by-energy pulses that `check` and the χ²_ho column hold out, so those held-out numbers are optimistic for the best-50 banks. The held-out set covers only the top of the energy range: the G1-4 and G1-7 bins below 300 ADC are empty, and the low-amplitude behaviour rests on f(A). |
 | Best-50 3.49 GeV H2 | G1-8 FAIL (1065 < 1100 modules with an own template): the 42 modules still wiggly at λ = 1e4 use the run-type average. n(w99 > 2.5 ns) = 20 against 9. Recorded as caveats (user, 10-26). |
 | Best-50 pass 2 | Selected with the (a) bank before escalation; escalation changes 8–17 % of the own templates (flagged modules) by one or two smoothing steps. |
-| Best-50 S4 scope | Gains in-sample, from all splits of the five runs that hold the 20 benchmark splits; position maps were fitted with the production bank. Ta: 29 710 candidates above 1.2 E_beam (calibration `x17_25825_fadc.json`), against ≤ 323 elsewhere; not investigated. |
+| Best-50 S4 scope | Gains in-sample, from all splits of the five runs that hold the 20 benchmark splits; position maps were fitted with the production bank. Ta: 29 710 candidates above 1.2 E_beam (calibration `x17_25825_fadc.json`), against ≤ 323 elsewhere; not investigated. [open 2026-11-19 -> notes/open_questions_20261119.md] |
 
 ## 11. How to run
 

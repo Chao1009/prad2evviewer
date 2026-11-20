@@ -1,5 +1,7 @@
 # Plan P14: snake-scan and cosmic constants through LMS ratios (comparison against control v3) — 2026-11-14
 
+**Status 2026-11-19: P14.1-P14.5, P14.2b and the P14.7 farm package are done; the wave-1 pool-spread gate failed on 4 modules and is assessable only after the farm pass. Next step: the user runs the farm pass on ifarm (`waveform_analysis/snake_scan/farm/README.md`), blocked because the ifarm ssh login fails (`.supervisor/memory/facts/2026-11-19-ifarm-task-list.md`); then the transfer gate on the pooled scan, then P14.6 (spread ≤ 2 %) or the P14 conclusion.**
+
 Working dir `analysis/pyscripts` (branch `waveform_jz`); paths are relative to it unless they start with `/`. BM =
 `waveform_analysis/energy_resolution_benchmark.py`; ER = `waveform_analysis/energy_resolution`; SS =
 `waveform_analysis/snake_scan/` (new); V3 = `output/energy_resolution/control_phase2_v3_20261114/`; DB =
@@ -25,6 +27,8 @@ Cost basis: decode 253-414 s per EVIO file single-core on this machine (`output/
 WaveAnalyzer pass with a few channels per event ran at 545 events/s [W5]; a 2.24 GeV report takes about 45 min [W4].
 
 ## Open Questions
+
+> Reviewed 2026-11-19: 3 answered (Log 2026-11-14 "plan approved (user); Q1 yes after the gate; Q2 first pass on the 9 files; Q3 unknown"), 0 superseded, 0 still open.
 
 Material decisions for the user; each has a recommended answer. The plan proceeds on the recommendations if
 approved as is.
@@ -414,8 +418,10 @@ the P1b executor has landed or the user says so; until then P14.6 Status is bloc
 - [x] P14.3 LMS/alpha/pedestal pass on 23701, 23744 and the local production splits; segments; slice 3 tests
 - [x] P14.5 vertical-track MIP groups on 23744; slice 5 tests
 - [x] P14.4 transfer tables, pool spread, gate decision, `P14_snake_scan.md`; slice 4 tests
-- [ ] P14.6 hook (after P1b lands), hook_off byte-identity, variant reports, `delta.tsv`, verdict; slice 6 tests
-- [ ] Q1: P14.7 farm pass decision (user); then its plan
+- [ ] P14.6 hook (after P1b lands), hook_off byte-identity, variant reports, `delta.tsv`, verdict; slice 6 tests [2026-11-19: runs only if the farm-pass gate passes; the P1b dependency is moot, amplitude track parked 2026-11-14]
+- [x] Q1: P14.7 farm pass decision (user); then its plan [answered 2026-11-14: farm pass approved, `.supervisor/memory/decisions/2026-11-14-snake-scan-uses-lms-ratio-no-tagger.md`; package Log 2026-11-14 "P14.7: farm package prepared"]
+- [ ] P14.7 farm run on ifarm (user submits), merge, rsync back (blocked: ifarm ssh login; scheduling in `notes/plan_ifarm_scans_20261119.md`, being written 2026-11-19)
+- [ ] Transfer gate on the pooled farm scan (4-module pool spread ≤ 2 % at 2.24 and 3.49 GeV), then P14.6 or the P14 conclusion in `waveform_analysis/energy_resolution/improvement/P14_snake_scan.md`
 
 ## Amendments (2026-11-14, from P14.7/P14.2b)
 - Slice 2 `edge_consistency`: compare the ADC edge, not s. Edge is at ~15.4 k ADC (3×3 integral convention), not 18.5 k. ADC edges agree within 4.3 % across the 9 modules at scan HV. s = E_edge/2108.85 spans 0.96–1.11 by design (W is the production calibration) → drop the "within 1 %" test on s.

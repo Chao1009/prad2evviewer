@@ -406,6 +406,9 @@ the T8 adoption rule. Memory holds no entries on the pile-up fitter (grep of `.s
 - 2026-11-18 writer: P11 updated for P12/P13 — chapter sec:exotic: 6.2 gains the per-flag × energy-slice table (2.24 GeV H2, Ta X17; Wilson 68 %, N) + paragraph + exotic_rates_vs_energy.pdf; 6.4 keeps P7 and adds drop-policy cluster fates; 6.5 table V3/V4/D (D 0.100/0.029/0.030 % of the H2 windows, Ta 0.875 ± 0.037 % net, Møller 0.24 %); 6.6 energy removed −S per sample + arms A/V3/D/D′ (no σ/E or peak gain; Ta low tail +0.24 ± 0.06 pp, Møller peak +0.028 ± 0.011 %, W702 −1.47 ± 0.34 %); gate: drop policy (the user's proposed rule) not adopted, V3 on 2.24/3.49 H2 stays the only action; new exotic_energy_removed.pdf replaces exotic_energy_scale.pdf; critic 3 rounds, statics clean, not compiled, est. 7.3–7.8 pp; deferred: compile and page count by the user (cut candidates: 6.3 f2 second block, f5 method clause, H2 block of the slice table); convention candidates for the user: "range with one ± bound", "rounded-up upper limits for zero counts"
 - 2026-11-18 decision (user): "Yes go with V3." — gate confirmed: V3 (saturated seed with seed energy fraction > 0.95) on 2.24/3.49 GeV H2 is the only action; the channel-level drop policy is not adopted; flags remain event markers; f5 kept for the ifarm full scan. Exotic study closed out (store entries committed 5f6b1b2)
 - 2026-11-19 decision (user): W335 at 0.73 GeV H2 marked as a watch-list module for the ifarm scans (66 % of the 0.73 f2 flags, 5.32 % [4.92, 5.75] of its kept channels; leads f4/f5; known ringing channel) — report separately, no masking. ifarm task list: full-data scan with PILEUP_EXOTIC=1 (all five flags, amplitude-carrying output, per-module rates with intervals), P14 snake-scan farm pass, fetch 26263/26266 + RCDB run_type, full-data pile-up rate scan; blocker: ifarm login. Amplitude-vs-integral linearity plan (S1–S7) proposed, awaiting "go"
+- 2026-11-19 decision (user): "go with S1 - S3" — amplitude-vs-integral linearity study started (executor dispatched; outputs pileup_analysis/linearity/linearity_S1S3_20261119.{pdf,tsv}); hypothesis: the low-integral bend of raw peak / fitted integral is the expected maximum of N noise samples (≈ σ√(2 ln N)) plus threshold-selection bias and unpruned secondaries
+- 2026-11-19 decision (user): for the ifarm scans, every full-data exotic/pile-up rate scan uses only the good-run lists for the 0.73/2.24/3.49 GeV H2 runs (pending from the user); ifarm plan written: notes/plan_ifarm_scans_20261119.md (packages IF0, IFA-IFD, IFS; systematics; open questions Q1-Q5)
+- 2026-11-19 executor: md clean-up done — 17 plans archived to notes/archive/ (13 plans/, PLAN_energy_resolution_benchmark, plan_exotic_waveforms, week_plan_20261117, tomorrow_20261115), ~400 dated status tags across 93 md files, live-plan Todos ticked (T0–T2 here; ER, P14, amplitude), notes/open_questions_20261119.md created (57 rows: ER 23, fitter 10, exotic 5, ifarm 4, write-up 4, infra 11); missed-items list relayed to the user; deferred: roadmap start-here pointer (curator), shape-factor store entry vs v3 (after user), user decisions on gate 1 / X17 number / lead glass / ML plans / deletions / exotic_study commit
 
 ## Exotic events: impact packages (approved 2026-11-18)
 
@@ -421,12 +424,24 @@ Inputs: exclusive categories f4 → f5 → f1 → f2 → f3 from `exotic_events/
 - [x] P12 rates vs energy slice (10–50, 50–100, 100–300, 300–500, 500–1000, 1000–1500, 1500–2500, 2500–3500, 3500–4000, >4000 MeV): per-channel category rates and cluster-level flagged fraction / ⟨fE⟩ per slice; figure + paragraph in Section 6.2.
 - [x] P13 all impact studies recomputed under channel-level drop of f1–f5 (P7 affected clusters, P8 energy removed, P9 arm D/D′ calibration and resolution, P10 yield cost); new gate; chapter 6.4–6.6 numbers replaced.
 
+## Amplitude-vs-integral linearity (approved 2026-11-19, S1–S3 running)
+
+Courtesy check: raw peak vs fitted integral should be linear if the fitter is consistent; it bends up below integral ≈ 100. Outputs under `pileup_analysis/linearity/`.
+
+- [ ] S1 noise-maximum bias predicted from pulse-free segments (per-module σ_ref, ⟨max of N samples⟩) and overlaid on plot (a)
+- [ ] S2 toy injection of template pulses into real noise through the full MF chain: raw-peak, fit and selection bias vs true A
+- [ ] S3 alternative peak estimators (at-t0 sample, 3-sample mean, max − ⟨max noise⟩) on data; which is linear to threshold
+- [ ] S4 clean sample (k=1, isolated, non-f1) to size the secondary-pulse contribution
+- [ ] S5 pedestal vs fit baseline, baseline slope at low A
+- [ ] S6 per-module bend amplitude vs σ_ref
+- [ ] S7 verdict: adopt the corrected estimator as the standing check; residual nonlinearity is the fitter's
+
 ## Todo
 
-- [ ] T0 refit S2 at x1/x2/x3; per-waveform panels; t0 tests
-- [ ] T1 residual profile per class/amplitude/phase; 20 examples with the band; D3 decision line
-- [ ] T2 flat-top width vs A; amp/integral check; A_sat table; 30 examples
-- [ ] gate 1: user confirms T3a, T3b (only if D3 fires), T3c
+- [x] T0 refit S2 at x1/x2/x3; per-waveform panels; t0 tests [done 2026-11-16: waveform_analysis/pileup_analysis/T0_shape_err_sensitivity_20261116.pdf/.tsv]
+- [x] T1 residual profile per class/amplitude/phase; 20 examples with the band; D3 decision line [done 2026-11-16: waveform_analysis/pileup_analysis/T1_residual_profile_20261116.pdf/.tsv, extension T1x; Log 2026-11-17 "T3b (template correction) and T3c (analog saturation) not indicated by T1/T1x/T2"]
+- [x] T2 flat-top width vs A; amp/integral check; A_sat table; 30 examples [done 2026-11-16: waveform_analysis/pileup_analysis/T2_flat_top_20261116.pdf/.tsv; result parked for the user's rethink, Log 2026-11-17 "doesn't really work as I expected"]
+- [ ] gate 1: user confirms T3a, T3b (only if D3 fires), T3c [open 2026-11-19: T3b/T3c not indicated, T3a decision pending since Log 2026-11-17 -> notes/open_questions_20261119.md; T3-T9 wait on it]
 - [ ] T3 PR switches, tables, `test_T3.py`, examples PDF
 - [ ] T4 old vs new on S2 + 50 random; D6 criteria
 - [ ] T5 overlay grid, map, bias, fake rate; grid examples

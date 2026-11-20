@@ -84,6 +84,7 @@ unverified HyCal content.
   reset, scan gains transfer to production only through LMS ratios, which need LMS events in both.
 
 ## 4. What each set supports (U4) and what is missing
+> Reviewed 2026-11-19: 5 answered/done, 0 superseded, 1 still open (open ones collected in notes/open_questions_20261119.md).
 
 | U4 use | Snake scan 23699-23723 | Cosmics (23741-45; 24164, 24387-402, 24617) |
 |---|---|---|
@@ -98,28 +99,30 @@ Missing to use the snake scan: (1) the EVIO data (one split, ~2 GB, to test; ful
 does not fit on this machine, so production processing belongs on the JLab farm); (2) the
 `daq_map_..._til_run023849.json` map loaded for these runs (code has no switch); (3) the module-to-time
 mapping (EPICS in the stream, or `snake_scan_20260418/19.log` and PRADLOG screenshots from the counting
-house); (4) the HV history from Apr 19 to production; (5) whether the tagger was read out.
+house); (4) the HV history from Apr 19 to production; (5) whether the tagger was read out. [(1) partly done 2026-11-14: notes/plan_energy_resolution_improvement_20261112.md Log 2026-11-14 "First data sample: run 23701" and 9 files of 23701 plus 3 of 23744 exist in /Users/L00338853/work/PRad/data/evio/; the full-scan farm pass is approved, not run] [open 2026-11-19 -> notes/open_questions_20261119.md]  [(2) superseded 2026-11-14: derived map waveform_analysis/snake_scan/hycal_map_til_run023849.json; notes/plan_energy_resolution_improvement_20261112.md Log 2026-11-14 "readable with a derived hycal map"]  [(3) answered 2026-11-14: notes/plan_energy_resolution_improvement_20261112.md Log 2026-11-14 "no access to the scan log or logbook; the beam path"]  [(4) answered 2026-11-14: .supervisor/memory/decisions/2026-11-14-snake-scan-uses-lms-ratio-no-tagger.md "HyCal HV changed after the scan"]  [(5) answered 2026-11-14: same decision file "The tagger was not read out"]
 
 Missing to use the cosmics: the EVIO data (23744 is 154 GB); the history DAQ map for 23741-23745; the
 existing `prad2ana_cosmic_test` (`analysis/tools/cosmic_test.cpp`) expects `prad_023<run>.000NN_raw.root`
-replay files, so a replay step first.
+replay files, so a replay step first. [done 2026-11-14: 3 local files of 23744 and waveform_analysis/snake_scan/cosmic_mip.py; notes/plan_energy_resolution_improvement_20261112.md Log 2026-11-14 "run 23744 files .00000/.00030/.00060"]
 
 ## 5. Risks, open questions, coverage gaps
+> Reviewed 2026-11-19: 1 answered/done, 0 superseded, 1 still open (open ones collected in notes/open_questions_20261119.md).
 
 - RCDB comments are operator text; event counts of 0 in RCDB (runs 23639-23658) may mean the run end was
   not recorded, not that no data exist.
 - RCDB has no entries for 23066-23584; the April 7-9 cosmics and any earlier scan tests are not listed.
 - PRADLOG (logbooks.jlab.org) needs a login (HTTP 401); not read. The run-plan PDF and status talks are
-  public; the "HyCal_calibration_proposal.pdf" was not fetched.
+  public; the "HyCal_calibration_proposal.pdf" was not fetched. [answered 2026-11-17: notes/elog_pradlog_summary_20261117.md "Endpoint used" (logbook API with ~/.netrc credentials, HTTP 200)]
 - The trigger `.cnf` files under `/usr/clas12/release/2.0.0/parms/trigger/` are not public; thresholds and
-  prescales for the scan and cosmic triggers are unknown here.
+  prescales for the scan and cosmic triggers are unknown here. [open 2026-11-19 -> notes/open_questions_20261119.md]
 
 ## 6. What the user needs to provide
+> Reviewed 2026-11-19: 3 answered/done, 0 superseded, 0 still open (open ones collected in notes/open_questions_20261119.md).
 
 1. One EVIO split each of a scan run and a cosmic run, e.g. `prad_023701.evio.00000` and
    `prad_023744.evio.00000` from `/mss/clas12/rg-o/data/` (jcache) or `/data/stage6/`, or farm access to
-   run there.
+   run there. [done 2026-11-14: notes/plan_energy_resolution_improvement_20261112.md Log 2026-11-14 "First data sample: run 23701 files .00000-.00080 every 10th, run 23744 files .00000/.00030/.00060"; files exist in /Users/L00338853/work/PRad/data/evio/]
 2. The snake-scan logs `calibration/logs/snake_scan_20260418.log`, `..._20260419.log` (counting-house
-   account `clasrun`), or the PRADLOG entries for runs 23699-23723.
+   account `clasrun`), or the PRADLOG entries for runs 23699-23723. [answered 2026-11-14: notes/plan_energy_resolution_improvement_20261112.md Log 2026-11-14 "no access to the scan log or logbook"; beam path reconstructed from the data]
 3. Whether HyCal HV changed after Apr 19 (prad2hvd settings snapshots, or the run coordinator), and whether
-   the tagger was in the scan readout (DAQ expert; RCDB lists Marco Contalbrigo as expert on run 23701).
+   the tagger was in the scan readout (DAQ expert; RCDB lists Marco Contalbrigo as expert on run 23701). [answered 2026-11-14: .supervisor/memory/decisions/2026-11-14-snake-scan-uses-lms-ratio-no-tagger.md (HV changed; tagger not read out; this is the third prerequisite of .supervisor/memory/goals/2026-11-12-use-snake-scan-and-cosmic-data.md)]

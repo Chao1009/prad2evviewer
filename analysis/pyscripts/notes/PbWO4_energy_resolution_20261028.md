@@ -2,7 +2,7 @@
 
 **Date:** 2026-10-28
 **Branch:** `waveform_jz` (HEAD `3566071`; everything since is uncommitted, as in 20261026 §1.2)
-**Plan:** `analysis/pyscripts/plans/plan_best50_pipeline_20261026.md` (S2–S4)
+**Plan:** `analysis/pyscripts/notes/archive/plan_best50_pipeline_20261026.md` (S2–S4)
 **Previous notes:** `analysis/pyscripts/notes/PbWO4_energy_resolution_20261027.md` (§2 best-50 rescan, §11 doublet audit), `analysis/pyscripts/notes/PbWO4_energy_resolution_summary.md` (§4)
 
 Paths are relative to `analysis/pyscripts/` in `/Users/L00338853/work/PRad/prad2evviewer` unless stated. σ/E, preferred fit, legacy/gated, Δ in pp and the run-type names are as in the summary note. R3 = `output/resolution_fit_20261026/r3_splits`; B50 = `output/templates_spline_best50_20261026/`. Ta runs are reported per run (25800, 26138, 26230), never pooled.
@@ -139,6 +139,7 @@ The Ta median with the 50-pulse bank was 2.001 (+0.093 pp); the n200 bank gives 
 
 
 ## 5. U5 real-data two-pulse fit
+> Reviewed 2026-11-19: 0 answered/done, 0 superseded, 1 still open (open ones collected in notes/open_questions_20261119.md).
 
 - What: plan `plans/plan_ml_pileup_20261027.md` U5. The U0 production two-pulse fit (`twopulse_fit.py`, eps 0.02, search 80 ns, best-50 bank of the run type) on the raw waveforms of 120 k PbWO4 channels with an MF pulse 1 per pileup_rates split (25 splits, 3.00 M fits, 13-68 k events per run type; EVIO re-decoded with the process_split selection, event numbers asserted equal to the dump). Script `twopulse_realdata.py` (`decode`, `fit`, `report`; 63 s + 16.8 min with 10 workers + 45 s); outputs `output/ml_pileup_20261027/U5/` (`report.md`, `threshold_scan.tsv`, `mf_agreement.tsv`, `rf_phase.tsv`, `operating_points.tsv`, `fake_by_amplitude.tsv`, `dt_ratio_<group>.tsv`, `u5_realdata.pdf`).
 - Fake rate: the U0 thresholds (107 / 98 / 175) do not transfer. Detections with |dt| < 16 ns are 3.4 / 4.3 / 1.1 / 4.5 % of fired channels (0.73 / 2.24 / 3.49 H2, 2.24 C) against 0.015-0.045 % genuine expected from the MF density at 24-60 / 16-60 ns (70-170x); Ta 4.1 / 3.7 / 4.1 % (25800 / 26138 / 26230) against 1.1 / 1.1 / 1.7 %. The excess sits at dt = +8 ... +50 ns after pulse 1 (tail ripple), 6-7 % of channels at 20-100 ADC. The U0 pool is cut-selected (pedestal rms, tail, no MF secondary), the real sample is not.
@@ -146,7 +147,7 @@ The Ta median with the 50-pulse bank was 2.001 (+0.093 pp); the n200 bank gives 
 - MF agreement (24-80 ns, ratio > 0.3, +-4 ns): at the production thr 71-73 % of the fit detections are in the MF (Ta 79-80 %), 94-98 % of the MF extras are found (Ta 83-88 %); 0.73 H2 only 46 / 45 %.
 - RF: fits cannot reach > 260 ns; comb == grid at |dt| <= 80. e-p shows no comb excess (23-25 %; 3.49 H2 ~3.5 sigma below random, unexplained); Ta on-comb 29 % (|dt| < 16) and 32-33 % (16-80) at the OP vs 36.0 % for the MF-complete reference, i.e. f_flat 0.60-0.66 (rate-based fake share 0.36-0.48; f_flat(< 16) is biased high, f_ref from 24-80 ns pairs, upper bound) and 0.3. Secondary phase mod 4 ns follows pulse 1. This does not separate RF correlation from grid locking.
 - Close-pair fraction per fired channel, |dt| < 16 ns, fake-subtracted (pre-pulse symmetry): e-p 0.008 / 0.033 / 0.017 %, C 0.032 %; Ta 1.21 / 1.31 / 1.87 % (MF extrapolation 1.06-1.70 %); the production MF sees 1/5-1/8 (e-p) and 1/10-1/15 (Ta) of it. Fraction of real pile-up in |dt| < 16 = close (fake-subtracted, OP) / (close + MF extra pulses at 16-60 ns, same channels): 12 / 19 / 24 % (0.73 / 2.24 / 3.49 H2), C 21 %, Ta 23 / 25 / 23 % (detected, not efficiency-corrected; sign of net bias not determined).
-- Caveats: expectation ignores ratio < 0.3 and MF inefficiency at 24-30 ns; efficiency is from the U0 clean pool at absolute dchi2 (Ta uses 2.24 H2 cells); e-p flat fractions have n = 103-309. Open: the real-data dchi2 needs an amplitude-dependent threshold or a better shape model before the fit can replace the MF.
+- Caveats: expectation ignores ratio < 0.3 and MF inefficiency at 24-30 ns; efficiency is from the U0 clean pool at absolute dchi2 (Ta uses 2.24 H2 cells); e-p flat fractions have n = 103-309. Open: the real-data dchi2 needs an amplitude-dependent threshold or a better shape model before the fit can replace the MF. [open 2026-11-19 -> notes/open_questions_20261119.md]
 
 
 ## 7. LMS gain variation, X17 runs
@@ -228,6 +229,7 @@ CB σ of the Gauss-preferred types, legacy / gated, R4 → (a) → (b): 2.24 GeV
 - **Verdict.** Push of `waveform_jz` cleared: the merged code is functionally equivalent for this pipeline. Running on main without the wrapper needs the `max_events` fix and the `calibration/old/` paths. The merged `reconstruction_config.json` carries log_weight_thres 5.2 (R4: 3.6); adopting it is a physics decision, open.
 
 ## 10. Møller electrons in the per-module spectra
+> Reviewed 2026-11-19: 0 answered/done, 1 superseded, 0 still open (open ones collected in notes/open_questions_20261119.md).
 
 **(i) Diagnostic.** `output/twopeak_diag_20261028/` (`report.md`, `drift_cases.tsv`, `iteration_trace.tsv`, `scan_*.tsv`, `figures/fig_A_*`, `fig_B_*`). Question: two peaks per module in one split, gain drift or refinement over-iteration? Cases (2.24 GeV H2; 2-Gauss + flat fit to the seed-module raw cluster energy): C1–C3 25320.00100 / 00200 / 00300 (W460, W565, W592; `scan_20261025_ref`, LMS on), C4 25228.00050 (W459, R4, LMS off), C5 25320.00050 (W593, 10/20 bimodality scan, old engine).
 - **Not gain drift.** LMS within the split −1.3 ± 1.3, +2.3 ± 1.9, −0.7 ± 1.8, −1.1 ± 1.6 % (C1–C4; C4 with 25320 as proxy), split to split ≤ 1.6 %; low-peak fraction flat in time (χ² p 0.26–0.96); both peaks in every time bin.
@@ -259,7 +261,7 @@ CB σ of the Gauss-preferred types, legacy / gated, R4 → (a) → (b): 2.24 GeV
 - **Per module, 0.73 GeV, rejection on** (16 splits; `module_resolution_on/`): modules above 2× median 15 → 0; ring maximum σ/μ 11.6 → 3.7 %; fitted modules 98 → 85 (some fall below N > 1000; W524 now fails the Møller-gap check); median 3.447 % (`summary/types_summary.tsv`).
 - **R4 at 0.73 GeV is Møller-biased.** Gauss 3.673 (4 reference splits) / 3.714 (16 splits, the headline) and CB 2.952 / 2.974 include the Møller peak; the single CB is a poor fit there (χ²/ndf ~50). Møller-free: ≈ 3.42–3.45 % (CB 3.417 / Gauss 3.447, 4 reference splits; 3.400 / 3.433 with the R4 gains). Cross-check: two-peak elastic CB 3.265 % (16 splits, Møller kept). Re-derived and R4 gains differ by ≤ 0.017 pp (`eval_summary.tsv`; the report text says ≤ 0.015).
 - PDFs: two-peak fit `cbfit_0p73/benchmark_hycal_timing_scan_mf_pc_spl_all_calibrated_plots.pdf` (16 pages); rejection on `on/benchmark_hycal_timing_scan_mf_pc_spl_all_calibrated_plots.pdf` (16 pages); per-module spectra `module_resolution_on/0p73_H2/0p73_H2_spectra.pdf` (12 pages).
-- Standing rule (2026-10-28): Møller rejection (`--moller-reject kin`, n=3, m=2) is proposed for R5; defaults unchanged pending user promotion. `--cb-two-peak` is the fit to use if Møller events are kept; not needed with rejection on.
+- Standing rule (2026-10-28): Møller rejection (`--moller-reject kin`, n=3, m=2) is proposed for R5; defaults unchanged pending user promotion. `--cb-two-peak` is the fit to use if Møller events are kept; not needed with rejection on. [superseded 2026-11-13: notes/plan_energy_resolution_improvement_20261112.md Decisions U3 "Møller rejection and non-linearity stay OFF"]
 - Updated 2026-10-29: rejection is in R5nr (working reference, user decision), applied in the sample and in the per-crystal gains (20261029 §2).
 
 ## 11. main's energy_bias, leakage and Geant4 cluster profile

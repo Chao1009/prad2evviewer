@@ -1,9 +1,13 @@
+Archived 2026-11-19: superseded by notes/plan_energy_resolution_improvement_20261112.md (the benchmark script is built and is the control chain of the improvement program, control v3)
+
 # Plan: energy_resolution_benchmark.py (standalone legacy vs timing-gate benchmark)
 
 Paths are relative to `analysis/pyscripts`. B = `benchmark_hycal_timing_test_20261021.py`, PR = `waveform_analysis/pileup_analysis/pileup_rates.py`, bank = `waveform_analysis/pulse_templates/<RT>/templates_<RT>.npz`.
 
 ## Open Questions (answer, then dispatch `executor`; the recommended answer is the plan's working assumption)
-1. Møller rejection (`--moller-reject kin`, part of the reference sample): drop it; the two-peak CB models the Møller peak, the cut widens the CB core by +0.168 pp and 51-65 % of its Gaussian gain is a cut artefact (notes/PbWO4_energy_resolution_20261030.md:50-52); the 0.73 GeV estimator question stays recorded as undecided (notes/PbWO4_energy_resolution_summary.md:52). **Recommended: drop** (revisit in P2). It changes the sample definition versus R5nr-ri, so it is the user's call.
+> Reviewed 2026-11-19: 1 answered/done, 0 superseded, 0 still open (open ones collected in notes/open_questions_20261119.md).
+
+1. Møller rejection (`--moller-reject kin`, part of the reference sample): drop it; the two-peak CB models the Møller peak, the cut widens the CB core by +0.168 pp and 51-65 % of its Gaussian gain is a cut artefact (notes/PbWO4_energy_resolution_20261030.md:50-52); the 0.73 GeV estimator question stays recorded as undecided (notes/PbWO4_energy_resolution_summary.md:52). **Recommended: drop** (revisit in P2). It changes the sample definition versus R5nr-ri, so it is the user's call. [answered 2026-11-13: waveform_analysis/energy_resolution/improvement/P1_reconcile.md "Both switches stay default OFF"]
 
 ## Goal
 One standalone script, `waveform_analysis/energy_resolution_benchmark.py` (scan + report), a shell driver, outputs under `waveform_analysis/energy_resolution/`, reproducing B's legacy-vs-gated PbWO4 energy-resolution comparison with the new MF and bank. Non-goals: per-crystal gains, position maps, Møller rejection, LMS, time offsets, pulse dumps (P2 or dropped). Expected size: script 700-900 lines (about 300 copied MF/Bank, 250 copied selection and fits), driver about 30 lines, no change to existing files.
@@ -54,32 +58,38 @@ In: the script, the driver, the report, the validation on run 25320. Out (user-f
 - `HyCalCluster.reconstruct_matched()` records expose `hit.x/y/energy/center_id` and `cluster.hits[].index/energy/time` (B:2897-2904; checked at slice 1).
 
 ## Work Packages
+> Reviewed 2026-11-19: 0 answered/done, 1 superseded, 0 still open (open ones collected in notes/open_questions_20261119.md).
+
 ### P1: script, driver, report, validation
 - Goal: the standalone benchmark reproduces B at matching flags on run 25320; done when the Verification gate passes
 - Owns: `waveform_analysis/energy_resolution_benchmark.py`, `waveform_analysis/run_energy_resolution.sh`, `waveform_analysis/energy_resolution/`
 - Deps: none
 - Stages: execute
 - Status: execute
-- Artifacts: waveform_analysis/PLAN_energy_resolution_benchmark.md
+- Artifacts: notes/archive/PLAN_energy_resolution_benchmark.md
 ### P2: per-crystal gains and position correction on cached records
 - Goal: add member gains (elastic-window or least-squares) and the chosen poscorr forms (notes/poscorr_form_choice_20261106.md §1) as report-step passes over the P1 npz; done when the R5nr-ri numbers are reproduced within 0.05 pp
 - Owns: the report half of the script and `energy_resolution/report/`
 - Deps: P1
 - Stages: plan, execute
-- Status: blocked: plan: P1 npz schema and the Q1 answer needed
+- Status: blocked: plan: P1 npz schema and the Q1 answer needed [superseded 2026-11-14: .supervisor/memory/decisions/2026-11-14-control-v3-is-the-energy-resolution-chain.md "ring-scoped gain constants"]
 - Artifacts: plan-er-gains-poscorr.md at the default path
 
 ## Improvements (ranked; 1-5 are in P1 by D7, D11, D0b, D10, D11)
-1. Cached cluster records: fit variants without rerunning the MF (note 20261105 open item).
-2. Pile-up flag systematic from the MF (D11; in-window extra-pulse rates 0.3-3 %).
-3. Both gate windows in one pass with the peak-yield check (D0b).
-4. Robust width and tail fraction next to CB/Gaussian (D10).
-5. mu_CB/E' − 1 per run as a calibration check.
-6. Deferred: module-level resolution maps (D7 records allow a later plotter); gate window from the measured sigma_t (0.2-1 ns per module, summary:408; 8 ns is already about 8 sigma); sigma(t)-weighted amplitudes (changes the MF, breaks comparability; dropped).
+> Reviewed 2026-11-19: 5 answered/done, 0 superseded, 1 still open (open ones collected in notes/open_questions_20261119.md).
+
+1. Cached cluster records: fit variants without rerunning the MF (note 20261105 open item). [done 2026-11-12: waveform_analysis/energy_resolution_benchmark.py "np.savez_compressed(out, run=run, run_type=rt"]
+2. Pile-up flag systematic from the MF (D11; in-window extra-pulse rates 0.3-3 %). [done 2026-11-12: waveform_analysis/energy_resolution_benchmark.py "pile-up flag (a member module with >= 2 in-window pulses)"]
+3. Both gate windows in one pass with the peak-yield check (D0b). [done 2026-11-12: notes/plan_energy_resolution_improvement_20261112.md "so every report runs"]
+4. Robust width and tail fraction next to CB/Gaussian (D10). [done 2026-11-12: waveform_analysis/energy_resolution_benchmark.py "TAIL_NSIGMA = 3.0"]
+5. mu_CB/E' − 1 per run as a calibration check. [done 2026-11-12: waveform_analysis/energy_resolution_benchmark.py "tail fraction outside mu_CB"]
+6. Deferred: module-level resolution maps (D7 records allow a later plotter); gate window from the measured sigma_t (0.2-1 ns per module, summary:408; 8 ns is already about 8 sigma); sigma(t)-weighted amplitudes (changes the MF, breaks comparability; dropped). [superseded 2026-11-13: waveform_analysis/energy_resolution/improvement/P15_tgate_calibrated.md "P15: calibrated-time gate scan"] for the gate-window part; the module-level resolution maps stay deferred [open 2026-11-19 -> notes/open_questions_20261119.md]
 
 ## Log
 
 ## Todo
+> Reviewed 2026-11-19: 2 answered/done, 1 superseded, 0 still open (open ones collected in notes/open_questions_20261119.md).
+
 - [x] Slice 1: scan step (constants, run_config, Bank/MF copy, decode, hits, clusterers, npz)
 - [x] Slice 2: report step (selection, module set, fits, tables, PDF)
-- [ ] Slice 3: driver; reference regeneration with B on run 25320; validation gate
+- [ ] Slice 3: driver; reference regeneration with B on run 25320; validation gate [superseded 2026-11-12: notes/plan_energy_resolution_improvement_20261112.md "baseline_20261112 frozen (pre/ reproduces ER summaries exactly"]

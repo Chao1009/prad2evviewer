@@ -98,11 +98,12 @@ None. The control's gated clusterer, with all in-window pulses stored, is the ac
 on all four run types, run from start to finish, which shows that no default moved under these runs.
 
 ## Caveats and open items
+> Reviewed 2026-11-19: 0 answered/done, 0 superseded, 1 still open (open ones collected in notes/open_questions_20261119.md).
 
 - Cuts were fixed from P3 cells (pre/ basis, legacy path) and not tuned on these reports. All five rules were judged on the same data, so a single ≥ 2 SE
   move is not by itself evidence; the conclusions rest on replicated signs.
 - The Ta position correction is borrowed from the same variant's 2.24 GeV report, as a production change would do. So the Ta Δ includes the 2.24 GeV
   map change.
-- Merge-then-gate (C1, C2) loses a member whose largest pulse lies outside the gate when the merged extra was inside it. This is a candidate cause of
+- Merge-then-gate (C1, C2) loses a member whose largest pulse lies outside the gate when the merged extra was inside it. This is a candidate cause of [open 2026-11-19 -> notes/open_questions_20261119.md] energy resolution: seed-time-aware merge needs a C++ grow_island change (candidate cause of part of the tail_hi3 and Ta cost, not measured)
   part of the `tail_hi3` and Ta cost, not measured. A seed-time-aware merge would need a C++ change to `grow_island`, outside this package.
 - 0.73 GeV was not run (no candidate to confirm). The scan-level option (R_MODEL) stays killed (P5 iii).

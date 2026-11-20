@@ -2,7 +2,7 @@
 
 **Date:** 2026-10-21
 **Branch:** `waveform_jz`
-**Plan:** `analysis/pyscripts/plans/plan_benchmark_hycal_timing_test_20261021.md`
+**Plan:** `analysis/pyscripts/notes/archive/plan_benchmark_hycal_timing_test_20261021.md`
 **LMS research:** `docs/research-lms-gain-tracking.md`
 
 All paths are relative to the repo root `/Users/L00338853/work/PRad/prad2evviewer` unless absolute.
@@ -172,15 +172,16 @@ The old method is described in `docs/technical_notes/hycal_clustering/hycal_clus
 | Møller handling | None | Møller-aware pre-fit edge; exclusion if gap < 3σ_M |
 
 ## 6. Caveats and open items
+> Reviewed 2026-11-19: 0 answered/done, 1 superseded, 1 still open (open ones collected in notes/open_questions_20261119.md).
 
 | Item | Detail |
 |---|---|
 | LMS coverage | See ² in §4.1. The X17 runs need `replay_gainCorr`. |
-| 3-minute LMS batches | The `-b 1600` files are not yet made. The existing 025320 file uses `-b 4000` (about 7.5 min, 9 batches). Regeneration needs all 400+ splits of the run (plan §8). |
+| 3-minute LMS batches | The `-b 1600` files are not yet made. The existing 025320 file uses `-b 4000` (about 7.5 min, 9 batches). Regeneration needs all 400+ splits of the run (plan §8). [superseded 2026-11-12: notes/plan_energy_resolution_improvement_20261112.md Scope Notes "within-run LMS correction (measured +0.000 pp)"] |
 | Re-runs | 24603, 25228 and 25257 were re-run in full (24 splits, 2026-10-21); 25228 and 25257 are unchanged, and every other run is byte-identical. |
 | 24386 split 00060 | Timed out (1800 s limit); excluded. |
 | 24578 | Excluded: non-standard trigger, ~2000 physics-trigger events per split, no per-module refinement. |
-| X17 calibration | Taken from the X17 `_fadc` files; unverified. |
+| X17 calibration | Taken from the X17 `_fadc` files; unverified. [open 2026-11-19 -> notes/open_questions_20261119.md] |
 | Git | Nothing committed. `benchmark_hycal_timing_test_20261021.py` is untracked; V3 used the working-tree `benchmark_hycal_timing.py`. |
 
 ## 7. How to run

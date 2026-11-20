@@ -230,6 +230,7 @@ Sources by row. M1: M1/tables/headline_basefirst.md (8 ns), M1/tables/cells_base
 - **Pooled-training variant** (three runs' train sets concatenated, evaluated per run): close pairs at WP-c 1.49 / 1.44 / 2.39 %/ch for 25800 / 26138 / 26230, against fine-tune 1.49 / 1.28 / 2.43; at WP-2 % 8 ns r 0.3 83.4 / 79.7 / 63.3 % (M3/tables/headline_per_run.md).
 
 ## 8. Current conclusion
+> Reviewed 2026-11-19: 0 answered/done, 0 superseded, 4 still open (open ones collected in notes/open_questions_20261119.md).
 
 **Established (e-p, 2.24 GeV H2).**
 
@@ -248,9 +249,9 @@ Sources by row. M1: M1/tables/headline_basefirst.md (8 ns), M1/tables/cells_base
 
 **What Ta needs next** (from M3/model_card.md known limitations and verdicts):
 
-- Cleaner negatives: the Ta singles carry genuine pile-up (per run in the §7 contamination table), and the fine-tune learns some of it as "single".
-- A per-run OP; WP-c is anchored on M2b's e-p threshold and assumes the e-p fake rate transfers.
-- More than one seed per run, and more 26138 data (one split; 3.0 k grid bases, 1.5 k S_dom half-0 rows set its WP).
-- A Ta fake-rate test other than flatness, which is not usable on contaminated singles.
+- Cleaner negatives: the Ta singles carry genuine pile-up (per run in the §7 contamination table), and the fine-tune learns some of it as "single". [open 2026-11-19 -> notes/open_questions_20261119.md]
+- A per-run OP; WP-c is anchored on M2b's e-p threshold and assumes the e-p fake rate transfers. [open 2026-11-19 -> notes/open_questions_20261119.md]
+- More than one seed per run, and more 26138 data (one split; 3.0 k grid bases, 1.5 k S_dom half-0 rows set its WP). [open 2026-11-19 -> notes/open_questions_20261119.md]
+- A Ta fake-rate test other than flatness, which is not usable on contaminated singles. [open 2026-11-19 -> notes/open_questions_20261119.md]
 
 **LCRC hand-off.** `plans/plan_ml_lcrc_20261028.md` exists and is on hold since 2026-10-29 (user decision, plan status line).

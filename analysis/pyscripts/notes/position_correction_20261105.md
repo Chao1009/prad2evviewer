@@ -71,7 +71,7 @@ For each seed module with at least 3000 clusters in the r window [0.85, 1.12] (`
 
 At application (B `poscorr_eval`, :696-715) a cluster whose seed has its own fit gets R from its polynomial with u, v clipped to ±0.6; every other cluster gets the bilinear fallback of 4a. For 3.49 GeV H2: 170 seeding modules, 52 own fits (30.6 % of modules, 78.2 % of clusters), 118 fallback. On 24386 split 10 the benchmark log reads `n_applied=154933 n_clamped=17 n_own=34889 own_modules=52` (`n_applied` counts every cluster of both paths, a larger set than the training pool, so the own share differs from 78.2 %).
 
-Why the linear terms: the island is 4-connected and asymmetric around the seed, so the energy response is not even in u and v; c6 and c7 absorb this (`plans/plan_20261023.md:189`). The even terms carry the bowl. Section 7 quantifies both.
+Why the linear terms: the island is 4-connected and asymmetric around the seed, so the energy response is not even in u and v; c6 and c7 absorb this (`notes/archive/plan_20261023.md:189`). The even terms carry the bowl. Section 7 quantifies both.
 
 ![Layout of the fitted coefficients over the detector](figures/poscorr_20261105/fig04_coeff_layout.png)
 
@@ -178,16 +178,17 @@ Held-out χ²/ndf medians: bilinear 6.587, poly8 1.792, even6 3.444, even4 4.124
 The fallback module of figure 3 shows the limit of the pooled map: W601 (2436 clusters) has χ² per bin 12.5 against the bilinear map (residual rms 0.68 %), whereas the own fits of W565 and W489 reach 1.69 and 1.72. Lowering the 3000 threshold would give such modules their own fit; its cost in fit stability has not been studied.
 
 ## 8. Decision history and open points
+> Reviewed 2026-11-19: 1 answered/done, 1 superseded, 1 still open (open ones collected in notes/open_questions_20261119.md).
 
-- **2026-10-23** (`plans/plan_20261023.md` §6.3, F4): a position correction E_corr = E_cal / R(u, v) after the per-crystal gains, global per run type; bilinear map as default, the PRad-I polynomial (`docs/analysis_notes/cluster_density_correction.md`) as alternative, the linear terms justified by the asymmetry of the 4-connected island.
-- **2026-10-25** (`plans/plan_20261025.md:523-660`, Study B): six forms compared on even/odd halves of the training splits. The per-module poly8 with bilinear fallback (form d, threshold 3000) was selected over the held-out run-type map at 3.49 GeV H2, 2.24 GeV H2 and 2.24 GeV C; the modules differ beyond statistics.
-- **2026-10-26** (`plans/plan_20261025.md:449`, Todo 28, user's go): the hybrid adopted as R3 at 3.49 GeV H2, 2.24 GeV H2 and C, bilinear at 0.73 GeV and Ta. At 0.73 GeV the hybrid had worsened σ_E/E in the full confirmation scan of 10-25 (`output/scan_20261025/pos_hybrid`, `plans/plan_20261025.md:436`, Todo 27).
-- **2026-11-04/05** (`plans/plan_ri_20261104.md`, `chain_ri.sh`): the maps rebuilt on runinfo-calibrated gains in the r5ri chain; the JSONs of this note date from 2026-11-05 (`created`).
+- **2026-10-23** (`notes/archive/plan_20261023.md` §6.3, F4): a position correction E_corr = E_cal / R(u, v) after the per-crystal gains, global per run type; bilinear map as default, the PRad-I polynomial (`docs/analysis_notes/cluster_density_correction.md`) as alternative, the linear terms justified by the asymmetry of the 4-connected island.
+- **2026-10-25** (`notes/archive/plan_20261025.md:523-660`, Study B): six forms compared on even/odd halves of the training splits. The per-module poly8 with bilinear fallback (form d, threshold 3000) was selected over the held-out run-type map at 3.49 GeV H2, 2.24 GeV H2 and 2.24 GeV C; the modules differ beyond statistics.
+- **2026-10-26** (`notes/archive/plan_20261025.md:449`, Todo 28, user's go): the hybrid adopted as R3 at 3.49 GeV H2, 2.24 GeV H2 and C, bilinear at 0.73 GeV and Ta. At 0.73 GeV the hybrid had worsened σ_E/E in the full confirmation scan of 10-25 (`output/scan_20261025/pos_hybrid`, `notes/archive/plan_20261025.md:436`, Todo 27).
+- **2026-11-04/05** (`notes/archive/plan_ri_20261104.md`, `chain_ri.sh`): the maps rebuilt on runinfo-calibrated gains in the r5ri chain; the JSONs of this note date from 2026-11-05 (`created`).
 - **2026-11-05** (`output/poscorr_form_20261105/README.md`): form study at 3.49 GeV H2 only; `fit --per-module --form {poly8,even6,even4}` added to `position_corr.py` for it (default output unchanged; the refit reproduces the stored hybrid exactly).
 
 Open points:
 
-- The form study covers 3.49 GeV H2 only; 2.24 GeV H2, 2.24 GeV C and 0.73 GeV H2 are the next step (README of the study).
-- Most constants in section 6 have no recorded rationale, among them the five in bold: the 3000-cluster threshold, the accepted range [0.9, 1.1], the clamp 0.6, the 12 × 12 map binning and the 6 × 6 module grid.
-- The production maps are fitted on the same splits they are applied to, so every "after" number in this note is in-sample, except the held-out χ²/ndf of the per-module forms (figure 6, left).
+- The form study covers 3.49 GeV H2 only; 2.24 GeV H2, 2.24 GeV C and 0.73 GeV H2 are the next step (README of the study). [answered 2026-11-06: notes/poscorr_form_choice_20261106.md 1 "Decision" (form per run type incl. 2.24 C, 0.73, Ta)]
+- Most constants in section 6 have no recorded rationale, among them the five in bold: the 3000-cluster threshold, the accepted range [0.9, 1.1], the clamp 0.6, the 12 × 12 map binning and the 6 × 6 module grid. [open 2026-11-19 -> notes/open_questions_20261119.md]
+- The production maps are fitted on the same splits they are applied to, so every "after" number in this note is in-sample, except the held-out χ²/ndf of the per-module forms (figure 6, left). [superseded 2026-11-12: notes/plan_energy_resolution_improvement_20261112.md Decisions D3 "Anything fitted on data (gains, maps, refinement, NL, tuned cuts) is judged on the out-of-sample"]
 - The 6 × 6 block around the beam hole (rows and columns 15–20) is excluded from the pool, so figure 4 shows only the seed ring; modules inside the rectangle receive no own fit and no map tailored to them.

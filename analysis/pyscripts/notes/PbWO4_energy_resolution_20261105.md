@@ -9,7 +9,7 @@ Paths are relative to `analysis/pyscripts/` in `/Users/L00338853/work/PRad/prad2
 ## 1. Status
 
 - **Calibration basis switched (§2).** Standing rule: every job uses the calibration file that `database/runinfo/general.json` assigns to its run, with nl1/nl2 applied. `calib_resolve.py` resolves it; the benchmark gained `--nl-members on|off` (default off, byte-identical default path) and is frozen at sha1 `3293ab96870cef4580e886eb2dda5ec37c8821d1`.
-- `notes/rerun_inventory_20261104.md` grades every earlier study against the rule; `plans/plan_ri_20261104.md` defines the rerun P0–P7. P1 and P2 are done; P6 is done except the RF e100 tier (§9).
+- `notes/rerun_inventory_20261104.md` grades every earlier study against the rule; `notes/archive/plan_ri_20261104.md` defines the rerun P0–P7. P1 and P2 are done; P6 is done except the RF e100 tier (§9).
 - **Templates (§3).** The rising ≥ 3 shape cut has no material effect. The wavy tails are real per-module structure plus a junction feature at the data end, inferred to be a build artefact, in both arms. Wassim's one-pulse templates ripple more, not less.
 - **Resolution on the new basis (§4).** R5nr-ri is the reference, all seven points. R7ri (energy-dependent W0) improves 3.49 GeV H2, 2.24 GeV H2 and 2.24 GeV C by −0.033, −0.012 and −0.016 pp and is neutral elsewhere. Dropping f(A) is neutral (e-p/C within ±0.004 pp, Ta within its errors). a/√E ⊕ b does not describe the H2 points. The one-pulse bank gives 1.584 ± 0.005 at 3.49 GeV with f = 1.
 - **P6 Ta timing outputs (§5)** exist on the new basis: module timing, seed-time dt and pile-up rates for 26138/26230.
@@ -22,7 +22,7 @@ Paths are relative to `analysis/pyscripts/` in `/Users/L00338853/work/PRad/prad2
 - **Run → file** (`rerun_inventory_20261104.md` §1; sha1 of each file in `$T/calib_table.tsv`): 24386–24512 and, by inheritance from 24551, 24590/24603 → `calibration_factor_3p5_June7_nonLinear.json`; 25228 → `PRad2_2p2_round1_1`, 25257/25260 → `round1_2`, 25299/25308 → `round1_3`, 25320 → `round1_4`; 25800/26138/26230 → `x17_25825/26094/26214.json`.
 - **nl1/nl2.** Only the June7 file carries them (nl1 in 1006 modules, nl2 in 986; median factor 1.06 at 0.73 GeV, 1.008 at 2.24 GeV). The `round1_*` and `x17_*` files have nl = 0, so the rule changes the 3.49 and 0.73 GeV numbers only (inventory §1).
 - **Benchmark edit.** `--gain-file` rebuilt the cluster energy from member energies and lost nl (inventory §4.1). `benchmark_hycal_timing_test_20261021.py` was edited in place, +9/−1 (`git show 469dc71`): `--nl-members on` scales the member energies of every cluster record by `r.hit.energy / Σ h.energy`, the C++ non-linearity factor, so the gain fit and the `--gain-file` passes carry it. The `nl_members=on` header token is written only when on.
-- **Gates** (`plans/plan_ri_20261104.md` Log, `$R/README.md`): G0, default path byte-identical to the pre-edit run (result_window.tsv, result_gains.tsv, dump arrays); G1, nl identity at 0.73 GeV, max deviation 3.9e-7, f ≠ 1 in 96.4 % of clusters, median f 1.062; G1b, f = 1 exactly at 2.24 GeV. `run1_ri.sh` refuses any other benchmark sha (rc 97; `Commands.md:141`).
+- **Gates** (`notes/archive/plan_ri_20261104.md` Log, `$R/README.md`): G0, default path byte-identical to the pre-edit run (result_window.tsv, result_gains.tsv, dump arrays); G1, nl identity at 0.73 GeV, max deviation 3.9e-7, f ≠ 1 in 96.4 % of clusters, median f 1.062; G1b, f = 1 exactly at 2.24 GeV. `run1_ri.sh` refuses any other benchmark sha (rc 97; `Commands.md:141`).
 - **Inventory.** No study ran with zero calibration. The energy-dependent studies of 10-21 to 11-04 used the three `*_fadc` files and the `x17_*_fadc` twins, none of which general.json names. Verdicts: (i) rerun, (ii) regenerate later, (iii) no rerun, (iv) invalid as recorded.
 - The (iv) rows: the 2.24 GeV scans run with the 3.5 GeV file, the pre-window sweep on a private file, the Ta 26138/26230 jobs on the 25825 period, and the claim "non_linear_corr off = exact null" as a general statement (inventory §2).
 - **Rerun list** (inventory §5): P1 R5nr-ri; P2 R7 and f(A) on it; P3 0.73 GeV Møller block; P4 energy_bias / Geant4 profile / R6; P5 non-linearity steps 2–3; P6 Ta timing; P7 low priority.
@@ -108,13 +108,14 @@ Tables: `$R/tables/ri_table.md` (per point, both paths, Δ per variant, a/√E �
 - The gate bug of §4: a gate that compares a number should normalise it (`tr -d " "`), and a failed gate should be visible in the morning without reading `chain.out`.
 
 ## 9. Open points
+> Reviewed 2026-11-19: 1 answered/done, 4 superseded, 5 still open (open ones collected in notes/open_questions_20261119.md).
 
-- **P3** 0.73 GeV Møller block (kinematic rejection, two-peak CB, over-subtraction, CB-excess attribution) on R5nr-ri; nl at 0.73 GeV may change it.
-- **P4** energy_bias / Geant4 profile / R6 on the R5nr-ri gains.
-- **P5** non-linearity steps 2–3 (seed ratios, beam offsets) from R5nr-ri clusters.
-- **P7** low-priority regenerations: gate scans, CFD bands, clustering seed 30, best-50 Ta cap, pile-up E columns, mfstd if pursued.
-- The matched filter runs in each of the four benchmark stages of a chain (dump, map, final, repro) on the same waveforms. Proposal: cache the MF output per split once and let the later stages read it; not designed yet.
-- Ta crosstalk: the crosstalk study has no Ta split (inventory §3); the Ta pile-up maps of §5 show the modules to start from.
-- RF per-run calibration (e100 tier) for 26138/26230 on the runinfo file is still to be rerun (inventory P6 row); the module-timing dump of §5 is its input.
-- The position-correction constants without a recorded rationale (§6); the form study on the other run types; whether runinfo should name the `x17_*_fadc` files (§2).
-- `pileup_rates_ri_20261104/report.md` carries the 10-27 title and command lines; fix the template string before the next run.
+- **P3** 0.73 GeV Møller block (kinematic rejection, two-peak CB, over-subtraction, CB-excess attribution) on R5nr-ri; nl at 0.73 GeV may change it. [superseded 2026-11-13: notes/plan_energy_resolution_improvement_20261112.md Log 2026-11-13 "P1: done" (Møller rejection worse at 0.73 GeV; U3 OFF)]
+- **P4** energy_bias / Geant4 profile / R6 on the R5nr-ri gains. [open 2026-11-19 -> notes/open_questions_20261119.md]
+- **P5** non-linearity steps 2–3 (seed ratios, beam offsets) from R5nr-ri clusters. [superseded 2026-11-13: notes/plan_energy_resolution_improvement_20261112.md Decisions U3 "Møller rejection and non-linearity stay OFF"]
+- **P7** low-priority regenerations: gate scans, CFD bands, clustering seed 30, best-50 Ta cap, pile-up E columns, mfstd if pursued. [superseded 2026-11-12: notes/plan_energy_resolution_improvement_20261112.md Log 2026-11-12 "P0: done" (baseline_20261112 frozen, rebaseline on the new chain)]
+- The matched filter runs in each of the four benchmark stages of a chain (dump, map, final, repro) on the same waveforms. Proposal: cache the MF output per split once and let the later stages read it; not designed yet. [open 2026-11-19 -> notes/open_questions_20261119.md]
+- Ta crosstalk: the crosstalk study has no Ta split (inventory §3); the Ta pile-up maps of §5 show the modules to start from. [superseded 2026-11-12: notes/plan_energy_resolution_improvement_20261112.md Scope Notes "crosstalk correction (< 0.03 pp"]
+- RF per-run calibration (e100 tier) for 26138/26230 on the runinfo file is still to be rerun (inventory P6 row); the module-timing dump of §5 is its input. [open 2026-11-19 -> notes/open_questions_20261119.md]
+- The position-correction constants without a recorded rationale (§6); the form study on the other run types; whether runinfo should name the `x17_*_fadc` files (§2). [answered 2026-11-06: notes/poscorr_form_choice_20261106.md 1 "Decision" (form per run type incl. 2.24 C, 0.73, Ta)] [open 2026-11-19 -> notes/open_questions_20261119.md]
+- `pileup_rates_ri_20261104/report.md` carries the 10-27 title and command lines; fix the template string before the next run. [open 2026-11-19 -> notes/open_questions_20261119.md]

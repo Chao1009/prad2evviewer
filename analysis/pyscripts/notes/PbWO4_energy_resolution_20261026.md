@@ -2,7 +2,7 @@
 
 **Date:** 2026-10-26
 **Branch:** `waveform_jz` (HEAD `3566071`, 10-25 14:14; everything since is uncommitted, §1.2)
-**Plan:** `analysis/pyscripts/plans/plan_20261025.md` (Todo 28, 34–40; Progress log 10-26), `analysis/pyscripts/plans/plan_rf_calib_20261026.md`
+**Plan:** `analysis/pyscripts/notes/archive/plan_20261025.md` (Todo 28, 34–40; Progress log 10-26), `analysis/pyscripts/notes/archive/plan_rf_calib_20261026.md`
 **Previous notes:** `analysis/pyscripts/notes/PbWO4_energy_resolution_20261025.md` (R1, R2, hybrid map, module timing, RF calibration), `analysis/pyscripts/notes/PbWO4_energy_resolution_summary.md`
 
 Paths are relative to `analysis/pyscripts/` in `/Users/L00338853/work/PRad/prad2evviewer` unless they start with `database/`, `docs/`, `prad2dec/`, `test/` or `analysis/src/` (repo root). σ/E, preferred fit, legacy/gated, Δ in pp and the run-type names are as in the summary note; legacy path, ±2σ Gaussian. R2 = `output/scan_20261025/pos_all`; R3 = R2 with the hybrid per-module map at 3.49 GeV H2, 2.24 GeV H2 and C (§2).
@@ -26,8 +26,8 @@ Version 1, written 10-26; best-50 pipeline (reduced scope) finished 18:35 (bench
 | Item | State |
 |---|---|
 | HEAD | `3566071` (10-25 14:14, "energy_cali_benchmarking updates"). Nothing committed since. |
-| Modified | `benchmark_hycal_timing_test_20261021.py`, `position_corr.py`, `spline_template_extract.py`, `notes/PbWO4_energy_resolution_20261022.md`, `notes/PbWO4_energy_resolution_20261025.md`, `notes/PbWO4_energy_resolution_summary.md`, `plans/plan_20261024.md`, `plans/plan_20261025.md`; repo root `docs/REPLAYED_DATA.md`, `prad2dec/include/TdcData.h`, `test/evio_dump.cpp`. |
-| Untracked | `module_timing_dump.py`, `plot_module_energy.py`, `plot_module_timing.py`, `plot_module_timing_rf.py`, `plot_module_timing_vs_integral.py`, `plot_template_overlay.py`, `rf_time_calib.py`, `rf_time_dump.py`, `notes/daq_queries_20261026.md`, `plans/plan_rf_calib_20261026.md`, this note. `output/` is gitignored. |
+| Modified | `benchmark_hycal_timing_test_20261021.py`, `position_corr.py`, `spline_template_extract.py`, `notes/PbWO4_energy_resolution_20261022.md`, `notes/PbWO4_energy_resolution_20261025.md`, `notes/PbWO4_energy_resolution_summary.md`, `notes/archive/plan_20261024.md`, `notes/archive/plan_20261025.md`; repo root `docs/REPLAYED_DATA.md`, `prad2dec/include/TdcData.h`, `test/evio_dump.cpp`. |
+| Untracked | `module_timing_dump.py`, `plot_module_energy.py`, `plot_module_timing.py`, `plot_module_timing_rf.py`, `plot_module_timing_vs_integral.py`, `plot_template_overlay.py`, `rf_time_calib.py`, `rf_time_dump.py`, `notes/daq_queries_20261026.md`, `notes/archive/plan_rf_calib_20261026.md`, this note. `output/` is gitignored. |
 
 ## 2. R3 adopted as the reference
 
@@ -57,14 +57,15 @@ Module medians: `--group-runs`, N > 1000 (`output/module_resolution_20261025_hyb
 - The 2.24 and 3.49 GeV inputs carry the in-sample hybrid gain; the held-out gains are smaller by 0.01–0.02 pp.
 
 ## 3. Per-run RF time calibration
+> Reviewed 2026-11-19: 0 answered/done, 0 superseded, 1 still open (open ones collected in notes/open_questions_20261119.md).
 
-Executed from `plans/plan_rf_calib_20261026.md` (S0–S7). Script `rf_time_calib.py`, output `output/rf_calib_20261026/` (13 JSON, `rf_calib_modules.tsv`, `rf_calib_runs.tsv`, `rf_calib_validation.txt`, 13 PDFs, `run.log`; 80 s with 12 jobs). Method and full tables: 20261025 §9.7.
+Executed from `notes/archive/plan_rf_calib_20261026.md` (S0–S7). Script `rf_time_calib.py`, output `output/rf_calib_20261026/` (13 JSON, `rf_calib_modules.tsv`, `rf_calib_runs.tsv`, `rf_calib_validation.txt`, 13 PDFs, `run.log`; 80 s with 12 jobs). Method and full tables: 20261025 §9.7.
 
 - **Gates.** (ii) PASS: held-out median |dhalf| 0.0167 ns, 0.9985 below 0.30 ns over the 13 011 of 13 254 measured (run, module) pairs with dhalf defined. (v) PASS: all 33 central + halo X17 modules firm. (vi) PASS: circ_mad 0.020–0.040 ns (pass B); the pooled fit reproduces `rf_summary.tsv` to 0.00000 ns.
 - **Usable runs.** 12 of 13. 24386 is unusable: 78.2 % of its measured modules are bimodal (every other run ≤ 5.5 %), and its JSON has `usable: false` and empty `modules`. 24503 is flagged `drift` (split span 0.133 ns; the other 11 runs ≤ 0.044 ns).
 - **Global phase jump.** 25800 → 26230: +1.990 ns over 1142 modules. 80 of 83 boards are within ±0.1 ns; the exceptions are crate 3 slots 15 / 8 / 18 (+1.578 / +0.322 / +0.143 ns from the global value). These are the boards where the shifted central modules are about half or more of the measured modules. The phase change is global, not per board.
 - **Central block.** The 26 central X17 modules are shifted in 26230 only (D² −2.10 … −0.85 ns; in 25800 and 26138 the other 29 of the 33 agree with the prior). W525, W528, W597 and W697 are early in all three X17 runs (−0.89 … −1.35 ns at 25800 and 26138, −1.10 … −2.00 ns at 26230).
-- **Open.** (a) Gate (ii) denominator: 0.9985 over pairs with dhalf defined, 0.9802 over all measured pairs (below 0.99); which reading applies is for the user. (b) Adoption into `database/hycal_rf_offsets/` is blocked by the time definition. The offsets centre the Python matched-filter `p_time`, while `analysis/src/Replay.cpp:1093` applies `hycal_rf_offsets` to the WaveAnalyzer CFD time of the cluster hit. The format is compatible, but the values do not transfer without a constant per module type (plan Open Question 1).
+- **Open.** (a) Gate (ii) denominator: 0.9985 over pairs with dhalf defined, 0.9802 over all measured pairs (below 0.99); which reading applies is for the user. (b) Adoption into `database/hycal_rf_offsets/` is blocked by the time definition. The offsets centre the Python matched-filter `p_time`, while `analysis/src/Replay.cpp:1093` applies `hycal_rf_offsets` to the WaveAnalyzer CFD time of the cluster hit. The format is compatible, but the values do not transfer without a constant per module type (plan Open Question 1). [open 2026-11-19 -> notes/open_questions_20261119.md]
 
 ## 4. `module_timing_tcal.pdf` regenerated
 
@@ -84,11 +85,12 @@ Executed from `plans/plan_rf_calib_20261026.md` (S0–S7). Script `rf_time_calib
 Comments only, no build: ≈ 131.3 ns ≈ 7.61 MHz → 128.25 ns (32 × 4.0077 ns RF buckets) ≈ 7.80 MHz in `docs/REPLAYED_DATA.md:201`, `prad2dec/include/TdcData.h:38` and `:95`, and `test/evio_dump.cpp:685`.
 
 ## 7. CFD fraction (question answered)
+> Reviewed 2026-11-19: 1 answered/done, 0 superseded, 0 still open (open ones collected in notes/open_questions_20261119.md).
 
 - The CFD fraction 0.5 is hard-coded in `prad2dec/src/WaveAnalyzer.cpp:523` (`const float cfd_fraction = 0.5f;`).
 - It enters only the pulse time, never the energy, in both the raw-sum and matched-filter paths.
 - The matched-filter time (fitted onset + template t50) has no fraction parameter.
-- A fraction scan is proposed; it has not been run.
+- A fraction scan is proposed; it has not been run. [done 2026-10-27: notes/PbWO4_energy_resolution_20261027.md 5 "CFD-fraction scan"]
 
 ## 8. Spline template extraction
 
@@ -168,7 +170,7 @@ Bank `output/templates_spline_best50_20261026/<runtype>/templates_<runtype>.npz`
 
 Gains `output/percrystal_best50_20261026/`, scans `output/scan_20261026_best50/` (runs 24503, 24590, 25308, 25320, 25800; `control/`).
 
-Reduced scope of `plans/plan_best50_pipeline_20261026.md` (user decision "do reduced"): S0 code, S1 pile-up, S5 module timing, S6 cluster timing; S2–S4 (gains for nine runs, 118-split scan, module resolution) not run. Every output is under `output/best50_20261026/`; tables in `compare/`. Bank B50 = `output/templates_spline_best50_20261026/`, production bank T0 = `output/templates_spline/`. Code added for this section (defaults unchanged; this supersedes the "Unchanged: Benchmark" entry of §1.1): `benchmark_hycal_timing_test_20261021.py --cluster-times` (with `--write-cluster-tsv`: four columns `evnum seed_time_ns n_members members` appended to `result_clusters.tsv`; flag off byte-identical on 025308 split 00100, `scan/identity/`); `module_timing_dump.py --templates-root`; `rf_time_calib.py --dump-dir --rf-dir --xcheck` (defaults reproduce `output/rf_calib_20261026/` byte for byte except `created`); new `cluster_timing.py`, `best50_compare.py`.
+Reduced scope of `notes/archive/plan_best50_pipeline_20261026.md` (user decision "do reduced"): S0 code, S1 pile-up, S5 module timing, S6 cluster timing; S2–S4 (gains for nine runs, 118-split scan, module resolution) not run. Every output is under `output/best50_20261026/`; tables in `compare/`. Bank B50 = `output/templates_spline_best50_20261026/`, production bank T0 = `output/templates_spline/`. Code added for this section (defaults unchanged; this supersedes the "Unchanged: Benchmark" entry of §1.1): `benchmark_hycal_timing_test_20261021.py --cluster-times` (with `--write-cluster-tsv`: four columns `evnum seed_time_ns n_members members` appended to `result_clusters.tsv`; flag off byte-identical on 025308 split 00100, `scan/identity/`); `module_timing_dump.py --templates-root`; `rf_time_calib.py --dump-dir --rf-dir --xcheck` (defaults reproduce `output/rf_calib_20261026/` byte for byte except `created`); new `cluster_timing.py`, `best50_compare.py`.
 
 ### 9.1 Pile-up rejection table
 
@@ -214,25 +216,27 @@ Not run — reduced scope, 4-split result in 20261025 §4.10.
 
 Member-count tiers: ≥ 5 members hold 72 % (0.73 GeV) to > 98 % (other types) of the clusters and carry the values above. Tier 2–4: 0.73 GeV seed 0.178 / 0.176, E-weighted 0.157 / 0.153; 2.24 GeV H2 seed 0.180 / 0.204, E-weighted 0.156 / 0.177 (B50 / T0). Single-member clusters fit only at 0.73 GeV (0.213 / 0.221, N 2243); the fit fails at 2.24 GeV H2 (N 1168), and at 3.49 GeV and X17 tiers 1 and 2–4 have < 300 clusters. Per-run tables and tiers: `compare/cluster_timing.md`; `cluster_timing/{new,r3_ref}/cluster_timing.{tsv,pdf}`.
 
-## 10. Plan state (`plans/plan_20261025.md`)
+## 10. Plan state (`notes/archive/plan_20261025.md`)
+> Reviewed 2026-11-19: 2 answered/done, 1 superseded, 1 still open (open ones collected in notes/open_questions_20261119.md).
 
 | Todo | State |
 |---|---|
 | 28 R3 | Done, checked (log 10-26). |
 | 34 RF calibration per run | Done, checked (log 10-26 10:30). |
-| 35, 36 run 24386, veto hardware | Memo written (§5); still open in the plan. |
-| 37 doc fix 131 → 128.25 ns | Done in the working tree (§6); unchecked in the plan. |
+| 35, 36 run 24386, veto hardware | Memo written (§5); still open in the plan. [open 2026-11-19 -> notes/open_questions_20261119.md] |
+| 37 doc fix 131 → 128.25 ns | Done in the working tree (§6); unchecked in the plan. [done 2026-10-26: git 1b08689 "Docs: RF-bucket timing comments 131 ns -> 128.25 ns"] |
 | 38 `module_timing_tcal.pdf` | Done (§4); unchecked in the plan. |
-| 39 Ta-only gate re-scan | Open; waits for new X17 data. |
-| 40 best-K templates | Options added (log 10-26 12:40), bank built (§8); reduced pipeline done (§9.1, §9.4); full rescan not run. |
+| 39 Ta-only gate re-scan | Open; waits for new X17 data. [superseded 2026-11-13: notes/plan_energy_resolution_improvement_20261112.md Log 2026-11-13 "P17: done" (Ta gate 8 -> 4 ns, calibrated gate P15)] |
+| 40 best-K templates | Options added (log 10-26 12:40), bank built (§8); reduced pipeline done (§9.1, §9.4); full rescan not run. [done 2026-10-28: notes/PbWO4_energy_resolution_summary.md 5.1 "Best-50 full scan and Ta degradation"] |
 
 ## 11. Caveats and open items
+> Reviewed 2026-11-19: 0 answered/done, 1 superseded, 1 still open (open ones collected in notes/open_questions_20261119.md).
 
 | Item | Detail |
 |---|---|
-| R3 in-sample | The hybrid maps are fitted on the splits they are applied to; the held-out gains are smaller by 0.01–0.02 pp (§2). |
+| R3 in-sample | The hybrid maps are fitted on the splits they are applied to; the held-out gains are smaller by 0.01–0.02 pp (§2). [superseded 2026-11-12: notes/plan_energy_resolution_improvement_20261112.md Decisions D3 "Anything fitted on data (gains, maps, refinement, NL, tuned cuts) is judged on the out-of-sample"] |
 | R3 decomposition | 3-term CB fit unphysical (c² = −0.40); the 43 % constant-term share is R2-based. |
-| RF offsets | Python matched-filter time definition, not `Replay.cpp` CFD time; not in `database/`. Gate (ii) denominator open. 24386 unusable, 24503 drift. |
+| RF offsets | Python matched-filter time definition, not `Replay.cpp` CFD time; not in `database/`. Gate (ii) denominator open. 24386 unusable, 24503 drift. [open 2026-11-19 -> notes/open_questions_20261119.md] |
 | Best-50 coverage | 3.49 GeV fails G1-8: 87 fallback-2 modules, against 26 in production. |
 | Held-out sets differ | Production `check` uses the hash hold-out, best-50 the next 13 by energy, so the G1-4 χ² values in the two `gates.tsv` are not on the same pulses. |
 | Session numbers | Pass-1 oscillation (33–46 %), 0.0 % after escalation, h50 strict rejection (87–91 %), w99, rise and held-out χ² vs production come from the 10-26 session diagnostic and have no project file. |

@@ -33,9 +33,11 @@ excess is an association, not a cause.
 
 Gated paths (d res_cb, same C0): g8 -0.030 +- 0.008, g12 -0.020 +- 0.006; leak_cut g8 -0.13 +- 0.04, g12 -0.11 +- 0.03; U2 gap change null (-0.001 to -0.003 +- 0.003-0.006).
 `MIN_SEP_NS=12` is null in every figure of merit (the open to-do of `notes/PbWO4_energy_resolution_20261108.md:16` is answered: 8 ns costs nothing and gains nothing at 25320).
-`R_MODEL=0.3` removes 97 % of the extra pulses and narrows the peak by 0.036 pp (4.6 SE; 0.02 pp at gate 12); only run 25320 and 8 splits, so by D5 not yet a verdict.
+`R_MODEL=0.3` removes 97 % of the extra pulses and narrows the peak by 0.036 pp (4.6 SE; 0.02 pp at gate 12); only run 25320 and 8 splits, so by D5 not yet a verdict. [superseded 2026-11-13: P5 killed R_MODEL 0.3 on the Ta guard, notes/plan_energy_resolution_improvement_20261112.md Log 2026-11-13 P5 "R_MODEL 0.3 killed by the Ta guard"]
 
 ## Verdict (D3 / D7 gate)
+> Reviewed 2026-11-19: 1 answered/done, 1 superseded, 0 still open (open ones collected in notes/open_questions_20261119.md).
+
 Not "real small pulses, close": (A) cells with a width and tail excess exist (about 2 SE or more, many cells) and (B) one rescan variant moves a figure of merit by more than 2 SE.
 P8 gate condition ("a cell carries a width or tail excess >= 2 SE and a rescan variant confirms it") is met on run 25320.
-Caveats: (i) the narrowing could be removal of real small pulses' effect in the Crystal Ball fit rather than of spurious pulses (the median shift of the cells says the pulses carry about 1 % energy that legacy drops); (ii) `R_MODEL=0.3` also changes the main-pulse fit; (iii) D5 requires extension to the other 2.24 GeV runs and the 3.49 GeV runs (about 9.5 CPU-h for both arms) and, for a passing variant, the Ta guard (run 26138, 4 splits, gated); neither was run (outside this block).
+Caveats: (i) the narrowing could be removal of real small pulses' effect in the Crystal Ball fit rather than of spurious pulses (the median shift of the cells says the pulses carry about 1 % energy that legacy drops); (ii) `R_MODEL=0.3` also changes the main-pulse fit; (iii) D5 requires extension to the other 2.24 GeV runs and the 3.49 GeV runs (about 9.5 CPU-h for both arms) and, for a passing variant, the Ta guard (run 26138, 4 splits, gated); neither was run (outside this block). [done 2026-11-13: D5 extension run in P5, waveform_analysis/energy_resolution/improvement/P5_budget.md section 4 (iii) 'The D5 extension replicates the core gain']

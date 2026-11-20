@@ -56,6 +56,7 @@ E' = 2.237 GeV.  The H2 curve 0.90 (+) 2.05 / sqrt(E) (+) 1.35 / E gives 1.75 % 
 | Moller angle relation, 0.15 | 20 491 |
 
 ## Results (isolation 60 mm, 4 ns gate, Moller gains, out of sample)
+> Reviewed 2026-11-19: 0 answered/done, 0 superseded, 1 still open (open ones collected in notes/open_questions_20261119.md).
 
 | quantity | E (GeV) | per split, mean +- s.e. (%) | pooled (%) | H2 curve (%) |
 |---|---|---|---|---|
@@ -72,6 +73,7 @@ In sample the sum is 2.03 +- 0.02 %.
 - The sum (ii) is the resolution measurement: it does not depend on the angles.  It is 19 % wider than the H2 curve predicts for the
   same two clusters.  The ep X17 value is 14 % above the curve at 2.24 GeV; the symmetric pairs, 2.85 +- 0.11 % at 1.12 GeV, are 16 %
   above it (pooled 3.03 %, 23 %).  The Moller pairs give the same picture as ep: the X17 data sit 15-25 % above the H2 curve.
+  [open 2026-11-19 -> notes/open_questions_20261119.md] energy resolution: X17 number to quote, ep 1.987 % (control v3) vs Moller pair sum 2.09 +- 0.04 %; no decision anywhere in notes or store, .supervisor/roadmap.md line 18 lists it open
 - (i) and (iii) are not resolution measurements.  E_pred(theta) inherits the angle measurement: the Moller angle relation has a core
   width of 5.6 %, comparable to the measured widths, and the peaks move from -3.0 % in the low bin to 0 % in the high bin.
 

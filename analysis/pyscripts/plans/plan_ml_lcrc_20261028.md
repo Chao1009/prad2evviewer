@@ -1,4 +1,6 @@
 # Plan: ML pile-up work (M2+) on ANL LCRC Swing, with the Mac keeping the benchmark jobs
+
+**Status 2026-11-19: parked since 2026-10-29 (last results in notes/ML_pileup_cnn_20261029.md); not part of the current program. Next step: the user decides to resume or archive it (notes/open_questions_20261119.md).**
 **Status (2026-10-29): ON HOLD** — user decision: the LCRC/Swing work waits until the resource situation (allocation, project name, access) is clear. Local results since the plan was written: M2b passes all e-p criteria (`output/ml_pileup_20261027/M2b/`); M3 Ta per run done (`output/ml_pileup_20261027/M3/`) — Ta MF singles are 6–18 % contaminated by unresolved pile-up, so arm (c) must use cleaned negatives and a per-run operating point set by close-pair excess (< 0.5 %/channel); arm (d) sweep is not needed. S0 questions remain open.
 
 
@@ -152,13 +154,14 @@ Compute (estimate, unsourced): M1 on the Mac is ≈ 1–3 h per 20-epoch run on 
 - Reporting: one `report.md` per arm in the S1.3 format; numbers quoted with intervals; "confirm on login" items of this plan resolved in the first session and written to `M2/swing_facts.md` (actual module names, CUDA tag, `/scratch` size, array support, internet from compute nodes).
 
 ### S6 Verification and sync-back (owner: user with the local agent)
+> Reviewed 2026-11-19: 0 answered/done, 0 superseded, 6 still open (open ones collected in notes/open_questions_20261119.md).
 
-- [ ] `swing_facts.md` exists and every "confirm on login" item of §2 has a value.
-- [ ] S2.1 CUDA test line and the `--smoke` train/eval on Swing reproduce the Mac smoke TSVs (CPU vs GPU: losses within 1e-4, same ROC AUC to 3 decimals).
-- [ ] For each arm: `report.md`, `tables/`, `model/`, `manifest.json` present; sha1s of inputs match `MANIFEST.tsv`; acceptance row of S4 answered yes/no with the number.
-- [ ] Sync-back rsync excludes checkpoints; `git status` on the Mac shows no change outside `output/ml_pileup_20261027/M2/` (nothing tracked touched); `database/` untouched on both sides (`git status database/` clean on Swing).
-- [ ] Notes: a `notes/PbWO4_energy_resolution_<date>.md` section summarising M2 per arm with the Ta runs separate (local agent, after user review).
-- [ ] Allocation: node-hours used per arm recorded from `sbank-list-allocations` in `M2/report.md`.
+- [ ] `swing_facts.md` exists and every "confirm on login" item of §2 has a value. [open 2026-11-19 -> notes/open_questions_20261119.md]
+- [ ] S2.1 CUDA test line and the `--smoke` train/eval on Swing reproduce the Mac smoke TSVs (CPU vs GPU: losses within 1e-4, same ROC AUC to 3 decimals). [open 2026-11-19 -> notes/open_questions_20261119.md]
+- [ ] For each arm: `report.md`, `tables/`, `model/`, `manifest.json` present; sha1s of inputs match `MANIFEST.tsv`; acceptance row of S4 answered yes/no with the number. [open 2026-11-19 -> notes/open_questions_20261119.md]
+- [ ] Sync-back rsync excludes checkpoints; `git status` on the Mac shows no change outside `output/ml_pileup_20261027/M2/` (nothing tracked touched); `database/` untouched on both sides (`git status database/` clean on Swing). [open 2026-11-19 -> notes/open_questions_20261119.md]
+- [ ] Notes: a `notes/PbWO4_energy_resolution_<date>.md` section summarising M2 per arm with the Ta runs separate (local agent, after user review). [open 2026-11-19 -> notes/open_questions_20261119.md]
+- [ ] Allocation: node-hours used per arm recorded from `sbank-list-allocations` in `M2/report.md`. [open 2026-11-19 -> notes/open_questions_20261119.md]
 
 ## 4. Files to create or modify
 
@@ -188,29 +191,31 @@ Compute (estimate, unsourced): M1 on the Mac is ≈ 1–3 h per 20-epoch run on 
 - Swing: `qsub -I ... ; python -c "import torch; print(torch.cuda.is_available())"` → `True`.
 
 ## Open Questions
+> Reviewed 2026-11-19: 0 answered/done, 0 superseded, 6 still open (open ones collected in notes/open_questions_20261119.md).
 
-1. Should the 9 uncommitted local changes be committed and pushed to `origin/waveform_jz` before Swing clones, or does Swing work from 287af16? (User's git operation either way.)
-2. Transfer: Globus (install Globus Connect Personal on the Mac) or rsync over the ProxyJump for the 3.7 GB bundle?
-3. Is building `prad2py` on Swing and shipping EVIO (53 GB for the 25 `pileup_rates` splits, 19 GB Ta-only) wanted at all, or is the 3.00 M-channel U5 cache the ceiling for real-waveform training? (Recommendation: npz only; revisit after arm (a).)
-4. May the LCRC agent create the `prad-ml-gpu` conda env in `$HOME` on Swing with the pinned versions of S2.1 (the Mac rule "no installs without approval" is carried over)?
-5. Order of arms given M1's outcome: (a) first if M1's real-WP fake is above expectation (the U5 pattern), else (b) first — confirm, or fix an order now.
-6. Does the user want the Swing CLAUDE.md written by the local agent (a copy of S5) and shipped with the bundle, or typed by the user?
+1. Should the 9 uncommitted local changes be committed and pushed to `origin/waveform_jz` before Swing clones, or does Swing work from 287af16? (User's git operation either way.) [open 2026-11-19 -> notes/open_questions_20261119.md]
+2. Transfer: Globus (install Globus Connect Personal on the Mac) or rsync over the ProxyJump for the 3.7 GB bundle? [open 2026-11-19 -> notes/open_questions_20261119.md]
+3. Is building `prad2py` on Swing and shipping EVIO (53 GB for the 25 `pileup_rates` splits, 19 GB Ta-only) wanted at all, or is the 3.00 M-channel U5 cache the ceiling for real-waveform training? (Recommendation: npz only; revisit after arm (a).) [open 2026-11-19 -> notes/open_questions_20261119.md]
+4. May the LCRC agent create the `prad-ml-gpu` conda env in `$HOME` on Swing with the pinned versions of S2.1 (the Mac rule "no installs without approval" is carried over)? [open 2026-11-19 -> notes/open_questions_20261119.md]
+5. Order of arms given M1's outcome: (a) first if M1's real-WP fake is above expectation (the U5 pattern), else (b) first — confirm, or fix an order now. [open 2026-11-19 -> notes/open_questions_20261119.md]
+6. Does the user want the Swing CLAUDE.md written by the local agent (a copy of S5) and shipped with the bundle, or typed by the user? [open 2026-11-19 -> notes/open_questions_20261119.md]
 
 ## Todo
+> Reviewed 2026-11-19: 0 answered/done, 1 superseded, 15 still open (open ones collected in notes/open_questions_20261119.md).
 
-- [ ] S0.1 project name and allocation checked (`sbank-list-allocations`)
-- [ ] S0.2 ProxyJump login works; S0.3 Claude Code on Swing, outbound HTTPS confirmed
-- [ ] S0.4 GitHub key/token on Swing; decision on pushing the uncommitted changes
-- [ ] S0.5 transfer path chosen and a 100 MB test file verified; S0.6 landing dirs created
-- [ ] S1.4 code edits: `PRAD_ML_SCRATCH`, `promote` of U5 caches to `output/ml_pileup_20261027/U5/decode/`, device/threads flags; Mac smoke TSVs unchanged
-- [ ] S1.2 bundle built with `MANIFEST.tsv`, size ≤ 4 GB
-- [ ] bundle transferred and `shasum -c` passes on Swing
-- [ ] S2.1 conda env created and CUDA test passes in an interactive job; `swing_facts.md` started
-- [ ] S2.2 clone + bundle in place; `import twopulse_fit, mf_pulse` works without `prad2py`
-- [ ] S3 PBS templates written; `m1_train.py --smoke` runs on one A100 and matches the Mac smoke within 1e-4
-- [ ] S4 (d) sweep if M1 misses the 80 % headline, else skip to the arm chosen in Open Question 5
-- [ ] S4 (a) real-negatives / domain adaptation, report with the real-WP fake rate
-- [ ] S4 (b) learned deconvolution and joint five-type regression at 10× M1 rows
-- [ ] S4 (c) Ta 25800 / 26138 / 26230 per run, three tables
-- [ ] S6 sync-back, manifests verified, node-hours recorded, notes section drafted for user review
-- [ ] (later) `output/ml_cluster_*` V1/V1b and X17 three-cluster work through the same bundle mechanism; dumps sized first
+- [ ] S0.1 project name and allocation checked (`sbank-list-allocations`) [open 2026-11-19 -> notes/open_questions_20261119.md]
+- [ ] S0.2 ProxyJump login works; S0.3 Claude Code on Swing, outbound HTTPS confirmed [open 2026-11-19 -> notes/open_questions_20261119.md]
+- [ ] S0.4 GitHub key/token on Swing; decision on pushing the uncommitted changes [open 2026-11-19 -> notes/open_questions_20261119.md]
+- [ ] S0.5 transfer path chosen and a 100 MB test file verified; S0.6 landing dirs created [open 2026-11-19 -> notes/open_questions_20261119.md]
+- [ ] S1.4 code edits: `PRAD_ML_SCRATCH`, `promote` of U5 caches to `output/ml_pileup_20261027/U5/decode/`, device/threads flags; Mac smoke TSVs unchanged [open 2026-11-19 -> notes/open_questions_20261119.md]
+- [ ] S1.2 bundle built with `MANIFEST.tsv`, size ≤ 4 GB [open 2026-11-19 -> notes/open_questions_20261119.md]
+- [ ] bundle transferred and `shasum -c` passes on Swing [open 2026-11-19 -> notes/open_questions_20261119.md]
+- [ ] S2.1 conda env created and CUDA test passes in an interactive job; `swing_facts.md` started [open 2026-11-19 -> notes/open_questions_20261119.md]
+- [ ] S2.2 clone + bundle in place; `import twopulse_fit, mf_pulse` works without `prad2py` [open 2026-11-19 -> notes/open_questions_20261119.md]
+- [ ] S3 PBS templates written; `m1_train.py --smoke` runs on one A100 and matches the Mac smoke within 1e-4 [open 2026-11-19 -> notes/open_questions_20261119.md]
+- [ ] S4 (d) sweep if M1 misses the 80 % headline, else skip to the arm chosen in Open Question 5 [superseded 2026-10-29: plans/plan_ml_lcrc_20261028.md "arm (d) sweep is not needed"]
+- [ ] S4 (a) real-negatives / domain adaptation, report with the real-WP fake rate [open 2026-11-19 -> notes/open_questions_20261119.md]
+- [ ] S4 (b) learned deconvolution and joint five-type regression at 10× M1 rows [open 2026-11-19 -> notes/open_questions_20261119.md]
+- [ ] S4 (c) Ta 25800 / 26138 / 26230 per run, three tables [open 2026-11-19 -> notes/open_questions_20261119.md]
+- [ ] S6 sync-back, manifests verified, node-hours recorded, notes section drafted for user review [open 2026-11-19 -> notes/open_questions_20261119.md]
+- [ ] (later) `output/ml_cluster_*` V1/V1b and X17 three-cluster work through the same bundle mechanism; dumps sized first [open 2026-11-19 -> notes/open_questions_20261119.md]

@@ -26,6 +26,8 @@ single-process (BM scan loop, no `NPROC`), so lanes are shell processes; 18 CPUs
 
 ## Open Questions
 
+> Reviewed 2026-11-19: Q1-Q2 answered (U1, U2 in Decisions); Q3-Q6 parked with the track (`.supervisor/memory/decisions/2026-11-14-amplitude-calibration-track-parked.md`), answer on resume; collected in notes/open_questions_20261119.md.
+
 Material decisions for the user; each has a recommended answer. The plan proceeds on the recommendations if the
 user approves it as is.
 
@@ -375,10 +377,11 @@ D1-D3 of the parent plan; Møller rejection and non-linearity stay off; refineme
 
 ## Todo
 
-- [ ] User: approve this plan and answer Q3-Q6
+- [ ] User: approve this plan and answer Q3-Q6 [superseded 2026-11-14: P0-P1b ran on the recommended answers, then the track was parked, `.supervisor/memory/decisions/2026-11-14-amplitude-calibration-track-parked.md`; answer Q3-Q6 only on resume]
 - [x] P0: switches, scan columns, `v3_identical`, `scan_additive`
 - [x] P1: 25320 rescan with the peak columns, `amp_estimators.py`, 4 reports, `AMP_P1_estimators.md`; raw vs parabolic settled
 - [x] P1b: excess diagnostic (AMP_P1b_excess.md)
+> Reviewed 2026-11-19: P2-P6 are parked, not stale; resume point is P2 with the cfd7/sum5 columns (Log 2026-11-14 "resume point = P2"). Next step: none until the user reopens the track.
 - [ ] P2: rescan of the 12 H2 runs into `scan_variants/amp_cfd/` (4 lanes)
 - [ ] P3: `amp_offsets.py`, self-check on `h_t`, CFD tables per run type and global, `cfd_offsets.md`
 - [ ] P4: gate scan, pass-1/pass-2 scale, W0 check, `AMP_P4_gate_scale.md`

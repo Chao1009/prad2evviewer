@@ -40,9 +40,10 @@
 **Dropped as resolution levers** (section 4.3): crosstalk correction (< 0.03 pp; keep only as a veto for fake low-energy clusters), saturation (0.0003-0.014 % of clusters), within-run LMS drift correction (measured null), integral vs matched filter (already won), tighter time gates, chi2 cuts, leakage and Geant4-profile corrections.
 
 **Next three steps** (section 6):
-1. Reconcile the 2.24 GeV gap with report-only reruns.
-2. Add region-resolved output and extend the calibration beyond the pool.
-3. Test the secondary-pulse hypothesis: a breakdown of the flagged secondaries first, then MIN_SEP 12 vs 8 ns on run 025320.
+> Reviewed 2026-11-19: 3 answered/done, 0 superseded, 0 still open (open ones collected in notes/open_questions_20261119.md).
+1. Reconcile the 2.24 GeV gap with report-only reruns. [done 2026-11-13: notes/plan_energy_resolution_improvement_20261112.md Log 2026-11-13 "P1: done; ref (row b)"; waveform_analysis/energy_resolution/improvement/P1_reconcile.md]
+2. Add region-resolved output and extend the calibration beyond the pool. [done 2026-11-13: notes/plan_energy_resolution_improvement_20261112.md Log 2026-11-13 "P2: done; region/Møller"; waveform_analysis/energy_resolution/improvement/P2_regions.md, waveform_analysis/energy_resolution/improvement/P7_beyond_pool.md]
+3. Test the secondary-pulse hypothesis: a breakdown of the flagged secondaries first, then MIN_SEP 12 vs 8 ns on run 025320. [done 2026-11-13: notes/plan_energy_resolution_improvement_20261112.md Log 2026-11-13 "P8: done; no secondary-pulse acceptance passes"; waveform_analysis/energy_resolution/improvement/P3_secondaries.md]
 
 ## 1. Current state
 
@@ -356,25 +357,27 @@ Sources are labelled as in the URL list at the end. "Unverified" means the claim
 ## 7. Open questions and gaps
 
 **Questions for the user.**
-- Q1. Is the lead glass in the PRad-II physics acceptance? The proposal planned an all-PbWO4 HyCal, but the data have 576 G modules, all with calibration factor 0.
-- Q2. The 10-29 refinement-off decision: may refinement come back if it wins out-of-sample?
-- Q3. The Møller rejection and NL switches are "pending confirmation" (`energy_resolution_benchmark.py:153,155`). Which default should the plan assume?
-- Q4. Do PRad-II cosmic, snake-scan or pi0/Compton runs exist?
-- Q5. Are HyCal temperature and HV logs available, given the -2 %/°C light yield?
-- Q6. What is the fADC zero-suppression threshold per channel? Threshold loss feeds b/E and the NL (FT-Cal, NPS).
-- Q7. Which metric matters for the cross section: the CB core, or the tail fraction (11-45 % outside 3σ)?
+> Reviewed 2026-11-19: 4 answered/done, 0 superseded, 3 still open (Q1, Q5, Q7; open ones collected in notes/open_questions_20261119.md).
+- Q1. Is the lead glass in the PRad-II physics acceptance? The proposal planned an all-PbWO4 HyCal, but the data have 576 G modules, all with calibration factor 0. [open 2026-11-19 -> notes/open_questions_20261119.md]
+- Q2. The 10-29 refinement-off decision: may refinement come back if it wins out-of-sample? [answered 2026-11-13: notes/plan_energy_resolution_improvement_20261112.md Log 2026-11-13 "P6: done; seed-indexed refinement"; null held out, stays comparison-only default OFF; waveform_analysis/energy_resolution/improvement/P6_gain_arm.md]
+- Q3. The Møller rejection and NL switches are "pending confirmation" (`energy_resolution_benchmark.py:153,155`). Which default should the plan assume? [answered 2026-11-13: notes/plan_energy_resolution_improvement_20261112.md Log 2026-11-13 "U3 defaults stay OFF"]
+- Q4. Do PRad-II cosmic, snake-scan or pi0/Compton runs exist? [answered 2026-11-12: notes/plan_energy_resolution_improvement_20261112.md Log 2026-11-12 "P13: done"; notes/calibration_runs_snake_cosmic_20261112.md]
+- Q5. Are HyCal temperature and HV logs available, given the -2 %/°C light yield? [open 2026-11-19 -> notes/open_questions_20261119.md] (HV changes dated in notes/elog_pradlog_summary_20261117.md; attachments with HV and gain tables not opened; no temperature correction studied)
+- Q6. What is the fADC zero-suppression threshold per channel? Threshold loss feeds b/E and the NL (FT-Cal, NPS). [answered 2026-11-13: notes/plan_energy_resolution_improvement_20261112.md Log 2026-11-13 "P12: threshold = TET 10 ADC"; waveform_analysis/energy_resolution/improvement/P12_threshold.md]
+- Q7. Which metric matters for the cross section: the CB core, or the tail fraction (11-45 % outside 3σ)? [open 2026-11-19 -> notes/open_questions_20261119.md]
 
 **Gaps.**
+> Reviewed 2026-11-19: 4 answered/done, 1 superseded, 4 still open (open ones collected in notes/open_questions_20261119.md).
 - The numbers below are not on disk:
-  - the R5nr-ri tables;
-  - sigma with NL on vs off;
-  - a refine-on rerun on the new basis;
-  - a 12 vs 8 ns real-data comparison;
-  - the energy effect of the phase correction or of common-mode subtraction;
-  - any per-ring resolution;
-  - a lead-glass result;
-  - a fourth beam energy.
-- The PRad-I in-beam ep peak width at 1.1 / 2.2 GeV was not found in a primary source.
+  - the R5nr-ri tables; [superseded 2026-11-14: notes/plan_energy_resolution_improvement_20261112.md Log 2026-11-14 "Phase-2 control v3"; waveform_analysis/energy_resolution/improvement/control_phase2_v3.md]
+  - sigma with NL on vs off; [done 2026-11-13: notes/plan_energy_resolution_improvement_20261112.md Log 2026-11-13 "NL worse at 3.49"]
+  - a refine-on rerun on the new basis; [done 2026-11-13: notes/plan_energy_resolution_improvement_20261112.md Log 2026-11-13 "P6: done"]
+  - a 12 vs 8 ns real-data comparison; [done 2026-11-13: notes/plan_energy_resolution_improvement_20261112.md Log 2026-11-13 "MIN_SEP_NS=12 null"]
+  - the energy effect of the phase correction or of common-mode subtraction; [phase correction answered 2026-11-13: notes/plan_energy_resolution_improvement_20261112.md Log 2026-11-13 "P10: done; D5 PHASE_CORR=False worsens res_cb"] common-mode subtraction: [open 2026-11-19 -> notes/open_questions_20261119.md]
+  - any per-ring resolution; [done 2026-11-13: waveform_analysis/energy_resolution/improvement/P2_regions.md; notes/plan_energy_resolution_improvement_20261112.md Log 2026-11-13 "P2: done"]
+  - a lead-glass result; [open 2026-11-19 -> notes/open_questions_20261119.md] (only the T lead-glass coincidence, notes/plan_energy_resolution_improvement_20261112.md Log 2026-11-13 "P2"; no lead-glass calibration)
+  - a fourth beam energy. [open 2026-11-19 -> notes/open_questions_20261119.md]
+- The PRad-I in-beam ep peak width at 1.1 / 2.2 GeV was not found in a primary source. [open 2026-11-19 -> notes/open_questions_20261119.md]
 - The budget rows marked [I] are estimates and need the runs named in section 4.
 
 ## Sources (literature)

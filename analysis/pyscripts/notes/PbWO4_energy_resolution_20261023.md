@@ -2,7 +2,7 @@
 
 **Date:** 2026-10-23
 **Branch:** `waveform_jz` (HEAD `5359d63`, pushed; everything after it is uncommitted, §1)
-**Plan:** `analysis/pyscripts/plans/plan_20261023.md` (Phases 0, 1, 3; Round 2; "Study: free-tau pulse fit"; decisions D1–D5)
+**Plan:** `analysis/pyscripts/notes/archive/plan_20261023.md` (Phases 0, 1, 3; Round 2; "Study: free-tau pulse fit"; decisions D1–D5)
 **Previous notes:** `analysis/pyscripts/notes/PbWO4_energy_resolution_20261021.md` (LMS, elastic-window refinement, Legacy vs New), `analysis/pyscripts/notes/PbWO4_energy_resolution_20261022.md` (mf template method, gate scans, working point)
 
 Paths are relative to `analysis/pyscripts/` in `/Users/L00338853/work/PRad/prad2evviewer` unless they start with `prad2det/`, `prad2dec/`, `database/` or `docs/` (repo root), or are absolute. "mf", "rawsum", Legacy and gated (New) are as in the 20261022 note. σ/E is post-refinement σ_E/E, inner ring r < 200 mm, preferred fit (D5: CB for 3.49 GeV H2, C, Ta; Gaussian for 2.24 and 0.73 GeV H2), legacy path unless noted. Δ in pp; "paired" means mean ± SE of per-split differences. "mf baseline" is the mf working point `mf_traw_w16_p100-200` (20261022 note §7).
@@ -17,7 +17,7 @@ Paths are relative to `analysis/pyscripts/` in `/Users/L00338853/work/PRad/prad2
 | Driver (uncommitted) | `benchmark_hycal_timing_scan.py --gain-file-map {off,auto}`, default off. `auto` passes `--gain-file output/percrystal/<run>/gains_<run>_all.tsv`; a missing table skips the split. Output stem `benchmark_hycal_timing_scan_mf_pc_*`. rawsum and mf commands unchanged against HEAD. `--gain-dir DIR` (default `output/percrystal`) sets the table directory for `auto`; `--write-cluster-tsv` passed through to the benchmark. |
 | Harness (in `5359d63`) | `gate_scan_20261022.py`: `run --runs R1,R2 --splits {even,odd,all} --tags T1,T2 --configs-file F`; `{run}`, `{runtype}`, `{job_dir}` placeholders in `bench_args`; `restable --configs-file F --baseline-tag T` writes `variant_table_<tag>[_x17].{md,tsv}` with `eps_yield`, `eps_peak` (floor 0.99) and `n_cal`. |
 | New scripts | `percrystal_calib.py` (committed; uncommitted change: `fit` provenance records `fixed_windows`, `max_iter`, `argv`); `mf_fit_pulse.py`, `mf_fit_study.py`, `plot_pileup_examples.py`, `plot_module_resolution.py` (untracked). |
-| Git | Modified since `5359d63`: the benchmark, the driver, `percrystal_calib.py`, `../plans/plan_20261023.md`. Untracked: the four scripts above and this note. `output/` is gitignored. |
+| Git | Modified since `5359d63`: the benchmark, the driver, `percrystal_calib.py`, `../notes/archive/plan_20261023.md`. Untracked: the four scripts above and this note. `output/` is gitignored. |
 
 ## 2. Resolution decomposition (Phase 0)
 
@@ -303,7 +303,7 @@ Documentation inconsistencies in `docs/technical_notes/hycal_clustering/hycal_cl
 | Byte identity, no rectangle | Pre-edit vs edited, 30k events of 025320.00050, mf + pooled gains + cluster TSV: window, cluster and LMS TSVs and all PNGs identical; `result.tsv` differs only in `elapsed_s` and the template path (same sha1). |
 | Provenance | `percrystal_calib` tables and the benchmark percrystal table carry `rowcol_origin=1`. |
 | Still 0-based | `benchmark_hycal_timing.py` (reference, protected), `benchmark_hycal_timing_deconv.py`. |
-| Earlier outputs | Scans up to `scan_20261023_pc*` and the tables in `output/percrystal/` used the old reading. D1 (§2) superseded (`plans/plan_20261023.md`, "D1 superseded", "Centred exclusion rectangle"). |
+| Earlier outputs | Scans up to `scan_20261023_pc*` and the tables in `output/percrystal/` used the old reading. D1 (§2) superseded (`notes/archive/plan_20261023.md`, "D1 superseded", "Centred exclusion rectangle"). |
 
 ### 8a.2 Gains refit
 
@@ -398,9 +398,10 @@ Ring 1 by side (6 non-corner modules per side):
 - The centred two-ring rectangle (`--exclude-rowcol 15 20 15 20`, 1-based) is the reference acceptance from here on.
 - `output/scan_20261024_pc` is the baseline for the spline-template comparison (§9).
 - The inner-ring degradation stays in the sample and is reported as a σ-vs-radius statement (ring table, §8a.4).
-- Paths: `output/percrystal_rect/`, `output/scan_20261024_pc/` (+ `compare/rect_old_vs_centred{,_splits}.tsv`), `output/module_resolution_20261024/{3p49_H2,2p24_H2,0p73_H2,2p24_C,Ta_X17,summary}/` (+ per-run dirs), `output/module_resolution_20261023_n1000/`, `output/module_resolution_20261023/` (+ `run.log`), `plans/plan_20261023.md` ("D1" superseded entry; "Centred exclusion rectangle").
+- Paths: `output/percrystal_rect/`, `output/scan_20261024_pc/` (+ `compare/rect_old_vs_centred{,_splits}.tsv`), `output/module_resolution_20261024/{3p49_H2,2p24_H2,0p73_H2,2p24_C,Ta_X17,summary}/` (+ per-run dirs), `output/module_resolution_20261023_n1000/`, `output/module_resolution_20261023/` (+ `run.log`), `notes/archive/plan_20261023.md` ("D1" superseded entry; "Centred exclusion rectangle").
 
 ## 9. Interpretation and next step (in preparation; results to be appended)
+> Reviewed 2026-11-19: 1 answered/done, 0 superseded, 0 still open (open ones collected in notes/open_questions_20261119.md). [done 2026-10-24: this note 9.1 "Results (2026-10-24)" (the "results to be appended" heading item)]
 
 | Finding | Evidence |
 |---|---|
@@ -422,7 +423,7 @@ Ring 1 by side (6 non-corner modules per side):
 
 ### 9.1 Results (2026-10-24): sampled per-module templates
 
-**Templates.** `spline_template_extract.py` (select / build / ampcorr / check; plan `../plans/plan_20261024.md` §6 and its progress log). Clean single pulses from all 119 local splits (exact trigger 0x100; Ta any physics trigger 0xf00), our vetoes only (clip, one mf pulse above 10 % of the main one, onset ≥ 60 ns, first threshold ≥ sample 20, contained, pedestal RMS/slope, tail), PASS 1's shape cut dropped (user, Checkpoint 1). Per module: up to 200 phase-aligned pulses, 3 alignment iterations (worst 20 % by χ² dropped), 0.5 ns bins, penalised cubic B-spline (λ = 10⁴, chosen by a held-out phase-quartile rule on the earlier PASS-1-shape-cut pools, whose sampling phase was concentrated, Rayleigh R ≈ 0.75; the final pools without that cut give R ≈ 0.13 on the aligned t0, and G1-5 still passes), unit peak, onset at 0.5 % of the peak, slow tail extended exponentially to 400 ns (the real tail is ≈ 2.5 % of the peak at 160 ns, τ_slow ≈ 125 ns). Energy integral: the phase average of the WaveAnalyzer walk-out on the template (no sub-sample step). Amplitude correction E = A·I_int·f(A): f from noise-free band-template waveforms (100–400, 400–1000, 1000–2500 ADC) fitted with the module template, chained within-module steps, PCHIP in ln A, constant outside the knots, per run type (the five run types are not consistent within 2 SE).
+**Templates.** `spline_template_extract.py` (select / build / ampcorr / check; plan `../notes/archive/plan_20261024.md` §6 and its progress log). Clean single pulses from all 119 local splits (exact trigger 0x100; Ta any physics trigger 0xf00), our vetoes only (clip, one mf pulse above 10 % of the main one, onset ≥ 60 ns, first threshold ≥ sample 20, contained, pedestal RMS/slope, tail), PASS 1's shape cut dropped (user, Checkpoint 1). Per module: up to 200 phase-aligned pulses, 3 alignment iterations (worst 20 % by χ² dropped), 0.5 ns bins, penalised cubic B-spline (λ = 10⁴, chosen by a held-out phase-quartile rule on the earlier PASS-1-shape-cut pools, whose sampling phase was concentrated, Rayleigh R ≈ 0.75; the final pools without that cut give R ≈ 0.13 on the aligned t0, and G1-5 still passes), unit peak, onset at 0.5 % of the peak, slow tail extended exponentially to 400 ns (the real tail is ≈ 2.5 % of the peak at 160 ns, τ_slow ≈ 125 ns). Energy integral: the phase average of the WaveAnalyzer walk-out on the template (no sub-sample step). Amplitude correction E = A·I_int·f(A): f from noise-free band-template waveforms (100–400, 400–1000, 1000–2500 ADC) fitted with the module template, chained within-module steps, PCHIP in ln A, constant outside the knots, per run type (the five run types are not consistent within 2 SE).
 
 | Run type | fallback 0 / 1 / 2 | f(A) knots (f @ A ADC) | G1-7 Q_template/Q_raw, 100–300 / 300–1000 / 1000–2500 ADC, with f (without) |
 |---|---|---|---|
@@ -463,17 +464,18 @@ Gated path within 0.03 pp of these (Ta −0.107). Yields: ε_yield 0.994–1.001
 Caveats: in-sample gains as before; f(A) leaves an amplitude-dependent residual of 0.1–0.5 % on the template pulses (G1-7) and 0.7–1.1 % between 300–1000 and 1000–4000 ADC on the §6.1 study pulses (§9.2); at 0.73 GeV "pooled gains only" is lower than with the seed-indexed step (4.289 vs 4.366) but within 2 SE; Ta has ≈ 16 calibrated modules per split.
 
 ## 10. Caveats and open items
+> Reviewed 2026-11-19: 2 answered/done, 0 superseded, 0 still open (open ones collected in notes/open_questions_20261119.md).
 
 | Item | Detail |
 |---|---|
 | In-sample gains | Held-out tested on S_dev only (§3.2, §4). |
 | Even/odd tables | Fitted without `--fixed-windows`; 24503 odd not converged; 25320 even/odd have 276 free modules (284 in `_all`). |
 | 0.73 GeV | Per-crystal gain not robust there (§3.2, §4). |
-| Ta / X17 | Reported only (§4). New X17 files expected next week. |
+| Ta / X17 | Reported only (§4). New X17 files expected next week. [answered 2026-10-26: notes/PbWO4_energy_resolution_20261026.md 3 "early in all three X17 runs"] |
 | Free-τ figures | Single-run in places: wall time and χ²/dof differ between 25320 and 24503 (§6 tables). |
 | Pile-up rates | Scan length differs by run (one full split for 0.73 and 2.24 GeV and 24503; a full plus a partial split for 24386 and 24512; 4–12k events for Ta). Denominators of 25257 and 25299 are both 95329 (event and candidate counts differ); unchecked coincidence. Excluded edge channels are not in the rate. |
-| Phases 2 and 4 | Position correction and quick checks (threshold scan, window sums, rectangle, saturation percentile) not run. |
-| Planning record | `../plans/plan_20261023.md` §2.1 lists 1.96 for "mf legacy, Gaussian for all" at 3.49 GeV; the file gives 1.943 (used here). Its Results section lists 268 free modules for 24590; the current `_all` table has 266. |
+| Phases 2 and 4 | Position correction and quick checks (threshold scan, window sums, rectangle, saturation percentile) not run. [done 2026-10-25: notes/PbWO4_energy_resolution_summary.md 5.1 "Position-dependent correction (Phase 2 of `plan_20261023`"] |
+| Planning record | `../notes/archive/plan_20261023.md` §2.1 lists 1.96 for "mf legacy, Gaussian for all" at 3.49 GeV; the file gives 1.943 (used here). Its Results section lists 268 free modules for 24590; the current `_all` table has 266. |
 
 ## 11. How to run
 
@@ -518,4 +520,4 @@ MPLBACKEND=Agg python3 plot_module_resolution.py --scan-dir output/scan_<tag> --
 #   --min-n 1000 default; --path gated; --exclude-rowcol 16 21 16 21 for scans before 20261024
 ```
 
-The harness commands for the S_dev and S_full variant scans of §3 and §5 (`gate_scan_20261022.py run --stage R|RX --configs-file … --tags … --runs … --splits …`, then `restable --configs-file … --baseline-tag mf_traw_w16_p100-200`) are in `../plans/plan_20261023.md` §13; the configs file used is `/private/tmp/claude-505/-Users-L00338853-work-PRad-prad2evviewer-analysis-pyscripts/b1de5a72-6ab3-4e2b-8b9b-77e955030d7b/scratchpad/p23/cfgs.json` (scratch; copy it before the session area is cleared).
+The harness commands for the S_dev and S_full variant scans of §3 and §5 (`gate_scan_20261022.py run --stage R|RX --configs-file … --tags … --runs … --splits …`, then `restable --configs-file … --baseline-tag mf_traw_w16_p100-200`) are in `../notes/archive/plan_20261023.md` §13; the configs file used is `/private/tmp/claude-505/-Users-L00338853-work-PRad-prad2evviewer-analysis-pyscripts/b1de5a72-6ab3-4e2b-8b9b-77e955030d7b/scratchpad/p23/cfgs.json` (scratch; copy it before the session area is cleared).

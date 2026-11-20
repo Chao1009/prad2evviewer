@@ -58,6 +58,7 @@ Re-anchoring the gains after the factor was not tried: the gain solve takes the 
 - Both py_compile clean.
 
 ## Diff summary of the default change
+> Reviewed 2026-11-19: 1 answered/done, 0 superseded, 2 still open (open ones collected in notes/open_questions_20261119.md).
 
 `waveform_analysis/energy_resolution_benchmark.py` (the file also carries the uncommitted P6/P8/P9/P17 additions; only these are new here):
 - `CONTROL_GATE["2p24GeV_Ta_X17"]` 8.0 → 4.0 (comment: P17).
@@ -72,3 +73,4 @@ Legacy reproduction (`control_phase2_v2_20261113/repro_legacy/`; `--set TIME_OFF
 `p2v2_code.sha1` holds the hashes of the code at the run (benchmark, compare_reports, poscorr_comparison); `p2v2_code.sha1.at_run` is the run-time hash; the benchmark changed afterwards by one review fix (a stale `poscorr_extra.tsv` is removed when a report is built without the factor; no effect on any number) and `p2v2_code.sha1` is the current hash. `p9_run.sh` control now passes `PC_EXTRA=""`.
 
 Open: Ta shape factor refit on Ta's own pool; 0.73 GeV factor with a residual −0.13 pp peak shift (kept off); `tail_hi3` +0.018 at 3.49 GeV is a 3σ-line effect.
+  [answered 2026-11-13: tail_hi3 +0.018 at 3.49 GeV, notes/plan_energy_resolution_improvement_20261112.md Log 2026-11-13 decision "tail_hi_f guard applied symmetrically"] [open 2026-11-19 -> notes/open_questions_20261119.md] energy resolution: Ta shape factor refit on Ta own pool; 0.73 GeV factor with residual -0.13 pp peak shift (still off in control v3)

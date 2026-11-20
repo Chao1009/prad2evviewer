@@ -1,5 +1,7 @@
 # Plan: ML in clustering and cluster-level energy regression (HyCal PbWO4, elastic e-p)
 
+**Status 2026-11-19: parked since 2026-10-29 (last results in notes/ML_pileup_cnn_20261029.md); not part of the current program. Next step: the user decides to resume or archive it (notes/open_questions_20261119.md).**
+
 **User decisions (2026-10-27)**
 
 - Regression: augment-first (correct on top of E_R3); absolute energy excluded as a feature; shuffled-truth control mandatory — confirmed.
@@ -100,18 +102,20 @@ Translation to our setting (R3 CB-for-all fit: a = 2.49 %·√GeV, b = 0.68 %, E
 - `python3 compare_scan_dirs.py`-style paired tables from the per-split outputs; `plot_module_resolution.py --group-runs` on the corrected per-cluster energies.
 
 ## Open Questions
+> Reviewed 2026-11-19: 4 answered/done, 0 superseded, 0 still open (open ones collected in notes/open_questions_20261119.md).
 
-1. May `scikit-learn` (and a CPU `torch`) be installed in a separate environment for V1/V1b?
-2. Augment-first (recommended) or replace-first?
-3. Is the no-absolute-energy feature rule acceptable, or should E_cluster enter with the sculpting controls as the only guard? (Recommendation: exclude.)
-4. Target (a) for the X17/Ta two-body final states is outside this paper's σ_E/E scope; confirm it stays out.
+1. May `scikit-learn` (and a CPU `torch`) be installed in a separate environment for V1/V1b? [answered 2026-10-27: plans/plan_ml_pileup_20261027.md "CPU torch + scikit-learn in a separate environment: approved"]
+2. Augment-first (recommended) or replace-first? [answered 2026-10-27: plans/plan_ml_clustering_20261027.md "Regression: augment-first (correct on top of E_R3)"]
+3. Is the no-absolute-energy feature rule acceptable, or should E_cluster enter with the sculpting controls as the only guard? (Recommendation: exclude.) [answered 2026-10-27: plans/plan_ml_clustering_20261027.md "absolute energy excluded as a feature"]
+4. Target (a) for the X17/Ta two-body final states is outside this paper's σ_E/E scope; confirm it stays out. [answered 2026-10-27: plans/plan_ml_clustering_20261027.md "ML-assisted clustering for X17 stays outside the σ_E/E paper's e-p scope"]
 
 ## Todo
+> Reviewed 2026-11-19: 2 answered/done, 0 superseded, 5 still open (open ones collected in notes/open_questions_20261119.md).
 
-- [ ] V0 rebuild gate (R3 reproduced from dumps) and ridge regression with shuffled-truth control, 3.49 and 2.24 GeV H2
-- [ ] V0b oracle ceiling per run type
-- [ ] V1 HGB and V1b MLP (after Open Question 1)
-- [ ] V2 118-split evaluation, leave-one-run-out, a/b, module medians, edge/centre, Ta per run
-- [ ] V3 replace-arm cross-check
-- [ ] V4 clustering-need check (split/local-maxima fractions)
-- [ ] V5 paper table, figure, protocol paragraph
+- [ ] V0 rebuild gate (R3 reproduced from dumps) and ridge regression with shuffled-truth control, 3.49 and 2.24 GeV H2 [done 2026-10-27: output/ml_cluster_20261027/V0/report.md "V0/V0b cluster-level energy regression (augment arm, ridge)"]
+- [ ] V0b oracle ceiling per run type [done 2026-10-27: output/ml_cluster_20261027/V0/report.md "V0/V0b cluster-level energy regression (augment arm, ridge)"]
+- [ ] V1 HGB and V1b MLP (after Open Question 1) [open 2026-11-19 -> notes/open_questions_20261119.md]
+- [ ] V2 118-split evaluation, leave-one-run-out, a/b, module medians, edge/centre, Ta per run [open 2026-11-19 -> notes/open_questions_20261119.md]
+- [ ] V3 replace-arm cross-check [open 2026-11-19 -> notes/open_questions_20261119.md]
+- [ ] V4 clustering-need check (split/local-maxima fractions) [open 2026-11-19 -> notes/open_questions_20261119.md]
+- [ ] V5 paper table, figure, protocol paragraph [open 2026-11-19 -> notes/open_questions_20261119.md]

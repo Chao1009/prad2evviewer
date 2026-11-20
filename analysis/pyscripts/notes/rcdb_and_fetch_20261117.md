@@ -139,7 +139,7 @@ Sizes (RCDB): 26263 has 124 files, 254 GB, 2.25 M events (~18 k events per file)
 files, 272 GB, 18.3 M events (~137 k events per file). About 2.0 GB per file. About 11 splits per
 run (~22 GB per run) give ~200 k pulser/LMS events for 26263 and ~1.5 M events for 26266.
 
-Steps (on ifarm in bash, via `ssh -J jyzhou@login.jlab.org jyzhou@ifarm`; type `bash` first if your login shell is tcsh):
+Steps (on ifarm in bash, via `ssh -J jyzhou@login.jlab.org jyzhou@ifarm`; type `bash` first if your login shell is tcsh): [open 2026-11-19 -> notes/open_questions_20261119.md] steps not run; ifarm ssh login broken (.supervisor/memory/facts/2026-11-19-ifarm-task-list.md)
 ```
 # 1. tape listing: expect 124 files for 026263, 133 for 026266 (RCDB evio_files_count)
 for R in 026263 026266; do ls /mss/clas12/rg-o/data/prad_$R/ | wc -l; ls -l /mss/clas12/rg-o/data/prad_$R/ | head -5; done
@@ -174,11 +174,12 @@ works. The split numbering is assumed to start at 00000 (step 1 shows it). The e
 choice is ours; change the modulus for more statistics.
 
 ## Open questions and gaps
+> Reviewed 2026-11-19: 0 answered/done, 0 superseded, 4 still open (open ones collected in notes/open_questions_20261119.md).
 
-- Which provenance did the local EVIO files have (Globus, scp, someone else's copy)? Only the user
+- Which provenance did the local EVIO files have (Globus, scp, someone else's copy)? Only the user [open 2026-11-19 -> notes/open_questions_20261119.md]
   can confirm.
-- 26263 target (RCDB "1 um Ta", elog "target out", run table "50um C") and its nonzero measured
+- 26263 target (RCDB "1 um Ta", elog "target out", run table "50um C") and its nonzero measured [open 2026-11-19 -> notes/open_questions_20261119.md]
   current (3.17 nA, request 0), and whether the lowered inner HV matters for
   the intended use of 26263 with 26230.
-- `run_type` per run is not in the TSV (needs per-run pages or the ifarm query above).
-- Attachments of the HBLOG entries were not shown on the HTML pages; none were opened.
+- `run_type` per run is not in the TSV (needs per-run pages or the ifarm query above). [open 2026-11-19 -> notes/open_questions_20261119.md]
+- Attachments of the HBLOG entries were not shown on the HTML pages; none were opened. [open 2026-11-19 -> notes/open_questions_20261119.md]

@@ -1,5 +1,7 @@
 # Plan: ML pile-up rejection and recovery on single-module PbWO4 waveforms
 
+**Status 2026-11-19: parked since 2026-10-29 (last results in notes/ML_pileup_cnn_20261029.md); not part of the current program. Next step: the user decides to resume or archive it (notes/open_questions_20261119.md).**
+
 **User decisions (2026-10-27)**
 
 - CPU torch + scikit-learn in a separate environment: approved (not needed for U0).
@@ -101,19 +103,21 @@ Translation to our setting (all numbers in this block are estimates, unsourced, 
 - `best50_compare.py pileup --ref output/pileup_eff_20261024_fix --new <M0 or ML dir> --out output/ml_pileup_20261027/compare/<arm>` for every arm.
 
 ## Open Questions
+> Reviewed 2026-11-19: 2 answered/done, 1 superseded, 0 still open (open ones collected in notes/open_questions_20261119.md).
 
-1. May a CPU `torch` be installed in a separate conda/uv environment for U2 (nothing in the base environment changes)?
-2. Is U0 alone acceptable as the paper's statement if the χ² ceiling kills the idea?
-3. Should Ta per-run tables use all three runs even where a run has < 2000 pile-up channels (26138 has ≈ 5 k channels in the (a) denominator)?
+1. May a CPU `torch` be installed in a separate conda/uv environment for U2 (nothing in the base environment changes)? [answered 2026-10-27: plans/plan_ml_pileup_20261027.md "CPU torch + scikit-learn in a separate environment: approved"]
+2. Is U0 alone acceptable as the paper's statement if the χ² ceiling kills the idea? [superseded 2026-10-27: notes/ML_pileup_cnn_20261029.md "Ceiling on synthetic doublets:** 100 / 100 / 100 % at Δt 8 ns"]
+3. Should Ta per-run tables use all three runs even where a run has < 2000 pile-up channels (26138 has ≈ 5 k channels in the (a) denominator)? [answered 2026-10-29: notes/ML_pileup_cnn_20261029.md "## 7. Ta per run (M3)"]
 
 ## Todo
+> Reviewed 2026-11-19: 4 answered/done, 1 superseded, 4 still open (open ones collected in notes/open_questions_20261119.md).
 
-- [ ] U0 χ² ceiling (M0) on Δt 12–24 ns cells, 5 run types, go/no-go recorded
-- [ ] U1 dense overlay sets (even/odd), `--phase-jitter` added with regression check
-- [ ] U2 M1 trained, model card written (after Open Question 1) (2026-10-28, 2.24 H2 only, 1 seed: `output/ml_pileup_20261027/M1/`; dt 8 r 0.3 / 0.1, base-first doublets, at 2 % synthetic fake: CNN 98 / 56 %, chi2 98 / 20 %; real in-domain fake 3.8 % vs chi2 16.7 %, but 56-100 % on real singles with onset < 150 ns -> M2 retrain before Ta); M2 2026-10-28 (`output/ml_pileup_20261027/M2/`, 3 seeds): shortcut removed (real U5_all fake 4.1 % vs M1 68 %, shift test flat), dt 8 r 0.3 at real WP 97.5 % vs chi2 67 % (pass), but onset flatness fails (max dev 1.0-1.5 pp, 155-160 ns) and amplitude flatness fails (20-100 ADC 5 % vs >= 1000 ADC 1 %); Ta still no-go; M2b 2026-10-29 (`output/ml_pileup_20261027/M2b/`, 3 seeds, real 20+ ADC singles from 5 new splits as negatives and doublet bases): onset flat (max dev 0.2-0.4 pp, pass), amplitude flat (1.0-1.2 pp; 20-100 ADC 1.5-1.7 % vs M2 5 %, pass), dt 8 r 0.3 at real WP 97.5 % (pass), U5_all fake 1.55 % vs M2 4.1 %; 155-160 ns excess is real pile-up (MF extras x2, chi2 also up), not a selection edge; Ta go per run at a tuned OP; M3 Ta 2026-10-29 (`output/ml_pileup_20261027/M3/`, per run, 1 seed; non-U5 splits, 26138 has 1): Ta MF singles carry genuine pile-up the MF misses: M2b's e-p WP fires 10.1/10.2/17.8 % on Ta S_dom (onset >= 150 ns = Ta late tail; excess 6-9 % on all singles A>=20) vs MF-density estimate 1.0/1.0/1.7 %, so the 2 % S_dom WP collapses M2b-as-is and chi2 (dt8 r0.3 0.6-5.7 %); per-run fine-tune at 2 % WP 84/79/66 %, at the contamination-corrected WP 95/92/92 % (chi2 63/61/58 %) with close-pair excess over MF-expected +0.44/+0.22/+0.69 %/ch (M2b as-is +1.59/+1.46/+1.84, chi2 at U5 OP +1.56/+1.57/+2.05); flatness criteria not usable on contaminated Ta singles; pooled-training variant close to the fine-tunes (close pairs at WP-c within ~0.2 pp on 25800/26230; up to 2.9 pp lower efficiency at the 2 % WP)
-- [ ] U3 frozen-test comparison tables and amplitude-bias table
-- [ ] U4 M2/M3 (conditional)
+- [ ] U0 χ² ceiling (M0) on Δt 12–24 ns cells, 5 run types, go/no-go recorded [done 2026-10-27: notes/ML_pileup_cnn_20261029.md "Ceiling on synthetic doublets:** 100 / 100 / 100 % at Δt 8 ns"]
+- [ ] U1 dense overlay sets (even/odd), `--phase-jitter` added with regression check [superseded 2026-10-28: notes/ML_pileup_cnn_20261029.md "Every base enters twice: as a single (label 0)"]
+- [ ] U2 M1 trained, model card written (after Open Question 1) (2026-10-28, 2.24 H2 only, 1 seed: `output/ml_pileup_20261027/M1/`; dt 8 r 0.3 / 0.1, base-first doublets, at 2 % synthetic fake: CNN 98 / 56 %, chi2 98 / 20 %; real in-domain fake 3.8 % vs chi2 16.7 %, but 56-100 % on real singles with onset < 150 ns -> M2 retrain before Ta); M2 2026-10-28 (`output/ml_pileup_20261027/M2/`, 3 seeds): shortcut removed (real U5_all fake 4.1 % vs M1 68 %, shift test flat), dt 8 r 0.3 at real WP 97.5 % vs chi2 67 % (pass), but onset flatness fails (max dev 1.0-1.5 pp, 155-160 ns) and amplitude flatness fails (20-100 ADC 5 % vs >= 1000 ADC 1 %); Ta still no-go; M2b 2026-10-29 (`output/ml_pileup_20261027/M2b/`, 3 seeds, real 20+ ADC singles from 5 new splits as negatives and doublet bases): onset flat (max dev 0.2-0.4 pp, pass), amplitude flat (1.0-1.2 pp; 20-100 ADC 1.5-1.7 % vs M2 5 %, pass), dt 8 r 0.3 at real WP 97.5 % (pass), U5_all fake 1.55 % vs M2 4.1 %; 155-160 ns excess is real pile-up (MF extras x2, chi2 also up), not a selection edge; Ta go per run at a tuned OP; M3 Ta 2026-10-29 (`output/ml_pileup_20261027/M3/`, per run, 1 seed; non-U5 splits, 26138 has 1): Ta MF singles carry genuine pile-up the MF misses: M2b's e-p WP fires 10.1/10.2/17.8 % on Ta S_dom (onset >= 150 ns = Ta late tail; excess 6-9 % on all singles A>=20) vs MF-density estimate 1.0/1.0/1.7 %, so the 2 % S_dom WP collapses M2b-as-is and chi2 (dt8 r0.3 0.6-5.7 %); per-run fine-tune at 2 % WP 84/79/66 %, at the contamination-corrected WP 95/92/92 % (chi2 63/61/58 %) with close-pair excess over MF-expected +0.44/+0.22/+0.69 %/ch (M2b as-is +1.59/+1.46/+1.84, chi2 at U5 OP +1.56/+1.57/+2.05); flatness criteria not usable on contaminated Ta singles; pooled-training variant close to the fine-tunes (close pairs at WP-c within ~0.2 pp on 25800/26230; up to 2.9 pp lower efficiency at the 2 % WP) [done 2026-10-28: notes/ML_pileup_cnn_20261029.md "M1 has 1 seed and no model card; M2 and M2b have 3 seeds and cards"]
+- [ ] U3 frozen-test comparison tables and amplitude-bias table [done 2026-10-28: notes/ML_pileup_cnn_20261029.md "M1/tables/headline.md"] for the comparison tables; the amplitude-bias table is not in the note [open 2026-11-19 -> notes/open_questions_20261119.md]
+- [ ] U4 M2/M3 (conditional) [done 2026-10-29: notes/ML_pileup_cnn_20261029.md "M1 → M2 → M2b → M3"]
 - [x] U5 real-data RF-phase fake fraction and Ta comb, per run (two-pulse fit, 2026-10-28: `output/ml_pileup_20261027/U5/`)
-- [ ] U5b `--pulse-list` hook in the benchmark, R3 reproduced on one split
-- [ ] U6 σ_E/E on 4 splits per type, paired vs R3
-- [ ] U7 paper figure and table
+- [ ] U5b `--pulse-list` hook in the benchmark, R3 reproduced on one split [open 2026-11-19 -> notes/open_questions_20261119.md]
+- [ ] U6 σ_E/E on 4 splits per type, paired vs R3 [open 2026-11-19 -> notes/open_questions_20261119.md]
+- [ ] U7 paper figure and table [open 2026-11-19 -> notes/open_questions_20261119.md]

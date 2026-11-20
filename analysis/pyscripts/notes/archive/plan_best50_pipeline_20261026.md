@@ -1,8 +1,10 @@
+Archived 2026-11-19: completed 2026-10-28 (Todo ticked; reduced scope 2026-10-26, S2-S4 outputs 2026-10-27/28; results in notes/PbWO4_energy_resolution_20261026.md)
+
 # Plan: best-50 bank pipeline — pile-up efficiency, σ_E/E and σ_t per module and per cluster (2026-10-26)
 
 **Status:** draft for user approval (planner, 2026-10-26 17:05; critic round 1 applied). **Branch:** `waveform_jz`.
 **User request (verbatim):** "With the new extracted templates, go through pile-up deconvolution studies and I want the table of the pile-up rejection efficiency, then run everything again to get sigma_E/E and sigma_t per module and per cluster. Put all of these in a new folder. Make notes for today."
-**Inputs read:** `notes/PbWO4_energy_resolution_2026102{2,3,5}.md` (§7, §9.4, §9, §9.7, §11), `notes/PbWO4_energy_resolution_summary.md` §3.8, §4–§6, `plans/plan_2026102{4,5}.md`, `plans/plan_rf_calib_20261026.md`, `output/scan_20261025/configs/{cfgs_hybrid.json,run_hybrid.sh}`, `output/scan_20261025/manifest.json`, the running job's `contract.md` and `run_s3b_s4.sh` (session scratchpad `best50/`), and the scripts named in §2.
+**Inputs read:** `notes/PbWO4_energy_resolution_2026102{2,3,5}.md` (§7, §9.4, §9, §9.7, §11), `notes/PbWO4_energy_resolution_summary.md` §3.8, §4–§6, `plans/plan_2026102{4,5}.md`, `notes/archive/plan_rf_calib_20261026.md`, `output/scan_20261025/configs/{cfgs_hybrid.json,run_hybrid.sh}`, `output/scan_20261025/manifest.json`, the running job's `contract.md` and `run_s3b_s4.sh` (session scratchpad `best50/`), and the scripts named in §2.
 
 Paths are relative to `/Users/L00338853/work/PRad/prad2evviewer/analysis/pyscripts/` unless they start with `database/` or `prad2det/` (repo root). Shell variables used throughout: `E=/Users/L00338853/work/PRad/data/evio`, `DB=/Users/L00338853/work/PRad/prad2evviewer/database/calibration`, `T0=output/templates_spline` (production bank), `TN=output/templates_spline_best50_20261026` (new bank), `O=output/best50_20261026` (every output of this plan), `S=<session scratchpad>/best50_pipeline` (scratch only), `G="python3 gate_scan_20261022.py"`. Every command runs after `cd /Users/L00338853/work/PRad/prad2evviewer/analysis/pyscripts && source setup_env.sh && export MPLBACKEND=Agg`.
 
@@ -32,7 +34,7 @@ Paths are relative to `/Users/L00338853/work/PRad/prad2evviewer/analysis/pyscrip
 | F10 | Plots (all take `--dump-dir`, `--out-dir`): `plot_module_timing.py --ref veto` (83 s; `module_timing.pdf`, `module_timing_veto.tsv` with per-type `N_<t> mean_<t> sigma_<t> fit_ok_<t>`, `veto_summary.tsv`; reference = V1–V4 WaveAnalyzer CFD time, H2 runs; X17 uses `t_seed`), `plot_module_timing_vs_integral.py` (107 s), `plot_module_timing_rf.py [--rf-dir]` (312 s; `module_timing_rf.tsv` with `module id type N N_excl n_runs offset_raw offset_tcal sigma sigma_err fit_ok …`, `rf_summary.tsv`, `module_timing_rf{,_tcal}.pdf`). RF dumps `output/module_timing_20261025/rf/` (111 npz, 582 MB, keys `ev_num trig ts rf_off rf_t rf_ch`; `rf_time_dump.py` reads no templates; 38 s) are reused | `plot_module_timing.py:1113-1134`; `plot_module_timing_vs_integral.py:290-304`; `plot_module_timing_rf.py:483-494`; `run_veto.log`, `run_rf.log`, `rf_dump_run.log` |
 | F11 | RF calibration: `MPLBACKEND=Agg python3 rf_time_calib.py --jobs 12` (80 s); flags only `--out-dir --jobs --runs --no-pdf --bimodal-ratio`; `DUMP_DIR`, `RF_DIR`, `XCHECK` are module constants (lines 73-77) pointing at `module_timing_20261025`; gate (vi) reproduces `rf_summary.tsv:run_offset_tcal` of the **same** dump, so the new `rf_summary.tsv` (from `plot_module_timing_rf.py` on the new dump) must be the xcheck. Outputs `<run>.json` ×13 (5-digit run, e.g. `24386.json`; the RF npz use the 6-digit run, `024386_00010.npz`; `database/hycal_rf_offsets/24840.json` schema: `default, modules[{name, offset_ns, …}]`, plus `usable, quality, time_definition`), `rf_calib_modules.tsv` (`run type module id crate slot n_e100 n_allE tier offset_ns offset_err_ns sigma_ns tau_ns rho_ns rho_run_ns … dhalf_ns dhalf_err_ns flags`), `rf_calib_runs.tsv` (`run type n_splits P_ns usable quality … median_sigma_e100 frac_sigma_lt_0p3`), `rf_calib_validation.txt`, PDFs; exit 1 on a failed gate. σ_t per module = `RF.fit_unwrapped` (80-bin circular histogram of fold(t_m − t_RF), unwrapped around the smoothed argmax, ±2σ Gaussian core) on E ≥ 100 MeV, N ≥ 300, else all energies. All 13 runs have RF (match rate 1); 24386 is bimodal (unusable), 24503 drifts (0.13 ns) | `rf_time_calib.py:70-80, 452-456`; note 20261025 §9.7; plan_rf_calib §3–§4 |
 | F12 | `result_clusters.tsv` (`--write-cluster-tsv`, requires `--calibrate`): header `event_num config_name seed_module_id seed_x_mm seed_y_mm seed_row seed_col seed_energy_MeV cluster_E_raw_MeV cluster_E_cal_MeV cluster_x_mm cluster_y_mm`; one row per single-cluster event per path (`legacy`, `gated`); `event_num` is the running index; the TI event number is `ex_[5]` of the event tuple (`evnum`, kept by `member_rec`, benchmark lines 2317-2329, which returns `(mi, me, r.hit.x, r.hit.y, evnum)` appended after `f_eff`). Hit times fed to the clusterer are the mf `p_time` (minus the `--time-calib` offset, off in R3) in ns (`_event_hits`, lines 1289-1314); `r.cluster.center.time` (seed time) and `r.cluster.hits[i].time` are exposed by the binding (`python/bind_det.cpp:734, 750`; `HyCalCluster.cpp:462`). 23 MB per split today. No time columns anywhere; `--cluster-dump` npz has membership (`ptr, midx, E`) but no times | benchmark lines 1289-1314, 2317-2329, 3055-3082; `bind_det.cpp` |
-| F13 | Benchmark edits are unsafe while the running job's `xargs … runjob.sh` launches `benchmark_hycal_timing_test_20261021.py` processes (it runs the working-tree script); `module_timing_dump.py`, `rf_time_calib.py` and new files are not used by it. The running job also edits `notes/PbWO4_energy_resolution_20261025.md`, `notes/PbWO4_energy_resolution_summary.md`, `plans/plan_20261025.md` (its contract S5) | `best50/contract.md`, `run_s3b_s4.sh`, `runjob.sh` |
+| F13 | Benchmark edits are unsafe while the running job's `xargs … runjob.sh` launches `benchmark_hycal_timing_test_20261021.py` processes (it runs the working-tree script); `module_timing_dump.py`, `rf_time_calib.py` and new files are not used by it. The running job also edits `notes/PbWO4_energy_resolution_20261025.md`, `notes/PbWO4_energy_resolution_summary.md`, `notes/archive/plan_20261025.md` (its contract S5) | `best50/contract.md`, `run_s3b_s4.sh`, `runjob.sh` |
 
 ## 3. Definitions
 
@@ -174,7 +176,7 @@ python3 best50_compare.py summary --root $O --out $O/compare/summary.md
 | `cluster_timing.py` (new) | §6 |
 | `best50_compare.py` (new) | §6 |
 | `$O/scan/configs/cfgs_best50.json`, `$O/scan/configs/posmaps/<slug>/poscorr_r3_<slug>_all.json` (symlinks), `$O/scan/configs/run_*.sh` (the command blocks of §4 as run) | S2/S3 |
-| `plans/plan_best50_pipeline_20261026.md` | this plan (progress log, todo) |
+| `notes/archive/plan_best50_pipeline_20261026.md` | this plan (progress log, todo) |
 | `notes/PbWO4_energy_resolution_20261026.md` (new) | S7 |
 
 Nothing is written under `output/templates_spline*/`, `output/percrystal_*/`, `output/scan_2026102*/`, `output/module_timing_20261025/`, `output/rf_calib_20261026/`, `output/pileup_*/`, `output/resolution_fit_*/` or `database/`.
@@ -248,13 +250,15 @@ test -s $O/compare/summary.md && test -s notes/PbWO4_energy_resolution_20261026.
 ```
 
 ## Open Questions
+> Reviewed 2026-11-19: 4 answered/done, 0 superseded, 0 still open (open ones collected in notes/open_questions_20261119.md).
 
-1. Pile-up **rates** with the new bank (`plot_pileup_examples.py --jobs 12 --splits all --mf-templates "$TN/{runtype}/templates_{runtype}.npz" --dominant-min-mev 50 --mf-scale 1.0 --burst-veto 10 --window-rule 40:0.16 --out $O/pileup/rates`, 59 min at 12 jobs): run it after S7 or skip? Default in this plan: skip (the requested table is the efficiency grid, F2/F3).
-2. Per-cluster σ_t reference: 13 production-bank splits (default, 7 min) or the full 118 (≈ 65 min, gives a paired per-split comparison on everything)?
-3. The three extra `plot_module_timing.py` variants (`--ref evt`, `--time-calib`, `--veto-gate none`; ≈ 4 min): include for completeness of the §9-style PDFs? Default: only `--ref veto`.
-4. Overlap option of §7 (S5 dump alongside S3, 14 jobs): allowed, or keep 12 jobs serial (default)?
+1. Pile-up **rates** with the new bank (`plot_pileup_examples.py --jobs 12 --splits all --mf-templates "$TN/{runtype}/templates_{runtype}.npz" --dominant-min-mev 50 --mf-scale 1.0 --burst-veto 10 --window-rule 40:0.16 --out $O/pileup/rates`, 59 min at 12 jobs): run it after S7 or skip? Default in this plan: skip (the requested table is the efficiency grid, F2/F3). [answered 2026-10-26: notes/archive/plan_best50_pipeline_20261026.md "reduced scope executed (user: "do reduced")"]
+2. Per-cluster σ_t reference: 13 production-bank splits (default, 7 min) or the full 118 (≈ 65 min, gives a paired per-split comparison on everything)? [answered 2026-10-26: notes/archive/plan_best50_pipeline_20261026.md "S6.1 13 reference jobs"]
+3. The three extra `plot_module_timing.py` variants (`--ref evt`, `--time-calib`, `--veto-gate none`; ≈ 4 min): include for completeness of the §9-style PDFs? Default: only `--ref veto`. [answered 2026-10-26: notes/archive/plan_best50_pipeline_20261026.md "vs_integral not run, reduced scope"]
+4. Overlap option of §7 (S5 dump alongside S3, 14 jobs): allowed, or keep 12 jobs serial (default)? [answered 2026-10-26: notes/archive/plan_best50_pipeline_20261026.md "39 min at 6 parallel alongside the dump"]
 
 ## Todo
+> Reviewed 2026-11-19: 21 answered/done, 0 superseded, 0 still open (open ones collected in notes/open_questions_20261119.md).
 
 - [x] S0.1 bank check printed five "1" and "moved"; `$O` tree created
 - [x] S0.2 `module_timing_dump.py --templates-root`
@@ -276,7 +280,7 @@ test -s $O/compare/summary.md && test -s notes/PbWO4_energy_resolution_20261026.
 - [x] S5 `timing_rf.md`, `timing_veto.md`, `rfcalib.md`
 - [x] S6.1 13 reference jobs; S6.2 `cluster_timing` new + ref; `cluster_timing.md`; seed-vs-module sanity recorded
 - [x] S7 (reduced: no `summary.md`; note §9.1/§9.4 filled from `$O/compare/`) `summary.md`; `notes/PbWO4_energy_resolution_20261026.md` written from it
-- [ ] Progress log: actual wall times per stage; validation commands of §10 pasted with their output
+- [ ] Progress log: actual wall times per stage; validation commands of §10 pasted with their output [done 2026-10-26: notes/archive/plan_best50_pipeline_20261026.md "S5 dump 73.6 min"; notes/PbWO4_energy_resolution_20261026.md "best-50 pipeline (reduced scope) finished 18:35"]
 
 ## Progress log
 

@@ -1,6 +1,7 @@
 # P14.7 farm package: snake-scan constants for the whole scan (runs 23699-23723) and the cosmic run 23744
 
 Everything here is run by the user on JLab ifarm (account jyzhou). No step needs a decision from me; each step prints
+  [open 2026-11-19 -> notes/open_questions_20261119.md] ifarm: P14.7 farm pass not run; ifarm ssh login broken (.supervisor/memory/facts/2026-11-19-ifarm-task-list.md); swif2/sbatch syntax and accounts untested (TEST_RESULTS.md)
 what it did. All paths below are relative to `<PRAD2_ROOT>/analysis/pyscripts/waveform_analysis/snake_scan/farm`
 (`FARM`), on the Mac `/Users/L00338853/work/PRad/prad2evviewer/...`. Tests and measured numbers: `TEST_RESULTS.md`.
 
@@ -35,6 +36,7 @@ that is the figure for every 9th split; the exact number comes out of step 2), p
 50-90 CPU-h.
 
 ## Steps (in this order)
+> Reviewed 2026-11-19: 1 answered/done, 0 superseded, 0 still open (open ones collected in notes/open_questions_20261119.md).
 
 ### 0. Put the code on ifarm (once)
 
@@ -49,7 +51,7 @@ rsync -avP -e "ssh -J jyzhou@login.jlab.org" _common.py jyzhou@ifarm:<PRAD2_ROOT
 `<PRAD2_ROOT>` is a checkout of prad2evviewer on ifarm (any branch with `database/`; `database/calibration/
 calibration_factor_3p5_June7_nonLinear.json`, `database/runinfo/general.json` and `database/daq_config.json` are read). The
 bindings must be built from the same `python/bind_dec.cpp` as on the Mac (the Mac working tree has an uncommitted change in
-that file: copy it over or commit it first, otherwise step 1b fails or, worse, gives different integrals).
+that file: copy it over or commit it first, otherwise step 1b fails or, worse, gives different integrals). [done 2026-11-14: commit 9e3d8dc (python/bind_dec.cpp committed)]
 
 Settings (all optional; the defaults derive from the location of the scripts): `PRAD2_ROOT`, `PRAD2_DATABASE_DIR` (default
 `$PRAD2_ROOT/database`), `PRAD2_BINDINGS` (directory with `prad2py*.so`, default `$PRAD2_ROOT/build/python`, as `setup_env.sh` does on the
@@ -184,7 +186,7 @@ counts (for example peak times or amplitudes) needs a new job pass: add the quan
 - The pooled L_scan is a median over all scan-epoch LMS events (about 3 per file, so about 1500 over the scan) of the alpha-normalised
   single-peak integral (`lms_pass` conventions, wave-1 `MIN_ALPHA` rule); the per-run table gives each run's median ratio to the pool.
   Run 23744 (cosmic epoch) is shown in the per-run table (`epoch cosmic`, its own median ratio to the pool) and is not pooled. With `lms_pass.reduce_group`
-  the median ratio 23744/23701 measured in the review of this package is 0.9935 (a 0.7 % offset); the wave-1 note quotes 0.975, which does not reproduce.
+  the median ratio 23744/23701 measured in the review of this package is 0.9935 (a 0.7 % offset); the wave-1 note quotes 0.975, which does not reproduce. [answered 2026-11-14: notes/plan_p14_snake_scan_20261114.md Amendments (2026-11-14) 'is 0.9935 (measured), not 0.975'; consistent with this README]
 - Lead-glass runs 23721-23723: dwell rows are written (PbWO4 argmax; not meaningful for a lead-glass scan), their LMS events are pooled,
   their dwells are not used for edges (`--edge-runs` overrides).
 - The C++ pipeline setup prints a long configuration block into every job log; harmless.

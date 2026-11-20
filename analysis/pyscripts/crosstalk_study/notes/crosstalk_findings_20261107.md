@@ -78,25 +78,27 @@ In every sample the seed χ²/dof is uncorrelated with the non-seed amplitude an
 Offsets solved from the e-p sample itself (`tcal/<slug>_{mf,cfd}_selfref_offsets.tsv`, pair-network least squares) reproduce the official core width (Gauss 0.676 vs 0.679 ns, 2.24 GeV CFD) and agree with the table on seed-neighbour pairs (RMS 0.27 ns CFD / 0.41 ns MF at 2.24 GeV; 0.50 / 0.46 ns at 3.49 GeV). Module by module they differ by 1.8 / 1.7 ns (CFD / MF) at 2.24 GeV and 2.4 / 1.9 ns at 3.49 GeV (smooth large-scale modes the local network does not fix). The official table is kept.
 
 ## 3. Implications for rejection
+> Reviewed 2026-11-19: 1 answered/done, 0 superseded, 2 still open (open ones collected in notes/open_questions_20261119.md).
 
 The MF time alone hides crosstalk: with MF times the late population is 0.8–1.3 % of hits (raw, |dt| > 10 ns), but the same hits stand out in MF χ²/dof (median 8–13 in the window). A χ²/dof cut alone costs too much: a cut at 3 would remove 25–27 % of the core hits, a cut at 5 still 17–18 %, and in the 50 inspected examples the rejected core hits are template-mismatch and low-amplitude fits (2d). Candidate discriminants, none tested yet:
 
-- t_CFD − t_MF per hit: the CFD keeps the late time that the MF absorbs, so their difference should separate the shoulder from the core without a χ² cut (median t_WA − t_MF is −0.60 ns at 2.24 GeV and −0.54 ns at 3.49 GeV; |difference| > 1 ns for about 29 % of all matched hits).
-- An amplitude-dependent χ²/dof threshold, since about half of the inspected core-tail pulses (23 of 50) are below about 30 ADC and the window hits have medians of 9–12 ADC.
-- A two-component MF (seed-time pulse plus a late pulse) for the small members.
+- t_CFD − t_MF per hit: the CFD keeps the late time that the MF absorbs, so their difference should separate the shoulder from the core without a χ² cut (median t_WA − t_MF is −0.60 ns at 2.24 GeV and −0.54 ns at 3.49 GeV; |difference| > 1 ns for about 29 % of all matched hits). [done 2026-11-11: crosstalk_study/out/chi2_vs_dt_cfd_mf.tsv, crosstalk_study/README.md "per hit t_cfd - t_mf"]
+- An amplitude-dependent χ²/dof threshold, since about half of the inspected core-tail pulses (23 of 50) are below about 30 ADC and the window hits have medians of 9–12 ADC. [open 2026-11-19 -> notes/open_questions_20261119.md]
+- A two-component MF (seed-time pulse plus a late pulse) for the small members. [open 2026-11-19 -> notes/open_questions_20261119.md]
 
 Energy stake: 0.85–1.5 window hits per event (h/ev at 2.24 and 3.49 GeV) at about 0.5–0.6 % of the seed amplitude each. If crosstalk scales with the seed at about 0.6 % (2c), a 0.73 GeV crosstalk pulse of about 3 ADC is below the MF floor and cannot enter the cluster energy.
 
 ## 4. Open items
+> Reviewed 2026-11-19: 3 answered/done, 0 superseded, 5 still open (open ones collected in notes/open_questions_20261119.md).
 
-- Threshold vs rare at 0.73 GeV: overlay P(window hit) against seed amplitude across energies; a common curve would support the threshold hypothesis.
-- Raw-waveform look at 0.73 GeV neighbours in the window region.
-- The (t_CFD − t_MF) discriminant study of section 3.
-- Template and noise-model improvement for the core χ²/dof tail (half low-amplitude, half shape mismatch in the 50 examples).
-- Why the 3.49 GeV seeds fit worse (median 2.08, 31 % of events above 5).
-- Figures not inspected by eye: all `_nmod20` sets, and fig5 for every sample except 3.49 GeV.
-- The CFD fit path depends on an uncommitted `python/bind_dec.cpp` change (`dec.WaveAnalyzer.analyze_fit`); `--cfd-algo all` and `--time-source mf` work without it.
-- Everything under `crosstalk_study/` is uncommitted (cache and figures regenerable).
+- Threshold vs rare at 0.73 GeV: overlay P(window hit) against seed amplitude across energies; a common curve would support the threshold hypothesis. [open 2026-11-19 -> notes/open_questions_20261119.md]
+- Raw-waveform look at 0.73 GeV neighbours in the window region. [open 2026-11-19 -> notes/open_questions_20261119.md]
+- The (t_CFD − t_MF) discriminant study of section 3. [done 2026-11-11: crosstalk_study/out/chi2_vs_dt_cfd_mf.tsv, crosstalk_study/README.md "Kept, re-implemented on the new chain"]
+- Template and noise-model improvement for the core χ²/dof tail (half low-amplitude, half shape mismatch in the 50 examples). [open 2026-11-19 -> notes/open_questions_20261119.md]
+- Why the 3.49 GeV seeds fit worse (median 2.08, 31 % of events above 5). [open 2026-11-19 -> notes/open_questions_20261119.md]
+- Figures not inspected by eye: all `_nmod20` sets, and fig5 for every sample except 3.49 GeV. [open 2026-11-19 -> notes/open_questions_20261119.md]
+- The CFD fit path depends on an uncommitted `python/bind_dec.cpp` change (`dec.WaveAnalyzer.analyze_fit`); `--cfd-algo all` and `--time-source mf` work without it. [done 2026-11-16: commit 9e3d8dc contains dec.WaveAnalyzer.analyze_fit in python/bind_dec.cpp]
+- Everything under `crosstalk_study/` is uncommitted (cache and figures regenerable). [done 2026-11-18: commit 4b8c1af "crosstalk/time studies: notes, tables, figures"; cache/ stays untracked, regenerable]
 
 ## 5. Inventory
 

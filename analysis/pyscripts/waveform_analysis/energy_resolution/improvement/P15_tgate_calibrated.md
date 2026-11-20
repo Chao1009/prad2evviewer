@@ -121,6 +121,7 @@ Legacy continuity (P15 vs baseline pre/): res_cb 1.5591 vs 1.5591, res_cb_oos 1.
 | 3p49GeV_H2_old | 12 | 1.566 | 0.006 | 16 | 1.564 | 12.5 | 1.568 | 18 | 1.562 | 1.579 | -0.013 | -0.002 |
 
 ## What the calibrated gate buys (out-of-sample res_cb, pp; negative = better)
+> Reviewed 2026-11-19: 1 answered/done, 0 superseded, 0 still open (open ones collected in notes/open_questions_20261119.md).
 
 | run type | (i) best calibrated gate vs legacy | (ii) best calibrated gate vs best raw gate | gate that matches legacy: calibrated vs raw |
 |---|---|---|---|
@@ -135,14 +136,15 @@ Legacy continuity (P15 vs baseline pre/): res_cb 1.5591 vs 1.5591, res_cb_oos 1.
 - The best calibrated gate is no better than the best raw gate at the four H2 run types: the difference is below one SE everywhere, and the sign flips. The calibrated gate lets a tighter gate (4 to 8 ns) reach legacy resolution, which matters only if a tight gate is wanted for another reason (pile-up or tail rejection). At the H2 run types the pile-up flag and tail change by at most about 0.1 and 0.4 pp between gates of 8 ns and beyond, and tight calibrated gates show no gain in either (the Ta tail falls 49 to 46 % with any gate of 3 ns or more).
 - Ta X17 is the exception: the calibrated gate buys 0.30 pp over legacy and 0.03 pp (about 1 SE) over the best raw gate, with a flat minimum from 3 to 12 ns (2.02 to 2.05 %). Yield exceeds legacy by 3 % at 3 to 16 ns because the gated path keeps secondary pulses legacy drops.
 - With 20 and 24 ns added, the H2 scan minima lie inside the range: 16 ns at 2.24 and 3.49 GeV (and 3.49 old), 20 ns at 0.73 GeV (3.397, against 3.406 at 12 ns). The curve is flat from 12 ns to 24 ns within about 0.01 pp and rises slightly at 24 ns at 2.24 GeV (1.876). The `summary()` rule returns 12 ns at 0.73, 3.49 and 3.49 old GeV and 16 ns at 2.24 GeV.
-- Seed-member time difference after correction: not recomputed here. The research note's recount on the crosstalk cache gives a calibrated robust sigma of 0.7, 1.05 and 1.4 ns at 0.73, 2.24 and 3.49 GeV (raw 2.3, 2.8 and 3.1 ns).
+- Seed-member time difference after correction: not recomputed here. The research note's recount on the crosstalk cache gives a calibrated robust sigma of 0.7, 1.05 and 1.4 ns at 0.73, 2.24 and 3.49 GeV (raw 2.3, 2.8 and 3.1 ns). [done 2026-11-13: Figure section below, waveform_analysis/energy_resolution/improvement/figures/P15_seed_member_dt.png (calibrated robust sigma 0.70 / 1.06 / 1.45 ns H2, Ta 1.43 ns)]
 
 ## Caveats
+> Reviewed 2026-11-19: 1 answered/done, 0 superseded, 1 still open (open ones collected in notes/open_questions_20261119.md).
 
 - The offset table was derived on WaveAnalyzer times (neighbour-pair network, `hycal_module_time_calib.cpp`); applying it to matched-filter times is a cross-basis use. Self-referenced MF offsets agree on pairs within RMS 0.41 to 0.46 ns.
 - The table has no lead-glass rows, so lead glass keeps offset 0 and PbWO4 shifts by about +1.4 ns relative to it. Transition-ring (T) clusters and the lead-glass region rows are not comparable between the raw and calibrated scans. The pool (inner PbWO4) is unaffected.
-- Ta X17 coverage rests on inference: no raw-versus-calibrated Ta width was recounted (calibrated core |dt| < 2 ns holds 69 to 83 % of hits there against 78 to 95 % for H2).
-- No time-walk correction (out of scope); small late members remain untested.
+- Ta X17 coverage rests on inference: no raw-versus-calibrated Ta width was recounted (calibrated core |dt| < 2 ns holds 69 to 83 % of hits there against 78 to 95 % for H2). [done 2026-11-13: Figure section below, Ta row raw 3.20 ns, calibrated 1.43 ns, waveform_analysis/energy_resolution/improvement/figures/P15_seed_member_dt.png]
+- No time-walk correction (out of scope); small late members remain untested. [open 2026-11-19 -> notes/open_questions_20261119.md] energy resolution: time-walk correction of small late members (untested; may explain the late-member tail)
 - `energy_resolution_benchmark.py` now differs from the sha in `baseline_20261112/p0_code.sha1`; with `TIME_OFFSETS` off the code path is unchanged.
 
 ## Files

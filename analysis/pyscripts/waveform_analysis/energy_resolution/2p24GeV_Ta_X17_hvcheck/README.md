@@ -30,8 +30,11 @@ Layers are PbWO4 rings around the beam hole (layer 1 = 12 modules, layers 1-2 = 
 - The two runs outside the window give 25800 + 26138 pooled (inverse-variance weights): 1.978 ± 0.029. The three-run mean in the summary is 1.987 ± 0.025.
 
 ## Recommendation
+> Reviewed 2026-11-19: 1 answered/done, 0 superseded, 1 still open (open ones collected in notes/open_questions_20261119.md).
 
 Two Ta runs lie before the window, so the preferred X17 number candidate is their pooled out-of-sample Crystal Ball σ/E = 1.98 ± 0.03 % (gate 4 ns; 25800 alone 1.984 ± 0.032, 26138 alone 1.942 ± 0.078). It agrees with the all-run 1.987 ± 0.025 % within a fraction of a standard error, so the 26230 inclusion changes the number by 0.01 points. Keeping 26230 costs nothing but carries the unresolved risk that 08-12 sat in the period reported as worse [4543254]. The split-to-split spread is large for 26138 (4 splits), so the pooled value is dominated by 25800. The elog note names no other Ta run beyond 26138 and 26230; X17 Ta production before the window runs 07-05 to 08-06 (runs about 25608 to 26138, X17_v1 to v4), and any of those would be fetchable, but the elog summary does not list their numbers, so the run list would need RCDB (the note's open question 1).
+  [open 2026-11-19 -> notes/open_questions_20261119.md] energy resolution: which X17 number to quote (pre-window pooled ep 1.98 +- 0.03 %, all-run ep 1.987 %, Moller pair sum 2.09 %); no decision recorded in notes or store (.supervisor/roadmap.md lists it open)
+  [done 2026-11-17: notes/rcdb_runs_prad2_20261117.tsv; RCDB run list fetched, replaces 'the run list would need RCDB'; the pre-window Ta data are still not local (ifarm fetch, see .supervisor/memory/facts/2026-11-19-ifarm-task-list.md)]
 
 ## Files
 
