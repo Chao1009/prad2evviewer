@@ -80,6 +80,25 @@ def estimate_sigma(E: float) -> float:
     return RESOLUTION * math.sqrt(max(E, 0.0) * 1000.0)
 
 
+PWO_ID0 = 1000  # fdec::PWO_ID0: W-modules are ids >= 1000
+
+
+def module_id_from_name(name: str) -> int:
+    """HyCal module id from its name (W366 -> 1366), as fdec::HyCalSystem does."""
+    digits = name[1:]
+    return int(digits) + PWO_ID0 if digits.isdigit() else -1
+
+
+def shower_depth(name: str, energy_mev: float) -> float:
+    """Shower-max depth (mm) behind the HyCal face, mirroring
+    fdec::shower_depth() in prad2det/src/HyCalCluster.cpp."""
+    if not math.isfinite(energy_mev) or energy_mev <= 0.0:
+        return 0.0
+    if module_id_from_name(name) >= PWO_ID0:
+        return 8.6 * (math.log(energy_mev / 1.1) - 0.5)
+    return 26.7 * (math.log(energy_mev / 2.84) - 0.5)
+
+
 # Gaussian fit helpers
 
 def _gauss(x: np.ndarray, amp: float, mu: float, sig: float) -> np.ndarray:
@@ -358,12 +377,20 @@ class ModuleData:
 
         self.e_exp:     Dict[str, float] = {}
         self.sigma_exp: Dict[str, float] = {}
+        radius = math.hypot(x, y)
         for cfg in _PEAK_CONFIGS:
             key = str(cfg["key"])
             tag = str(cfg["tag"])
             z = hycal_z_by_beam.get(tag, Z_HYCAL)
-            theta = math.degrees(math.atan2(math.hypot(x, y), z))
-            E = expected_energy(theta, float(cfg["ebeam"]), str(cfg["kind"]))
+            ebeam = float(cfg["ebeam"])
+            kind = str(cfg["kind"])
+            # Same two-step shower-depth correction as nonlinearity.cpp: first
+            # the energy at the module centre on the HyCal face, then move the
+            # centre to the shower-max plane and recompute.
+            theta = math.degrees(math.atan2(radius, z))
+            E = expected_energy(theta, ebeam, kind)
+            theta = math.degrees(math.atan2(radius, z + shower_depth(name, E)))
+            E = expected_energy(theta, ebeam, kind)
             self.e_exp[key]     = E
             self.sigma_exp[key] = estimate_sigma(E) if E > 0.0 else 1.0
 
