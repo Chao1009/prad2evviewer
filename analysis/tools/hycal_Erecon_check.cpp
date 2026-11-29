@@ -639,8 +639,25 @@ static bool processRootFile(const std::string &input_file, const RunConfig &run_
                 // Project to HyCal surface
                 GetProjection(gem_hit, hc_hit.z);
 
+                const auto *mod = hycal.module_by_id(event.cl_center[j]);
+                if (!mod) continue;
+                const int module_index = mod->id - 1001;
+                if (module_index < 0 || module_index >= 1156) continue;
+
                 const float theta = std::atan2(
                     std::sqrt(gem_hit.x * gem_hit.x + gem_hit.y * gem_hit.y), gem_hit.z) * 180.0f / M_PI;
+                const double expect_energy = analysis::PhysicsTools::ExpectedEnergy(
+                    theta, run_config.Ebeam, "ee");
+
+                float theta_mod = std::atan2(std::sqrt(mod->x*mod->x + mod->y*mod->y), run_config.hycal_z) * 180.f / M_PI;
+                double expect_energy_mod = analysis::PhysicsTools::ExpectedEnergy(
+                        theta_mod, run_config.Ebeam, "ee");
+                theta_mod = std::atan2(std::sqrt(mod->x*mod->x + mod->y*mod->y), 
+                    run_config.hycal_z + fdec::shower_depth(mod->id, expect_energy_mod)) * 180.f / M_PI;
+                expect_energy_mod = analysis::PhysicsTools::ExpectedEnergy(
+                        theta_mod, run_config.Ebeam, "ee");
+
+                result->h1_E_modules[module_index]->Fill(event.cl_energy[j] * expect_energy_mod / expect_energy);
 
                 // Move back to HyCal center coordinates
                 // Get the raw reconstructed position before shower depth and beam center correction
@@ -653,10 +670,6 @@ static bool processRootFile(const std::string &input_file, const RunConfig &run_
                 gem_hit.x -= event.hycal_center_x;
                 gem_hit.y -= event.hycal_center_y;
 
-                const auto *mod = hycal.module_by_id(event.cl_center[j]);
-                if (!mod) continue;
-                const int module_index = mod->id - 1001;
-                if (module_index < 0 || module_index >= 1156) continue;
                 const auto [xd_hc, yd_hc] = mod->cell_offset(hc_hit.x, hc_hit.y);
 
                 const int theta_bin = result->h1_yield_theta->GetXaxis()->FindBin(theta);
@@ -664,7 +677,7 @@ static bool processRootFile(const std::string &input_file, const RunConfig &run_
                     result->h1_yield_theta->Fill(
                         theta, 1.0 / result->h1_yield_theta->GetXaxis()->GetBinWidth(theta_bin));
                     result->h1_Erecon_theta[theta_bin - 1]->Fill(event.cl_energy[j]);
-                    if (std::fabs(xd_hc) < 0.15f && std::fabs(yd_hc) < 0.15f) {
+                    if (std::fabs(xd_hc) < 0.3f && std::fabs(yd_hc) < 0.3f) {
                         result->h1_Erecon_theta_center[theta_bin - 1]->Fill(event.cl_energy[j]);
                     } else {
                         result->h1_Erecon_theta_edge[theta_bin - 1]->Fill(event.cl_energy[j]);
@@ -672,9 +685,8 @@ static bool processRootFile(const std::string &input_file, const RunConfig &run_
                 }
                 result->h2_Erecon_theta->Fill(theta, event.cl_energy[j]);
 
-                if (std::fabs(xd_hc) < 0.15f && std::fabs(yd_hc) < 0.15f) {
+                if (std::fabs(xd_hc) < 0.3f && std::fabs(yd_hc) < 0.3f) {
                     result->h2_Erecon_theta_center->Fill(theta, event.cl_energy[j]);
-                    result->h1_E_modules[module_index]->Fill(event.cl_energy[j]);
                 } else {
                     result->h2_Erecon_theta_edge->Fill(theta, event.cl_energy[j]);
                 }
