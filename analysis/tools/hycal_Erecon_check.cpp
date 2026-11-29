@@ -673,14 +673,19 @@ static bool processRootFile(const std::string &input_file, const RunConfig &run_
                 const auto [xd_hc, yd_hc] = mod->cell_offset(hc_hit.x, hc_hit.y);
 
                 const int theta_bin = result->h1_yield_theta->GetXaxis()->FindBin(theta);
+                const float theta_center = result->h1_yield_theta->GetXaxis()->GetBinCenter(theta_bin);
+                double expect_energy_center = analysis::PhysicsTools::ExpectedEnergy(
+                        theta_center, run_config.Ebeam, "ee");
+                float energy_center = event.cl_energy[j] * expect_energy_center / expect_energy;
+
                 if (theta_bin >= 1 && theta_bin <= Nbins) {
                     result->h1_yield_theta->Fill(
                         theta, 1.0 / result->h1_yield_theta->GetXaxis()->GetBinWidth(theta_bin));
-                    result->h1_Erecon_theta[theta_bin - 1]->Fill(event.cl_energy[j]);
+                    result->h1_Erecon_theta[theta_bin - 1]->Fill(energy_center);
                     if (std::fabs(xd_hc) < 0.3f && std::fabs(yd_hc) < 0.3f) {
-                        result->h1_Erecon_theta_center[theta_bin - 1]->Fill(event.cl_energy[j]);
+                        result->h1_Erecon_theta_center[theta_bin - 1]->Fill(energy_center);
                     } else {
-                        result->h1_Erecon_theta_edge[theta_bin - 1]->Fill(event.cl_energy[j]);
+                        result->h1_Erecon_theta_edge[theta_bin - 1]->Fill(energy_center);
                     }
                 }
                 result->h2_Erecon_theta->Fill(theta, event.cl_energy[j]);
