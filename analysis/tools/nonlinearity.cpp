@@ -699,7 +699,7 @@ long long process_event(TTree *tree, const EventVars_Recon &ev, const fdec::HyCa
                     theta, run_config.Ebeam, "ee");
             
             bool is_ep = false;
-            if (hc_hit.energy > run_config.Ebeam - 3.0f * 0.03 / std::sqrt(run_config.Ebeam / 1000.f) * run_config.Ebeam)
+            if (energy > run_config.Ebeam - 3.0f * 0.03 / std::sqrt(run_config.Ebeam / 1000.f) * run_config.Ebeam)
                 is_ep = true;
             
             if (!is_ep){
