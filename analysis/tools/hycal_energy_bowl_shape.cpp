@@ -651,9 +651,9 @@ static bool processRootFile(const std::string &input_file, const RunConfig &run_
                 if (event.matchNum > 0) 
                 for (int m = 0; m < event.matchNum; m++){
                     if (event.mHit_cl_index[m] == j){
-                        gem_hit.x = event.mHit_gx[m][0];
-                        gem_hit.y = event.mHit_gy[m][0];
-                        gem_hit.z = event.mHit_gz[m][0];
+                        gem_hit.x = event.mHit_gx[m][1];
+                        gem_hit.y = event.mHit_gy[m][1];
+                        gem_hit.z = event.mHit_gz[m][1];
                     }
                 }
                 GetProjection(gem_hit, hc_hit.z);

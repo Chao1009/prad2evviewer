@@ -71,16 +71,30 @@ int main()
     check(bias->ep_cells_loaded == 25, "load 25 ep cells");
 
     const int w1_index = w1->index;
-    const float band_lower = bias->band_lower[w1_index];
-    const float band_upper = bias->band_upper[w1_index];
-    const float width = band_upper - band_lower;
-    check(band_upper > band_lower, "W1 transition band is non-degenerate");
+    const float w1_theta = std::atan2(
+        std::sqrt(w1->x * w1->x + w1->y * w1->y), hycal_z) *
+        180.f / 3.14159265358979f;
+    const float ee_centre = fdec::HyCalEnergyBias::expected_energy(
+        w1_theta, 2200.f, false);
+    const float ep_centre = fdec::HyCalEnergyBias::expected_energy(
+        w1_theta, 2200.f, true);
+    check(ep_centre > ee_centre, "W1 ep centre above its ee centre");
+    check(close_to(bias->ee_expected[w1_index], ee_centre, 0.01f) &&
+          close_to(bias->ep_expected[w1_index], ep_centre, 0.01f),
+          "BuildExpectedEnergy precomputes ee and ep centres");
+    check(close_to(bias->ee_expected[g1->index], 0.f) &&
+          close_to(bias->ep_expected[g1->index], 0.f),
+          "PbGlass has no precomputed expectation");
 
-    const float ee_energy = band_lower - 10.f;
-    const float ep_energy = band_upper + 10.f;
+    const float ee_energy = ee_centre - 10.f;
+    const float ep_energy = ep_centre + 10.f;
+    const float midpoint = 0.5f * (ee_centre + ep_centre);
 
-    check(!bias->is_ep(*w1, band_lower - 1.f), "below band selects ee");
-    check(bias->is_ep(*w1, band_upper + 1.f), "above band selects ep");
+    check(!bias->is_ep(*w1, ee_energy), "energy near ee centre selects ee");
+    check(bias->is_ep(*w1, ep_energy), "energy near ep centre selects ep");
+    check(!bias->is_ep(*w1, midpoint - 1.f) &&
+          bias->is_ep(*w1, midpoint + 1.f),
+          "nearest-centre selection switches at the centre midpoint");
 
     check(close_to(bias->bias(*w1, static_cast<float>(w1->x),
                               static_cast<float>(w1->y), ee_energy), 0.10f),
@@ -97,59 +111,29 @@ int main()
           "out-of-cell positions clamp to edge bin");
     check(close_to(bias->bias(*w1, static_cast<float>(w1->x),
                               static_cast<float>(w1->y), ep_energy), -0.20f),
-          "center ep cell lookup above transition band");
-
-    // Linear ee->ep blend across the module's transition band.
+          "center ep cell lookup near the ep centre");
     check(close_to(bias->bias(*w1, static_cast<float>(w1->x),
-                              static_cast<float>(w1->y),
-                              0.5f * (band_lower + band_upper)),
-                   -0.05f, 1e-4f),
-          "transition midpoint blends ee and ep equally");
+                              static_cast<float>(w1->y), midpoint - 1.f), 0.10f),
+          "below the midpoint uses pure ee");
     check(close_to(bias->bias(*w1, static_cast<float>(w1->x),
-                              static_cast<float>(w1->y),
-                              band_lower + 0.25f * width),
-                   0.10f + 0.25f * (-0.20f - 0.10f), 1e-4f),
-          "transition lower quarter favours ee");
-    check(close_to(bias->bias(*w1, static_cast<float>(w1->x),
-                              static_cast<float>(w1->y),
-                              band_lower + 0.75f * width),
-                   0.10f + 0.75f * (-0.20f - 0.10f), 1e-4f),
-          "transition upper quarter favours ep");
-    check(close_to(bias->bias(*w1, static_cast<float>(w1->x),
-                              static_cast<float>(w1->y),
-                              band_lower - 1.f), 0.10f),
-          "below the band uses pure ee");
-    check(close_to(bias->bias(*w1, static_cast<float>(w1->x),
-                              static_cast<float>(w1->y),
-                              band_upper + 1.f), -0.20f),
-          "above the band uses pure ep");
+                              static_cast<float>(w1->y), midpoint + 1.f), -0.20f),
+          "above the midpoint uses pure ep");
     check(close_to(bias->correction_factor(*g1, static_cast<float>(g1->x),
                                            static_cast<float>(g1->y), 2100.f), 1.f),
           "PbGlass uses identity correction");
 
-    // Adaptive x reduction: a central module's ee/ep x*sigma ranges overlap at
-    // the default x=3.5 sigma, so the band is rebuilt at x=1 sigma.
+    // Central module: its ee and ep centres are close, the midpoint still
+    // separates them.
     const auto *central = hycal.module_by_name("W527");
     check(central != nullptr && central->is_pwo4(), "find central module W527");
     if (central) {
-        const auto sigma_at = fdec::HyCalEnergyBias::energy_sigma;
-        const float r = std::sqrt(central->x * central->x +
-                                  central->y * central->y);
-        const float theta = std::atan2(r, hycal_z) *
-                            180.f / 3.14159265358979f;
-        const float ep_c =
-            fdec::HyCalEnergyBias::expected_energy(theta, 2200.f, true);
-        const float ee_c =
-            fdec::HyCalEnergyBias::expected_energy(theta, 2200.f, false);
-        const float default_lo = ee_c + 3.5f * sigma_at(ee_c);
-        const float default_hi = ep_c - 3.5f * sigma_at(ep_c);
-        check(default_lo >= default_hi,
-              "default x=3.5 sigma ranges overlap for central module");
-        check(close_to(bias->band_lower[central->index],
-                       ee_c + sigma_at(ee_c), 0.5f) &&
-              close_to(bias->band_upper[central->index],
-                       ep_c - sigma_at(ep_c), 0.5f),
-              "central module band rebuilt at x=1 sigma");
+        const float ee_c = bias->ee_expected[central->index];
+        const float ep_c = bias->ep_expected[central->index];
+        check(ee_c > 0.f && ep_c > ee_c,
+              "central module has ordered ee and ep centres");
+        check(!bias->is_ep(*central, ee_c) &&
+              bias->is_ep(*central, ep_c),
+              "central module selects the nearest centre");
     }
     check(close_to(bias->correction_factor(*w1, static_cast<float>(w1->x),
                                            static_cast<float>(w1->y), 2100.f), 1.25f),
