@@ -11,7 +11,7 @@
 //   det_align <recon_root_file_or_dir> [more files/dirs...]
 //             -o output_dir [-i iteration] [-j threads]
 //             [-c run_config_in.json] [-r run_config_base_path.json]
-//             [-f max_files] [-n max_events]
+//             [-f max_files] [-n max_events] [-g (no gem_hits in recon files)]
 //=============================================================================
 
 #include "PhysicsTools.h"
@@ -70,7 +70,7 @@ static bool ProcessFile(const std::string &input_root,
                         const RunConfig &gRunConfig, const RunConfig &in_run_config,
                         std::vector<EventWithMoller> &all_moller_events, std::vector<EventWithMott> &all_mott_events,
                         bool show_progress = false,
-                        int max_events = -1);
+                        int max_events = -1, bool no_gem_hits = false);
 
 
 // ── Main ──────────────────────────────────────────────────────────────────
@@ -84,9 +84,10 @@ int main(int argc, char *argv[])
     int  num_threads = 4;
     int  iter        = 1;
     int  max_events     = -1;
+    bool no_gem_hits = false;
 
     int opt;
-    while ((opt = getopt(argc, argv, "o:f:j:c:r:i:n:")) != -1) {
+    while ((opt = getopt(argc, argv, "o:f:j:c:r:i:n:g")) != -1) {
         switch (opt) {
             case 'o': output_dir       = optarg; break;
             case 'f': max_files        = std::atoi(optarg); break;
@@ -95,6 +96,7 @@ int main(int argc, char *argv[])
             case 'r': run_config_out_path       = optarg; break;
             case 'i': iter             = std::atoi(optarg); break;
             case 'n': max_events         = std::atoi(optarg); break;
+            case 'g': no_gem_hits = true; break;
             default: return 1;
         }
     }
@@ -105,7 +107,8 @@ int main(int argc, char *argv[])
     if (recon_files.empty() || output_dir.empty()) {
         std::cerr <<
             "Usage: det_align <recon_file_or_dir> [more files/dirs...] -o output_dir\n"
-            "       [-f max_files] [-j threads] [-i iteration] [-n max_events]\n"
+            "       [-f max_files] [-j threads] [-i iteration] [-n max_events]\n" 
+            "       [-g (no gem_hits in recon files, only needed when just for beam position measurement)]\n"
             "       [-c run_config_in.json] [-r run_config_base_path.json]\n";
         return 1;
     }
@@ -159,7 +162,7 @@ int main(int argc, char *argv[])
                                     gRunConfig, in_run_config,
                                     events_per_file[idx],
                                     events_per_file_mott[idx],
-                                    idx == 0, max_events);  // show progress only for first file
+                                    idx == 0, max_events, no_gem_hits);  // show progress only for first file
         processed_ok[idx] = ok ? 1 : 0;
 
         std::lock_guard<std::mutex> lock(io_mtx);
@@ -801,7 +804,7 @@ static double extract_peak(TH1F *hist)
 static bool ProcessFile(const std::string &input_root, 
                         const RunConfig &gRunConfig, const RunConfig &in_run_config,
                         std::vector<EventWithMoller> &all_moller_events, std::vector<EventWithMott> &all_mott_events,
-                        bool show_progress, int max_events)
+                        bool show_progress, int max_events, bool no_gem_hits)
 {
     std::unique_ptr<TFile> f(TFile::Open(input_root.c_str(), "READ"));
     if (!f || f->IsZombie()) {
@@ -854,36 +857,38 @@ static bool ProcessFile(const std::string &input_root,
         // store all HyCal hits and GEM hits
         // transform hits from lab to detector coordinates (reference geometry),
         // then back to lab coordinates with the input run_config geometry
-        std::vector<HCHit> hycal_hits;
-        std::vector<GEMHit> gem_hits[4];
-        for (int i = 0; i < ev.n_clusters; ++i) {
-            HCHit hit{
-                ev.cl_x[i], ev.cl_y[i], ev.cl_z[i],
-                ev.cl_energy[i], ev.cl_center[i], ev.cl_flag[i]
-            };
-            ApplyToLocal(ref_xform.hycal, hit);
-            ApplyToLab(in_xform.hycal, hit);
-            hycal_hits.push_back(hit);
-            ev.cl_x[i] = hit.x;
-            ev.cl_y[i] = hit.y;
-            ev.cl_z[i] = hit.z;
-        }
-        for (int d = 0; d < 4; ++d) {
-            for (int j = 0; j < ev.n_gem_hits; ++j) {
-                if (ev.det_id[j] != d) continue;
-                GEMHit hit{
-                    ev.gem_x[j], ev.gem_y[j], ev.gem_z[j], ev.det_id[j]
+        if (!no_gem_hits) {
+            std::vector<HCHit> hycal_hits;
+            std::vector<GEMHit> gem_hits[4];
+            for (int i = 0; i < ev.n_clusters; ++i) {
+                HCHit hit{
+                    ev.cl_x[i], ev.cl_y[i], ev.cl_z[i],
+                    ev.cl_energy[i], ev.cl_center[i], ev.cl_flag[i]
                 };
-                ApplyToLocal(ref_xform.gem[d], hit);
-                ApplyToLab(in_xform.gem[d], hit);
-                gem_hits[d].push_back(hit);
+                ApplyToLocal(ref_xform.hycal, hit);
+                ApplyToLab(in_xform.hycal, hit);
+                hycal_hits.push_back(hit);
+                ev.cl_x[i] = hit.x;
+                ev.cl_y[i] = hit.y;
+                ev.cl_z[i] = hit.z;
             }
-        }
+            for (int d = 0; d < 4; ++d) {
+                for (int j = 0; j < ev.n_gem_hits; ++j) {
+                    if (ev.det_id[j] != d) continue;
+                    GEMHit hit{
+                        ev.gem_x[j], ev.gem_y[j], ev.gem_z[j], ev.det_id[j]
+                    };
+                    ApplyToLocal(ref_xform.gem[d], hit);
+                    ApplyToLab(in_xform.gem[d], hit);
+                    gem_hits[d].push_back(hit);
+                }
+            }
 
-        // do the matching between HyCal hits and GEM hits
-        std::vector<MatchHit> matched_hits = matching.Match(hycal_hits, gem_hits[0], gem_hits[1], gem_hits[2], gem_hits[3]);
-        std::vector<MatchHit_perChamber> matched_hits_chamber = matching.MatchPerChamber(hycal_hits, gem_hits[0], gem_hits[1], gem_hits[2], gem_hits[3]); 
-        FillReconMatches(ev, matched_hits, matched_hits_chamber);
+            // do the matching between HyCal hits and GEM hits
+            std::vector<MatchHit> matched_hits = matching.Match(hycal_hits, gem_hits[0], gem_hits[1], gem_hits[2], gem_hits[3]);
+            std::vector<MatchHit_perChamber> matched_hits_chamber = matching.MatchPerChamber(hycal_hits, gem_hits[0], gem_hits[1], gem_hits[2], gem_hits[3]); 
+            FillReconMatches(ev, matched_hits, matched_hits_chamber);
+        }
 
         if (ev.matchNum == 1 && ev.n_clusters == 1) {
             // select single matched events for Mott electron
