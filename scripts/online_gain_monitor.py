@@ -6,7 +6,7 @@ Online LMS Gain Monitor (PyQt6)
 Polls clondaq2 for new EVIO files for a user-selected run, downloads missing
 files, updates LMS gain-correction ROOT output through
 ``prad2ana_online_gain_monitor_base``, and displays per-batch W-module gain
-time series.
+time series and gain stability maps.
 """
 
 from __future__ import annotations
@@ -95,6 +95,7 @@ QUANTITIES = [
     ("gain_long_change", "Long Change"),
     ("gain_run_change", "Run-to-Run Change"),
     ("gain_all_run_change", "Current vs All Runs"),
+    ("gain_non_stability", "Non-stability"),
 ]
 REF_CHOICES = ["Ref1", "Ref2", "Ref3", "Avg"]
 REF_COLORS = [
@@ -115,6 +116,13 @@ CHANGE_STOPS = [
     (0.25, (29, 78, 216)),
     (0.50, (34, 197, 94)),
     (0.75, (245, 158, 11)),
+    (1.00, (220, 38, 38)),
+]
+NON_STABILITY_STOPS = [
+    (0.00, (34, 197, 94)),
+    (0.35, (163, 230, 53)),
+    (0.65, (250, 204, 21)),
+    (0.82, (249, 115, 22)),
     (1.00, (220, 38, 38)),
 ]
 CHANGE_DEFAULT_RANGE = 0.10
@@ -464,17 +472,26 @@ class GainMapWidget(HyCalMapWidget):
     def __init__(self, parent=None):
         super().__init__(parent, enable_zoom_pan=True, include_lms=False)
         self._change_mode = False
+        self._non_stability_mode = False
 
     def set_change_mode(self, enabled: bool):
         self._change_mode = enabled
         self.update()
 
+    def set_non_stability_mode(self, enabled: bool):
+        self._non_stability_mode = enabled
+        self.update()
+
     def palette_stops(self):
+        if self._non_stability_mode:
+            return NON_STABILITY_STOPS
         return CHANGE_STOPS if self._change_mode else super().palette_stops()
 
     def _fmt_value(self, v: float) -> str:
         if not math.isfinite(v):
             return "nan"
+        if self._non_stability_mode:
+            return f"{v:.3g}"
         if self._change_mode:
             return f"{v * 100:+.2f}%"
         return f"{v:.4f}"
@@ -483,6 +500,8 @@ class GainMapWidget(HyCalMapWidget):
         v = self._values.get(name)
         if v is None or not math.isfinite(v):
             return name
+        if self._non_stability_mode:
+            return f"{name}: non-stability variance {v:.3g}"
         return f"{name}: {v:.6f}"
 
 
@@ -822,6 +841,7 @@ class OnlineGainMonitor(QMainWindow):
         self._ref_gain_file: Optional[Path] = None
         self._ref_file_gain_array: Optional[np.ndarray] = None
         self._ref_gain_cache: Dict[int, Optional[np.ndarray]] = {}
+        self._ref_keep_buttons: List[QPushButton] = []
         self._last_gain_drop_warning_key: Optional[Tuple[int, int, float]] = None
         self._replay_queue: List[Tuple[int, Path]] = []
         self._queued_snapshots: set[Path] = set()
@@ -1010,7 +1030,17 @@ class OnlineGainMonitor(QMainWindow):
         self._quantity.currentIndexChanged.connect(self._invalidate_and_refresh_views)
         top2.addWidget(self._quantity)
 
-        top2.addWidget(self._label("map range"))
+        self._log_scale = QCheckBox("log scale")
+        self._log_scale.setFont(QFont("Consolas", 10))
+        self._log_scale.setStyleSheet(themed(
+            f"QCheckBox{{color:{THEME.TEXT_DIM};spacing:4px;}}"
+            f"QCheckBox::indicator{{width:14px;height:14px;}}"
+        ))
+        self._log_scale.toggled.connect(self._refresh_views)
+        top2.addWidget(self._log_scale)
+
+        self._map_range_label = self._label("map range")
+        top2.addWidget(self._map_range_label)
         self._change_range = QDoubleSpinBox()
         self._change_range.setRange(0.1, 100.0)
         self._change_range.setDecimals(1)
@@ -1020,6 +1050,29 @@ class OnlineGainMonitor(QMainWindow):
         self._change_range.setFixedWidth(85)
         self._change_range.valueChanged.connect(self._refresh_views)
         top2.addWidget(self._change_range)
+
+        self._non_stability_range_label = self._label("max variance")
+        self._non_stability_range = QDoubleSpinBox()
+        self._non_stability_range.setRange(1e-8, 1e12)
+        self._non_stability_range.setDecimals(8)
+        self._non_stability_range.setSingleStep(1e-6)
+        self._non_stability_range.setKeyboardTracking(False)
+        self._non_stability_range.setToolTip(
+            "Maximum residual gain-ratio variance used for color saturation"
+        )
+        self._non_stability_range.valueChanged.connect(self._refresh_views)
+        self._non_stability_auto = QCheckBox("auto")
+        self._non_stability_auto.setChecked(True)
+        self._non_stability_auto.setToolTip(
+            "Automatically set the color scale maximum from the current map data"
+        )
+        self._non_stability_auto.toggled.connect(self._refresh_views)
+        self._non_stability_range_label.hide()
+        self._non_stability_range.hide()
+        self._non_stability_auto.hide()
+        top2.addWidget(self._non_stability_range_label)
+        top2.addWidget(self._non_stability_range)
+        top2.addWidget(self._non_stability_auto)
 
         top2.addWidget(self._label("drop warn"))
         self._drop_warn = QDoubleSpinBox()
@@ -1145,6 +1198,26 @@ class OnlineGainMonitor(QMainWindow):
         axis_lay.setContentsMargins(0, 0, 0, 0)
         axis_lay.setSpacing(4)
         axis_lay.addStretch()
+        axis_lay.addWidget(self._label("keep refs"))
+        for j, color in enumerate(REF_COLORS[:3]):
+            btn = QPushButton(REF_CHOICES[j])
+            btn.setCheckable(True)
+            btn.setChecked(True)
+            btn.setToolTip(
+                f"Keep {REF_CHOICES[j]}; uncheck to drop it from the Avg series"
+            )
+            btn.setFont(QFont("Consolas", 9, QFont.Weight.Bold))
+            btn.setStyleSheet(themed(
+                f"QPushButton{{background:{THEME.BUTTON};color:{THEME.TEXT_DIM};"
+                f"border:1px solid {THEME.BORDER};border-radius:3px;padding:3px 8px;}}"
+                f"QPushButton:hover{{background:{THEME.BUTTON_HOVER};}}"
+                f"QPushButton:checked{{background:{color.name()};color:white;"
+                f"border-color:{color.name()};}}"
+            ))
+            btn.toggled.connect(lambda checked, i=j: self._on_ref_keep_toggled(i, checked))
+            self._ref_keep_buttons.append(btn)
+            axis_lay.addWidget(btn)
+        axis_lay.addSpacing(10)
         axis_lay.addWidget(self._label("X axis"))
         self._x_axis_group = QButtonGroup(self)
         self._x_axis_group.setExclusive(True)
@@ -2199,6 +2272,20 @@ echo "__ONLINE_GAIN_STATUS__ run=$RUN remote=0 local=0 copied=0 lms=$LMS_COUNT o
     def _ref_ratio_bad_rel(self) -> float:
         return float(self._ref_ratio_tol.value()) / 100.0
 
+    def _kept_ref_indices(self) -> List[int]:
+        """Reference columns kept for the Avg series (always at least one)."""
+        if not self._ref_keep_buttons:
+            return [0, 1, 2]
+        kept = [j for j, btn in enumerate(self._ref_keep_buttons) if btn.isChecked()]
+        return kept or [0, 1, 2]
+
+    def _on_ref_keep_toggled(self, index: int, checked: bool):
+        if not checked and not any(btn.isChecked() for btn in self._ref_keep_buttons):
+            # Avg needs at least one reference, so refuse to drop the last one.
+            self._ref_keep_buttons[index].setChecked(True)
+            return
+        self._refresh_views()
+
     def _quantity_key(self) -> str:
         idx = self._quantity.currentIndex()
         if idx < 0 or idx >= len(QUANTITIES):
@@ -2443,9 +2530,11 @@ echo "__ONLINE_GAIN_STATUS__ run=$RUN remote=0 local=0 copied=0 lms=$LMS_COUNT o
         return masked_average(stacked, np.isfinite(stacked), 0)
 
     def _selected_values_for_batch(self) -> Dict[str, float]:
-        runs_data, _, _, arrays_by_run = self._get_view_context()
+        runs_data, _, masks_by_run, arrays_by_run = self._get_view_context()
         if not runs_data:
             return {}
+        if self._quantity_key() == "gain_non_stability":
+            return self._non_stability_map_values(runs_data, masks_by_run)
         latest = self._latest_map_array(runs_data, arrays_by_run)
         if latest is None:
             return {}
@@ -2453,12 +2542,68 @@ echo "__ONLINE_GAIN_STATUS__ run=$RUN remote=0 local=0 copied=0 lms=$LMS_COUNT o
         if ref_idx < 3:
             selected = np.asarray(latest[:, ref_idx], dtype=float)
         else:
-            latest = np.asarray(latest, dtype=float)
+            kept = self._kept_ref_indices()
+            latest = np.asarray(latest, dtype=float)[:, kept]
             valid = np.isfinite(latest)
             if not self._is_change_quantity():
                 valid &= (latest > 0.0) & (latest != 1.0)
             selected = masked_average(latest, valid, 1)
         return {f"W{i + 1}": float(value) for i, value in enumerate(selected)}
+
+    def _non_stability_map_values(self, runs_data, masks_by_run) -> Dict[str, float]:
+        run_centers = []
+        run_means = []
+        ref_idx = self._ref.currentIndex()
+        kept = self._kept_ref_indices()
+
+        for run in sorted(runs_data):
+            data = runs_data[run]
+            times = np.asarray(data.unix_time, dtype=float).reshape(-1)
+            valid_times = times[np.isfinite(times) & (times > 0.0)]
+            if valid_times.size == 0:
+                continue
+
+            values = np.asarray(self._base_gain_array(data), dtype=float)
+            masks = self._run_masks(masks_by_run, run, data.nbatches)
+            if ref_idx < 3:
+                selected = values[:, :, ref_idx]
+                valid = np.isfinite(selected) & (selected > 0.0) & masks[:, ref_idx, None]
+            else:
+                selected_refs = values[:, :, kept]
+                valid_refs = (
+                    np.isfinite(selected_refs) & (selected_refs > 0.0)
+                    & masks[:, kept][:, None, :]
+                )
+                selected = masked_average(selected_refs, valid_refs, 2)
+                valid = np.isfinite(selected)
+
+            run_means.append(masked_average(selected, valid, 0))
+            run_centers.append((float(np.min(valid_times)) + float(np.max(valid_times))) / 2.0)
+
+        if len(run_centers) < 2:
+            return {}
+
+        x = np.asarray(run_centers, dtype=float)
+        x -= np.mean(x)
+        means = np.asarray(run_means, dtype=float)
+        result = np.full(means.shape[1], np.nan, dtype=float)
+        for module_index in range(result.size):
+            y = means[:, module_index]
+            valid = np.isfinite(y)
+            if np.count_nonzero(valid) < 2:
+                continue
+            x_valid = x[valid]
+            y_valid = y[valid]
+            x_valid -= np.mean(x_valid)
+            denominator = float(np.dot(x_valid, x_valid))
+            if denominator <= 0.0:
+                continue
+            y_center = float(np.mean(y_valid))
+            slope = float(np.dot(x_valid, y_valid - y_center) / denominator)
+            residuals = y_valid - (y_center + slope * x_valid)
+            result[module_index] = float(np.var(residuals))
+
+        return {f"W{i + 1}": float(value) for i, value in enumerate(result)}
 
     def _run_average_value(self, arr, masks) -> float:
         ref_idx = self._ref.currentIndex()
@@ -2476,7 +2621,8 @@ echo "__ONLINE_GAIN_STATUS__ run=$RUN remote=0 local=0 copied=0 lms=$LMS_COUNT o
         valid = np.isfinite(values) & batch_masks[:, None, :]
         if not self._is_change_quantity():
             valid &= (values > 0.0) & (values != 1.0)
-        per_module = masked_average(values, valid, 2)
+        kept = self._kept_ref_indices()
+        per_module = masked_average(values[:, :, kept], valid[:, :, kept], 2)
         finite = np.isfinite(per_module)
         return float(np.mean(per_module[finite])) if np.any(finite) else math.nan
 
@@ -2505,7 +2651,11 @@ echo "__ONLINE_GAIN_STATUS__ run=$RUN remote=0 local=0 copied=0 lms=$LMS_COUNT o
         previous = runs[-2] if len(runs) >= 2 else None
         prev_text = f"{previous:06d}: {self._fmt_run_average(run_avgs[previous])}" if previous else "n/a"
         cur_text = f"{current:06d}: {self._fmt_run_average(run_avgs[current])}"
-        qlabel = QUANTITIES[self._quantity.currentIndex()][1]
+        qlabel = (
+            QUANTITIES[0][1]
+            if self._quantity_key() == "gain_non_stability"
+            else QUANTITIES[self._quantity.currentIndex()][1]
+        )
         ref_label = REF_CHOICES[self._ref.currentIndex()]
         self._run_avg_label.setText(
             f"Run avg {qlabel} [{ref_label}]   Prev {prev_text}   Current {cur_text}   All {self._fmt_run_average(all_avg)}"
@@ -2534,7 +2684,10 @@ echo "__ONLINE_GAIN_STATUS__ run=$RUN remote=0 local=0 copied=0 lms=$LMS_COUNT o
                 np.isfinite(values) & (values > 0.0) & (values != 1.0)
                 & masks[:, None, :]
             )
-            module_means = masked_average(values, valid, (0, 2))
+            kept = self._kept_ref_indices()
+            module_means = masked_average(
+                values[:, :, kept], valid[:, :, kept], (0, 2),
+            )
 
         lines = []
         for label in GAIN_SUMMARY_GROUPS:
@@ -2556,16 +2709,52 @@ echo "__ONLINE_GAIN_STATUS__ run=$RUN remote=0 local=0 copied=0 lms=$LMS_COUNT o
     def _refresh_views(self):
         values = self._selected_values_for_batch()
         finite = [v for v in values.values() if math.isfinite(v)]
+        is_non_stability = self._quantity_key() == "gain_non_stability"
         is_change = self._is_change_quantity()
         self._map.set_change_mode(is_change)
+        self._map.set_non_stability_mode(is_non_stability)
+        self._map.set_log_scale(is_non_stability and self._log_scale.isChecked())
+        self._log_scale.setEnabled(is_non_stability)
+        self._map_range_label.setVisible(not is_non_stability)
+        self._change_range.setVisible(not is_non_stability)
+        self._non_stability_range_label.setVisible(is_non_stability)
+        self._non_stability_range.setVisible(is_non_stability)
+        self._non_stability_auto.setVisible(is_non_stability)
+        self._non_stability_range.setEnabled(
+            is_non_stability and not self._non_stability_auto.isChecked()
+        )
         if finite:
-            span = self._change_map_range()
-            if is_change:
+            if is_non_stability:
+                positive = [value for value in finite if value > 0.0]
+                maximum = max(0.0, max(finite))
+                if self._non_stability_auto.isChecked():
+                    auto_maximum = max(maximum, self._non_stability_range.minimum())
+                    self._non_stability_range.setSingleStep(
+                        max(auto_maximum * 0.1, self._non_stability_range.minimum())
+                    )
+                    self._non_stability_range.setValue(auto_maximum)
+                high = float(self._non_stability_range.value())
+                if self._log_scale.isChecked() and positive:
+                    high = max(high, self._map.LOG_FLOOR * 10.0)
+                    low = max(min(positive) / 10.0, self._map.LOG_FLOOR)
+                    low = min(low, high / 10.0)
+                    high = max(high, low * 10.0)
+                elif self._log_scale.isChecked():
+                    low = self._map.LOG_FLOOR
+                    high = max(high, low * 10.0)
+                else:
+                    low = 0.0
+                    high = max(high, self._non_stability_range.minimum())
+                self._map.set_range(low, high)
+            elif is_change:
+                span = self._change_map_range()
                 lo, hi = -span, span
+                self._map.set_range(lo, hi)
             else:
+                span = self._change_map_range()
                 lo, hi = 1.0 - span, 1.0 + span
+                self._map.set_range(lo, hi)
             self._map.set_values(values)
-            self._map.set_range(lo, hi)
         else:
             self._map.set_values({})
 
@@ -2649,6 +2838,7 @@ echo "__ONLINE_GAIN_STATUS__ run=$RUN remote=0 local=0 copied=0 lms=$LMS_COUNT o
         ]
         unix_origin = min(valid_unix_times) if valid_unix_times else math.nan
         offset = 0.0
+        kept = self._kept_ref_indices()
         for run, data in sorted(runs_data.items()):
             arr = arrays_by_run[run]
             masks = self._run_masks(masks_by_run, run, data.nbatches)
@@ -2673,7 +2863,7 @@ echo "__ONLINE_GAIN_STATUS__ run=$RUN remote=0 local=0 copied=0 lms=$LMS_COUNT o
                     ref_ratio_values[j].append(float(data.ref_ratio[b, j]))
                     ref_ratio_ok[j].append(mask[j])
                     per_ref_values[j].append(float(arr[b, idx, j]) if mask[j] else math.nan)
-                vals = [arr[b, idx, j] for j in range(3) if mask[j]]
+                vals = [arr[b, idx, j] for j in kept if mask[j]]
                 avg_values.append(finite_avg(vals) if self._is_change_quantity() else positive_avg(vals))
                 offset += 1.0
             end = offset
@@ -2686,10 +2876,14 @@ echo "__ONLINE_GAIN_STATUS__ run=$RUN remote=0 local=0 copied=0 lms=$LMS_COUNT o
         if ref_idx < 3:
             series.append((REF_CHOICES[ref_idx], per_ref_values[ref_idx], REF_COLORS[ref_idx], False))
         else:
-            for j in range(3):
+            for j in kept:
                 series.append((REF_CHOICES[j], per_ref_values[j], REF_COLORS[j], False))
             series.append(("Avg", avg_values, REF_COLORS[3], True))
-        qlabel = QUANTITIES[self._quantity.currentIndex()][1]
+        qlabel = (
+            "Gain / Ref Gain (map: Non-stability)"
+            if self._quantity_key() == "gain_non_stability"
+            else QUANTITIES[self._quantity.currentIndex()][1]
+        )
         if self._norm_first5.isChecked() and not self._is_change_quantity():
             qlabel += f" (first {BASELINE_BATCHES} avg = 1)"
         span = self._change_map_range()

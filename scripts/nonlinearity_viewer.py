@@ -80,6 +80,25 @@ def estimate_sigma(E: float) -> float:
     return RESOLUTION * math.sqrt(max(E, 0.0) * 1000.0)
 
 
+PWO_ID0 = 1000  # fdec::PWO_ID0: W-modules are ids >= 1000
+
+
+def module_id_from_name(name: str) -> int:
+    """HyCal module id from its name (W366 -> 1366), as fdec::HyCalSystem does."""
+    digits = name[1:]
+    return int(digits) + PWO_ID0 if digits.isdigit() else -1
+
+
+def shower_depth(name: str, energy_mev: float) -> float:
+    """Shower-max depth (mm) behind the HyCal face, mirroring
+    fdec::shower_depth() in prad2det/src/HyCalCluster.cpp."""
+    if not math.isfinite(energy_mev) or energy_mev <= 0.0:
+        return 0.0
+    if module_id_from_name(name) >= PWO_ID0:
+        return 8.6 * (math.log(energy_mev / 1.1) - 0.5)
+    return 26.7 * (math.log(energy_mev / 2.84) - 0.5)
+
+
 # Gaussian fit helpers
 
 def _gauss(x: np.ndarray, amp: float, mu: float, sig: float) -> np.ndarray:
@@ -345,7 +364,6 @@ class ModuleData:
     def __init__(
         self, name: str, x: float, y: float, row: int = -1, col: int = -1,
         hycal_z_by_beam: Optional[Dict[str, float]] = None,
-        target_xy_by_beam: Optional[Dict[str, Tuple[float, float]]] = None,
     ):
         self.name  = name
         self.x     = float(x)
@@ -353,22 +371,26 @@ class ModuleData:
         self.row   = int(row)
         self.col   = int(col)
         hycal_z_by_beam = hycal_z_by_beam or {}
-        target_xy_by_beam = target_xy_by_beam or {}
-        target_x, target_y = target_xy_by_beam.get("3p5", (0.0, 0.0))
         self.theta = math.degrees(math.atan2(
-            math.hypot(x - target_x, y - target_y),
+            math.hypot(x, y),
             hycal_z_by_beam.get("3p5", Z_HYCAL)))
 
         self.e_exp:     Dict[str, float] = {}
         self.sigma_exp: Dict[str, float] = {}
+        radius = math.hypot(x, y)
         for cfg in _PEAK_CONFIGS:
             key = str(cfg["key"])
             tag = str(cfg["tag"])
             z = hycal_z_by_beam.get(tag, Z_HYCAL)
-            target_x, target_y = target_xy_by_beam.get(tag, (0.0, 0.0))
-            theta = math.degrees(math.atan2(
-                math.hypot(x - target_x, y - target_y), z))
-            E = expected_energy(theta, float(cfg["ebeam"]), str(cfg["kind"]))
+            ebeam = float(cfg["ebeam"])
+            kind = str(cfg["kind"])
+            # Same two-step shower-depth correction as nonlinearity.cpp: first
+            # the energy at the module centre on the HyCal face, then move the
+            # centre to the shower-max plane and recompute.
+            theta = math.degrees(math.atan2(radius, z))
+            E = expected_energy(theta, ebeam, kind)
+            theta = math.degrees(math.atan2(radius, z + shower_depth(name, E)))
+            E = expected_energy(theta, ebeam, kind)
             self.e_exp[key]     = E
             self.sigma_exp[key] = estimate_sigma(E) if E > 0.0 else 1.0
 
@@ -480,43 +502,53 @@ class ModuleData:
     def fit_nl2_fixed_vertex(
         self, base_beam_tag: str, vertex_energy: float = _NL_FIXED_VERTEX_ENERGY,
     ) -> Tuple[float, float]:
-        """Fit base-beam e-p/e-e points with R(E_base)=1 and a fixed vertex."""
+        """Match only the base-beam e-e point with R(E_base)=1 and a fixed vertex.
+
+        If the base-energy e-e ratio (E_rec/E_exp) is >= 1, the point cannot lie
+        on a concave-down curve, so nl2 is set to 0 and nl1 is chosen to match the
+        e-e point with a pure linear correction."""
         if not math.isfinite(vertex_energy) or vertex_energy <= 0.0:
             raise ValueError("Vertex energy must be a positive finite value.")
-        keys = (f"ep_{base_beam_tag}", f"ee_{base_beam_tag}")
-        E_base = self.e_exp[keys[0]]
+        key = f"ee_{base_beam_tag}"
+        E_base = self.e_exp[f"ep_{base_beam_tag}"]
         if E_base <= 0.0:
             raise ValueError("Base-energy e-p expected energy is unavailable.")
 
-        vertex_t = (vertex_energy - E_base) / 1000.0
-        basis = []
-        residuals = []
-        weights = []
-        for key in keys:
-            E_exp = self.e_exp[key]
-            E_rec = self.measured_peak(key)
-            if E_exp <= 0.0 or E_rec <= 0.0:
+        E_exp = self.e_exp[key]
+        E_rec = self.measured_peak(key)
+        if E_exp <= 0.0 or E_rec <= 0.0:
+            raise ValueError(
+                f"{peak_cfg(key)['label']} peak is unavailable; fit the base-energy e-e peak first.")
+        t = (E_rec - E_base) / 1000.0
+        ratio = E_rec / E_exp
+        residual = ratio - 1.0
+
+        # Base-energy e-e ratio >= 1: no concave-down maximum is possible, so
+        # fall back to a linear correction (nl2 = 0) matched to the e-e point.
+        if ratio >= 1.0:
+            if not math.isfinite(t) or t == 0.0:
                 raise ValueError(
-                    f"{peak_cfg(key)['label']} peak is unavailable; fit both base-energy peaks first.")
-            t = (E_rec - E_base) / 1000.0
-            basis.append(t * (t - 2.0 * vertex_t))
-            residuals.append(E_rec / E_exp - 1.0)
-            error = self.peak_mean_error[key]
-            sigma_Erec = error if math.isfinite(error) and error > 0.0 else 1.0
-            sigma_ratio = sigma_Erec / E_exp
-            weights.append(2.0 / max(sigma_ratio * sigma_ratio, 1e-24))
+                    "The base-energy e-e peak coincides with E_base; cannot determine a linear correction.")
+            nl1 = residual / t
+            if not math.isfinite(nl1) or abs(nl1) > _NL_MANUAL_COEFFICIENT_LIMIT:
+                raise ValueError("The linear correction exceeds the manual coefficient limit.")
+            return nl1, 0.0
 
-        basis_arr = np.asarray(basis)
-        residuals_arr = np.asarray(residuals)
-        weights_arr = np.asarray(weights)
-        denominator = float(np.sum(weights_arr * basis_arr * basis_arr))
+        vertex_t = (vertex_energy - E_base) / 1000.0
+        basis = t * (t - 2.0 * vertex_t)
+        error = self.peak_mean_error[key]
+        sigma_Erec = error if math.isfinite(error) and error > 0.0 else 1.0
+        sigma_ratio = sigma_Erec / E_exp
+        weight = 1.0 / max(sigma_ratio * sigma_ratio, 1e-24)
+
+        denominator = weight * basis * basis
         if not math.isfinite(denominator) or denominator <= 0.0:
-            raise ValueError("Base-energy peaks do not constrain the fixed-vertex fit.")
+            raise ValueError("The base-energy e-e peak does not constrain the fixed-vertex fit.")
 
-        nl2 = float(np.sum(weights_arr * basis_arr * residuals_arr) / denominator)
+        nl2 = float(weight * basis * residual / denominator)
         if not math.isfinite(nl2) or nl2 >= 0.0:
             raise ValueError(
-                "The base-energy peaks do not produce a concave-down fit with a maximum.")
+                "The base-energy e-e peak does not produce a concave-down fit with a maximum.")
         nl1 = -2.0 * nl2 * vertex_t
         if max(abs(nl1), abs(nl2)) > _NL_MANUAL_COEFFICIENT_LIMIT:
             raise ValueError("The fitted coefficients exceed the manual coefficient limit.")
@@ -625,7 +657,6 @@ def load_all(root_path: Optional[Path]) -> Dict[str, ModuleData]:
         return {}
 
     hycal_z_by_beam = {}
-    target_xy_by_beam = {}
     root_dirs = {}
     if root_path is not None and root_path.is_file() and HAS_UPROOT:
         try:
@@ -635,9 +666,6 @@ def load_all(root_path: Optional[Path]) -> Dict[str, ModuleData]:
                     z = _read_hycal_z(root_dir)
                     if z is not None:
                         hycal_z_by_beam[tag] = z
-                    target_xy = _read_target_xy(root_dir)
-                    if target_xy is not None:
-                        target_xy_by_beam[tag] = target_xy
             if not hycal_z_by_beam:
                 print(
                     "Warning: ROOT file has no hycal_z_mm metadata; "
@@ -651,7 +679,7 @@ def load_all(root_path: Optional[Path]) -> Dict[str, ModuleData]:
     data: Dict[str, ModuleData] = {}
     for name, (x, y, row, col) in geo.items():
         data[name] = ModuleData(
-            name, x, y, row, col, hycal_z_by_beam, target_xy_by_beam)
+            name, x, y, row, col, hycal_z_by_beam)
 
     if root_path is not None and root_path.is_file() and HAS_UPROOT:
         try:
@@ -906,7 +934,7 @@ class NLViewerWindow(QMainWindow):
         self._fit_fixed_vertex_btn = QPushButton("Fit Current Module")
         self._fit_fixed_vertex_btn.setEnabled(False)
         self._fit_fixed_vertex_btn.setToolTip(
-            "Fit only the selected base-energy e-p and e-e peaks.\n"
+            "Match only the selected base-energy e-e peak; the e-p measurement is not used.\n"
             "Constrain the 2nd-order curve to R(E_base)=1 and its maximum to the selected vertex energy.")
         self._fit_fixed_vertex_btn.clicked.connect(self._do_fit_fixed_vertex)
         actions.addWidget(self._fit_fixed_vertex_btn)
@@ -923,7 +951,7 @@ class NLViewerWindow(QMainWindow):
         self._fit_fixed_vertex_all_btn = QPushButton("Fit All Modules")
         self._fit_fixed_vertex_all_btn.setEnabled(False)
         self._fit_fixed_vertex_all_btn.setToolTip(
-            "Apply the fixed-vertex fit to every loaded module using its base-energy e-p/e-e peaks.")
+            "Apply the fixed-vertex fit to every loaded module, matching only each base-energy e-e peak.")
         self._fit_fixed_vertex_all_btn.clicked.connect(self._do_fit_fixed_vertex_all)
         actions.addWidget(self._fit_fixed_vertex_all_btn)
         hint = QLabel("Edit or use arrows; curves and corrected points update live.")
@@ -1173,19 +1201,20 @@ class NLViewerWindow(QMainWindow):
 
         nl1, nl2 = d.nl2_1, d.nl2_2
         self._refresh_map()
-        self._refresh_current_fit_display(
-            status=(
-                f"{d.name}: fitted base-energy e-p/e-e only; "
-                f"2nd-order maximum fixed at {vertex_energy:.1f} MeV "
-                f"(nl₁={nl1:.6f}, nl₂={nl2:.6f}); R(E_base)=1."),
-            refit=False,
-        )
+        if nl2 == 0.0:
+            note = (f"{d.name}: base-energy e-e ratio ≥ 1 → linear fallback "
+                    f"(nl₂=0, nl₁={nl1:.6f}); R(E_base)=1.")
+        else:
+            note = (f"{d.name}: matched base-energy e-e only (e-p measurement excluded); "
+                    f"2nd-order maximum fixed at {vertex_energy:.1f} MeV "
+                    f"(nl₁={nl1:.6f}, nl₂={nl2:.6f}); R(E_base)=1.")
+        self._refresh_current_fit_display(status=note, refit=False)
 
     def _apply_fixed_vertex_fit(self, d: ModuleData, vertex_energy: float) -> None:
         nl1, nl2 = d.fit_nl2_fixed_vertex(self._base_beam_tag, vertex_energy)
         d.nl2_1, d.nl2_2 = nl1, nl2
         d.nl_coefficients_manual = True
-        d.nl2_fixed_vertex_energy = vertex_energy
+        d.nl2_fixed_vertex_energy = vertex_energy if nl2 != 0.0 else None
         points = d.linearity_points(self._base_beam_tag)
         E_base = d.e_exp[f"ep_{self._base_beam_tag}"]
         d.update_correction_residuals(

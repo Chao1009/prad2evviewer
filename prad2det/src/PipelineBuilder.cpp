@@ -437,7 +437,7 @@ Pipeline PipelineBuilder::build()
             out.hycal_energy_bias = fdec::LoadHyCalEnergyBias(
                 out.hycal_energy_bias_ee_path,
                 out.hycal_energy_bias_ep_path,
-                out.hycal, out.run_cfg.Ebeam);
+                out.hycal, out.run_cfg.Ebeam, out.run_cfg.hycal_z);
             out.hycal_cluster_cfg.energy_bias = out.hycal_energy_bias;
 
             LOG("[setup] HC E bias : beam=", out.run_cfg.Ebeam,

@@ -1,6 +1,7 @@
 
 #include "PhysicsTools.h"
 #include "HyCalSystem.h"
+#include "HyCalCluster.h"
 #include "EventData.h"
 #include "EventData_io.h"
 #include "MatchingTools.h"
@@ -186,13 +187,17 @@ int main(int argc, char *argv[])
         TH1F *energy_histogram = merged->h1_E_modules[i].get();
         if (energy_histogram->GetEntries() < 200) continue;
 
-        float mod_x = mod->x - gRunConfig.target_x;
-        float mod_y = mod->y - gRunConfig.target_y;
+        float mod_x = mod->x;
+        float mod_y = mod->y;
 
-        const float theta = std::atan2(
+        float theta = std::atan2(
             std::sqrt(mod_x * mod_x + mod_y * mod_y),
             gRunConfig.hycal_z) * 180.0f / M_PI;
-        const float expected_energy = analysis::PhysicsTools::ExpectedEnergy(
+        float expected_energy = analysis::PhysicsTools::ExpectedEnergy(
+            theta, gRunConfig.Ebeam, mode == EnergyMode::Ep ? "ep" : "ee");
+        theta = std::atan2(std::sqrt(mod_x * mod_x + mod_y * mod_y),
+            gRunConfig.hycal_z + fdec::shower_depth(mod->id, expected_energy)) * 180.0f / M_PI;
+        expected_energy = analysis::PhysicsTools::ExpectedEnergy(
             theta, gRunConfig.Ebeam, mode == EnergyMode::Ep ? "ep" : "ee");
         auto fit_result = physics.fitPeak(energy_histogram, expected_energy, true);
         const float peak = static_cast<float>(fit_result[0]);
@@ -232,6 +237,7 @@ int main(int argc, char *argv[])
         const double angle = 0.5 * (binEdge[i] + binEdge[i + 1]);
         const double expected_energy = analysis::PhysicsTools::ExpectedEnergy(
             angle, gRunConfig.Ebeam, mode == EnergyMode::Ep ? "ep" : "ee");
+        
         TH1F *const hists[3] = {merged->h1_Erecon_theta[i].get(),
                                 merged->h1_Erecon_theta_center[i].get(),
                                 merged->h1_Erecon_theta_edge[i].get()};
@@ -565,6 +571,8 @@ static bool processRootFile(const std::string &input_file, const RunConfig &run_
             hc_hit.energy = event.cl_energy[0];
 
             // Move back to HyCal center coordinates
+            // Get the raw reconstructed position before shower depth and beam center correction
+            GetProjection(hc_hit, hc_hit.z + fdec::shower_depth(event.cl_center[0], event.cl_energy[0]));
             hc_hit.x -= event.hycal_center_x;
             hc_hit.y -= event.hycal_center_y;
             if (!InHyCalRing(hc_hit.x, hc_hit.y, 2.0, 15.)) continue;
@@ -631,44 +639,65 @@ static bool processRootFile(const std::string &input_file, const RunConfig &run_
                 // Project to HyCal surface
                 GetProjection(gem_hit, hc_hit.z);
 
+                const auto *mod = hycal.module_by_id(event.cl_center[j]);
+                if (!mod) continue;
+                const int module_index = mod->id - 1001;
+                if (module_index < 0 || module_index >= 1156) continue;
+
                 const float theta = std::atan2(
                     std::sqrt(gem_hit.x * gem_hit.x + gem_hit.y * gem_hit.y), gem_hit.z) * 180.0f / M_PI;
+                const double expect_energy = analysis::PhysicsTools::ExpectedEnergy(
+                    theta, run_config.Ebeam, "ee");
+
+                float theta_mod = std::atan2(std::sqrt(mod->x*mod->x + mod->y*mod->y), run_config.hycal_z) * 180.f / M_PI;
+                double expect_energy_mod = analysis::PhysicsTools::ExpectedEnergy(
+                        theta_mod, run_config.Ebeam, "ee");
+                theta_mod = std::atan2(std::sqrt(mod->x*mod->x + mod->y*mod->y), 
+                    run_config.hycal_z + fdec::shower_depth(mod->id, expect_energy_mod)) * 180.f / M_PI;
+                expect_energy_mod = analysis::PhysicsTools::ExpectedEnergy(
+                        theta_mod, run_config.Ebeam, "ee");
+
+                result->h1_E_modules[module_index]->Fill(event.cl_energy[j] * expect_energy_mod / expect_energy);
 
                 // Move back to HyCal center coordinates
+                // Get the raw reconstructed position before shower depth and beam center correction
+                GetProjection(hc_hit, hc_hit.z + fdec::shower_depth(event.cl_center[j], event.cl_energy[j]));
+                GetProjection(gem_hit, gem_hit.z + fdec::shower_depth(event.cl_center[j], event.cl_energy[j]));
+
                 hc_hit.x -= event.hycal_center_x;
                 hc_hit.y -= event.hycal_center_y;
 
                 gem_hit.x -= event.hycal_center_x;
                 gem_hit.y -= event.hycal_center_y;
 
-                const auto *mod = hycal.module_by_id(event.cl_center[j]);
-                if (!mod) continue;
-                const int module_index = mod->id - 1001;
-                if (module_index < 0 || module_index >= 1156) continue;
-                const auto [xd_gem, yd_gem] = mod->cell_offset(gem_hit.x, gem_hit.y);
+                const auto [xd_hc, yd_hc] = mod->cell_offset(hc_hit.x, hc_hit.y);
 
                 const int theta_bin = result->h1_yield_theta->GetXaxis()->FindBin(theta);
+                const float theta_center = result->h1_yield_theta->GetXaxis()->GetBinCenter(theta_bin);
+                double expect_energy_center = analysis::PhysicsTools::ExpectedEnergy(
+                        theta_center, run_config.Ebeam, "ee");
+                float energy_center = event.cl_energy[j] * expect_energy_center / expect_energy;
+
                 if (theta_bin >= 1 && theta_bin <= Nbins) {
                     result->h1_yield_theta->Fill(
                         theta, 1.0 / result->h1_yield_theta->GetXaxis()->GetBinWidth(theta_bin));
-                    result->h1_Erecon_theta[theta_bin - 1]->Fill(event.cl_energy[j]);
-                    if (std::fabs(xd_gem) < 0.15f && std::fabs(yd_gem) < 0.15f) {
-                        result->h1_Erecon_theta_center[theta_bin - 1]->Fill(event.cl_energy[j]);
+                    result->h1_Erecon_theta[theta_bin - 1]->Fill(energy_center);
+                    if (std::fabs(xd_hc) < 0.3f && std::fabs(yd_hc) < 0.3f) {
+                        result->h1_Erecon_theta_center[theta_bin - 1]->Fill(energy_center);
                     } else {
-                        result->h1_Erecon_theta_edge[theta_bin - 1]->Fill(event.cl_energy[j]);
+                        result->h1_Erecon_theta_edge[theta_bin - 1]->Fill(energy_center);
                     }
                 }
                 result->h2_Erecon_theta->Fill(theta, event.cl_energy[j]);
 
-                if (std::fabs(xd_gem) < 0.15f && std::fabs(yd_gem) < 0.15f) {
+                if (std::fabs(xd_hc) < 0.3f && std::fabs(yd_hc) < 0.3f) {
                     result->h2_Erecon_theta_center->Fill(theta, event.cl_energy[j]);
-                    result->h1_E_modules[module_index]->Fill(event.cl_energy[j]);
                 } else {
                     result->h2_Erecon_theta_edge->Fill(theta, event.cl_energy[j]);
                 }
 
                 result->h2_hit_hycal->Fill(hc_hit.x, hc_hit.y);
-                result->h2_hit_module_hycal->Fill(xd_gem, yd_gem);
+                result->h2_hit_module_hycal->Fill(xd_hc, yd_hc);
             }
             ++result->events_processed;
         }

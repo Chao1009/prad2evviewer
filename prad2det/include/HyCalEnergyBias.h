@@ -7,6 +7,11 @@
 // where bias = E_rec / E_expected - 1.  The correction factor is therefore
 // 1 / (1 + bias).  The optional top-level "grid_size" selects the map
 // resolution; files without it retain the legacy 5x5 format.
+//
+// Two maps are loaded per module: "ee" (Möller showers, lower energy) and
+// "ep" (elastic clusters near the beam energy).  BuildExpectedEnergy()
+// precomputes both kinematic centres per module, and a cluster is corrected
+// with the map whose centre is closer to its energy and do interpolation in between the 2 regions.
 //=============================================================================
 
 #include "HyCalSystem.h"
@@ -57,23 +62,106 @@ struct HyCalEnergyBias {
     }
 
     float beam_energy = 0.f;
+    // Distance from the target to the HyCal plane (mm), used for the
+    // per-module scattering angles.
+    float hycal_z = 6260.f;
     std::vector<Grid> ee;
     std::vector<Grid> ep;
     int ee_grid_size = GRID_SIZE;
     int ep_grid_size = GRID_SIZE;
     int ee_cells_loaded = 0;
     int ep_cells_loaded = 0;
+    // Per-module expected Möller (ee) and elastic e-p (ep) cluster energies in
+    // MeV, indexed by Module::index. Zero means no expectation (non-PbWO4 or
+    // unknown kinematics). Filled by BuildExpectedEnergy().
+    std::vector<float> ee_expected;
+    std::vector<float> ep_expected;
+
+    // Absolute energy resolution sigma_E (MeV) for a cluster of `energy`.
+    static float energy_sigma(float energy)
+    {
+        if (!(energy > 0.f)) return 0.f;
+        return 0.03f * energy / std::sqrt(energy / 1000.f);
+    }
+
+    static float energy_loss(float theta_deg)
+    {
+        constexpr float kPi = 3.14159265358979f;
+        const float theta = theta_deg * kPi / 180.f;
+        const float sec = (std::cos(theta) > 0.01f) ? 1.f / std::cos(theta) : 100.f;
+        return (0.500f * 1.6f + 0.120f * 1.6f +
+                0.100f * 2.0f + 0.480f * 1.8f) * sec;
+    }
+
+    // Expected cluster energy (MeV) for elastic e-p (`ep = true`) or
+    // Möller (`ep = false`) scattering at `theta_deg`; mirrors
+    // analysis::PhysicsTools::ExpectedEnergy.
+    static float expected_energy(float theta_deg, float beam, bool ep)
+    {
+        constexpr float kPi = 3.14159265358979f;
+        constexpr float kProtonMass = 938.272f;
+        constexpr float kElectronMass = 0.51099895f;
+        if (!(beam > 0.f)) return 0.f;
+        const float theta = theta_deg * kPi / 180.f;
+        const float cos_t = std::cos(theta);
+        float energy;
+        if (ep) {
+            energy = beam * kProtonMass /
+                     (kProtonMass + beam * (1.f - cos_t));
+        } else {
+            const float gamma = beam / kElectronMass;
+            const float num = (gamma + 1.f) + (gamma - 1.f) * cos_t * cos_t;
+            const float den = (gamma + 1.f) - (gamma - 1.f) * cos_t * cos_t;
+            if (!(den > 0.f)) return 0.f;
+            energy = kElectronMass * num / den;
+        }
+        return energy - energy_loss(theta_deg);
+    }
 
     float ep_threshold() const
     {
         if (beam_energy <= 0.f) return 0.f;
-        return beam_energy - 3.5f * 0.03f * beam_energy /
-                             std::sqrt(beam_energy / 1000.f);
+        return beam_energy - 3.5f * energy_sigma(beam_energy);
+    }
+
+    // Precompute each PbWO4 module's expected Möller and elastic e-p cluster
+    // energy from its scattering angle.
+    void BuildExpectedEnergy(const HyCalSystem &hycal)
+    {
+        const int n = hycal.module_count();
+        ee_expected.assign(n, 0.f);
+        ep_expected.assign(n, 0.f);
+        if (!(beam_energy > 0.f) || !(hycal_z > 0.f)) return;
+        for (int i = 0; i < n; ++i) {
+            const auto &module = hycal.module(i);
+            if (!module.is_pwo4()) continue;
+            const float r = std::sqrt(module.x * module.x +
+                                      module.y * module.y);
+            const float theta = std::atan2(r, hycal_z) *
+                                180.f / 3.14159265358979f;
+            ee_expected[i] = expected_energy(theta, beam_energy, false);
+            ep_expected[i] = expected_energy(theta, beam_energy, true);
+        }
     }
 
     bool is_ep(float cluster_energy) const
     {
         return cluster_energy > ep_threshold();
+    }
+
+    // True when `cluster_energy` is closer to the module's precomputed ep
+    // expectation than to its ee one.
+    bool is_ep(const Module &module, float cluster_energy) const
+    {
+        const int index = module.index;
+        if (index < 0 || index >= static_cast<int>(ep_expected.size()))
+            return is_ep(cluster_energy);
+        const float ee_centre = ee_expected[index];
+        const float ep_centre = ep_expected[index];
+        if (!(ee_centre > 0.f) || !(ep_centre > 0.f))
+            return is_ep(cluster_energy);
+        return std::fabs(cluster_energy - ep_centre) <
+               std::fabs(cluster_energy - ee_centre);
     }
 
     // Grid cell of a hit at (x, y) on `module`; the bias-table producer
@@ -109,14 +197,40 @@ struct HyCalEnergyBias {
             !std::isfinite(cluster_energy))
             return 0.f;
 
-        const bool use_ep = is_ep(cluster_energy);
-        const auto &table = use_ep ? ep : ee;
-        const int grid_size = use_ep ? ep_grid_size : ee_grid_size;
-        int column, row;
-        if (!cell(module, x, y, grid_size, column, row))
+        const bool use_ep = is_ep(module, cluster_energy);
+        const auto &table_ep = ep;
+        const auto &table_ee = ee;
+        const int grid_size_ep = ep_grid_size;
+        const int grid_size_ee = ee_grid_size;
+        int column_ep, row_ep;
+        int column_ee, row_ee;
+        if (!cell(module, x, y, grid_size_ep, column_ep, row_ep))
             return 0.f;
-        if (module.index >= static_cast<int>(table.size())) return 0.f;
-        return table[module.index][row * grid_size + column];
+        if (!cell(module, x, y, grid_size_ee, column_ee, row_ee))
+            return 0.f;
+        if (module.index >= static_cast<int>(table_ep.size())) return 0.f;
+        float bias_ep = table_ep[module.index][row_ep * grid_size_ep + column_ep];
+        float bias_ee = table_ee[module.index][row_ee * grid_size_ee + column_ee];
+
+        float bias_factor = 0, boundary = 3.f;
+        float ep_band = ep_expected[module.index] - boundary * energy_sigma(ep_expected[module.index]);
+        float ee_band = ee_expected[module.index] + boundary * energy_sigma(ee_expected[module.index]);
+        if (ep_band - ee_band < 20.0f) {
+            ep_band = 0.5f * (ep_expected[module.index] + ee_expected[module.index]) + 10.f;
+            ee_band = 0.5f * (ep_expected[module.index] + ee_expected[module.index]) - 10.f;
+        }
+
+        if (cluster_energy >= ep_band) bias_factor = bias_ep;
+        if (cluster_energy <= ee_band) bias_factor = bias_ee;
+        
+        if (cluster_energy < ep_band && cluster_energy > ee_band)
+        {
+            float ep_weight = bias_ep * (cluster_energy - ee_band) / (ep_band - ee_band);
+            float ee_weight = bias_ee * (ep_band - cluster_energy) / (ep_band - ee_band);
+            bias_factor = ep_weight + ee_weight;
+        }
+
+        return bias_factor;
     }
 
     float correction_factor(const Module &module, float x, float y,
@@ -195,14 +309,16 @@ inline int LoadHyCalEnergyBiasFile(const std::string &path,
 
 inline std::shared_ptr<const HyCalEnergyBias> LoadHyCalEnergyBias(
     const std::string &ee_path, const std::string &ep_path,
-    const HyCalSystem &hycal, float beam_energy)
+    const HyCalSystem &hycal, float beam_energy, float hycal_z = 6260.f)
 {
     auto result = std::make_shared<HyCalEnergyBias>();
     result->beam_energy = beam_energy;
+    result->hycal_z = hycal_z;
     result->ee_cells_loaded = detail::LoadHyCalEnergyBiasFile(
         ee_path, hycal, result->ee, result->ee_grid_size);
     result->ep_cells_loaded = detail::LoadHyCalEnergyBiasFile(
         ep_path, hycal, result->ep, result->ep_grid_size);
+    result->BuildExpectedEnergy(hycal);
     return result;
 }
 

@@ -6,6 +6,7 @@
 
 #include <nlohmann/json.hpp>
 
+#include <cmath>
 #include <filesystem>
 #include <fstream>
 #include <string>
@@ -63,31 +64,77 @@ int main()
     write_fixture(ee_path, 0.10f, 0.25f);
     write_fixture(ep_path, -0.20f, -0.30f);
 
+    const float hycal_z = 6225.f;
     auto bias = fdec::LoadHyCalEnergyBias(
-        ee_path.string(), ep_path.string(), hycal, 2200.f);
+        ee_path.string(), ep_path.string(), hycal, 2200.f, hycal_z);
     check(bias->ee_cells_loaded == 25, "load 25 ee cells");
     check(bias->ep_cells_loaded == 25, "load 25 ep cells");
 
-    const float threshold = bias->ep_threshold();
-    check(!bias->is_ep(threshold), "threshold equality selects ee");
-    check(bias->is_ep(threshold + 0.01f), "energy above threshold selects ep");
+    const int w1_index = w1->index;
+    const float w1_theta = std::atan2(
+        std::sqrt(w1->x * w1->x + w1->y * w1->y), hycal_z) *
+        180.f / 3.14159265358979f;
+    const float ee_centre = fdec::HyCalEnergyBias::expected_energy(
+        w1_theta, 2200.f, false);
+    const float ep_centre = fdec::HyCalEnergyBias::expected_energy(
+        w1_theta, 2200.f, true);
+    check(ep_centre > ee_centre, "W1 ep centre above its ee centre");
+    check(close_to(bias->ee_expected[w1_index], ee_centre, 0.01f) &&
+          close_to(bias->ep_expected[w1_index], ep_centre, 0.01f),
+          "BuildExpectedEnergy precomputes ee and ep centres");
+    check(close_to(bias->ee_expected[g1->index], 0.f) &&
+          close_to(bias->ep_expected[g1->index], 0.f),
+          "PbGlass has no precomputed expectation");
+
+    const float ee_energy = ee_centre - 10.f;
+    const float ep_energy = ep_centre + 10.f;
+    const float midpoint = 0.5f * (ee_centre + ep_centre);
+
+    check(!bias->is_ep(*w1, ee_energy), "energy near ee centre selects ee");
+    check(bias->is_ep(*w1, ep_energy), "energy near ep centre selects ep");
+    check(!bias->is_ep(*w1, midpoint - 1.f) &&
+          bias->is_ep(*w1, midpoint + 1.f),
+          "nearest-centre selection switches at the centre midpoint");
 
     check(close_to(bias->bias(*w1, static_cast<float>(w1->x),
-                              static_cast<float>(w1->y), threshold), 0.10f),
+                              static_cast<float>(w1->y), ee_energy), 0.10f),
           "center ee cell lookup");
     check(close_to(bias->bias(*w1,
                               static_cast<float>(w1->x - 0.49 * w1->size_x),
                               static_cast<float>(w1->y + 0.49 * w1->size_y),
-                              threshold), 0.25f),
+                              ee_energy), 0.25f),
           "columns increase with +x and rows increase with +y");
     check(close_to(bias->bias(*w1,
                               static_cast<float>(w1->x - 2.0 * w1->size_x),
                               static_cast<float>(w1->y + 2.0 * w1->size_y),
-                              threshold), 0.25f),
+                              ee_energy), 0.25f),
           "out-of-cell positions clamp to edge bin");
+    check(close_to(bias->bias(*w1, static_cast<float>(w1->x),
+                              static_cast<float>(w1->y), ep_energy), -0.20f),
+          "center ep cell lookup near the ep centre");
+    check(close_to(bias->bias(*w1, static_cast<float>(w1->x),
+                              static_cast<float>(w1->y), midpoint - 1.f), 0.10f),
+          "below the midpoint uses pure ee");
+    check(close_to(bias->bias(*w1, static_cast<float>(w1->x),
+                              static_cast<float>(w1->y), midpoint + 1.f), -0.20f),
+          "above the midpoint uses pure ep");
     check(close_to(bias->correction_factor(*g1, static_cast<float>(g1->x),
                                            static_cast<float>(g1->y), 2100.f), 1.f),
           "PbGlass uses identity correction");
+
+    // Central module: its ee and ep centres are close, the midpoint still
+    // separates them.
+    const auto *central = hycal.module_by_name("W527");
+    check(central != nullptr && central->is_pwo4(), "find central module W527");
+    if (central) {
+        const float ee_c = bias->ee_expected[central->index];
+        const float ep_c = bias->ep_expected[central->index];
+        check(ee_c > 0.f && ep_c > ee_c,
+              "central module has ordered ee and ep centres");
+        check(!bias->is_ep(*central, ee_c) &&
+              bias->is_ep(*central, ep_c),
+              "central module selects the nearest centre");
+    }
     check(close_to(bias->correction_factor(*w1, static_cast<float>(w1->x),
                                            static_cast<float>(w1->y), 2100.f), 1.25f),
           "ep bias converts to reciprocal correction factor");
@@ -97,18 +144,18 @@ int main()
     write_fixture(ee10_path, 0.11f, 0.37f, 10);
     write_fixture(ep10_path, -0.21f, -0.31f, 10);
     auto bias10 = fdec::LoadHyCalEnergyBias(
-        ee10_path.string(), ep10_path.string(), hycal, 2200.f);
+        ee10_path.string(), ep10_path.string(), hycal, 2200.f, hycal_z);
     check(bias10->ee_grid_size == 10 && bias10->ep_grid_size == 10,
           "load 10x10 grid sizes");
     check(bias10->ee_cells_loaded == 100 && bias10->ep_cells_loaded == 100,
           "load 100 cells from each 10x10 table");
     check(close_to(bias10->bias(*w1, static_cast<float>(w1->x),
-                                static_cast<float>(w1->y), threshold), 0.11f),
+                                static_cast<float>(w1->y), ee_energy), 0.11f),
           "10x10 center cell lookup");
     check(close_to(bias10->bias(*w1,
                                 static_cast<float>(w1->x - 0.49 * w1->size_x),
                                 static_cast<float>(w1->y + 0.49 * w1->size_y),
-                                threshold), 0.37f),
+                                ee_energy), 0.37f),
           "10x10 edge cell lookup");
 
     const fs::path ee8_path = fixture_dir / "ee8.json";
@@ -116,18 +163,18 @@ int main()
     write_fixture(ee8_path, 0.13f, 0.38f, 8);
     write_fixture(ep8_path, -0.23f, -0.32f, 8);
     auto bias8 = fdec::LoadHyCalEnergyBias(
-        ee8_path.string(), ep8_path.string(), hycal, 2200.f);
+        ee8_path.string(), ep8_path.string(), hycal, 2200.f, hycal_z);
     check(bias8->ee_grid_size == 8 && bias8->ep_grid_size == 8,
           "load 8x8 grid sizes");
     check(bias8->ee_cells_loaded == 64 && bias8->ep_cells_loaded == 64,
           "load 64 cells from each 8x8 table");
     check(close_to(bias8->bias(*w1, static_cast<float>(w1->x),
-                               static_cast<float>(w1->y), threshold), 0.13f),
+                               static_cast<float>(w1->y), ee_energy), 0.13f),
           "8x8 center cell lookup");
     check(close_to(bias8->bias(*w1,
                                static_cast<float>(w1->x - 0.49 * w1->size_x),
                                static_cast<float>(w1->y + 0.49 * w1->size_y),
-                               threshold), 0.38f),
+                               ee_energy), 0.38f),
           "8x8 edge cell lookup");
 
     check(close_to(fdec::SelectHyCalEnergyBiasSet(728.9f).nominal_mev, 700.f),
