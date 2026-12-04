@@ -451,10 +451,10 @@ int main(int argc, char *argv[])
     alignment_params["target_center_z_gem0"] = in_run_config.gem_z[0] - alignment_params["moller_GEM0_z"];
     alignment_params["target_center_z_gem1"] = in_run_config.gem_z[1] - alignment_params["moller_GEM1_z"];
     alignment_params["target_center_z_gem2"] = in_run_config.gem_z[2] - alignment_params["moller_GEM2_z"];
-    std::cout << "Target center Z (GEM3): " << alignment_params["target_center_z_gem3"] << std::endl;
-    std::cout << "Target center Z (GEM2): " << alignment_params["target_center_z_gem2"] << std::endl;
-    std::cout << "Target center Z (GEM1): " << alignment_params["target_center_z_gem1"] << std::endl;
-    std::cout << "Target center Z (GEM0): " << alignment_params["target_center_z_gem0"] << std::endl;
+    std::cout << "Target center Z (GEM3): " << alignment_params["target_center_z_gem3"] + in_run_config.target_z << std::endl;
+    std::cout << "Target center Z (GEM2): " << alignment_params["target_center_z_gem2"] + in_run_config.target_z << std::endl;
+    std::cout << "Target center Z (GEM1): " << alignment_params["target_center_z_gem1"] + in_run_config.target_z << std::endl;
+    std::cout << "Target center Z (GEM0): " << alignment_params["target_center_z_gem0"] + in_run_config.target_z << std::endl;
     std::cout << " ----- ***** ----- ***** ------ ***** ----- ******" << std::endl;
 
     // resolve the alignment parameters based on the extracted peak positions
