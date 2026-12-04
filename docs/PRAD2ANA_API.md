@@ -117,7 +117,7 @@ bool ProcessRaw2Recon(const std::string &input_raw,
                       bool random = false, bool gem_hit = false,
                       bool shower_depth_corr = true);
 
-bool Process_LMSgainFactor(const std::string &input_evio,
+bool Process_LMSgainFactor(const std::string &input,
                            const std::string &output_root,
                            const std::string &db_dir,
                            const std::string &daq_config_file);

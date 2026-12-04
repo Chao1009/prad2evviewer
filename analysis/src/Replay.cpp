@@ -18,6 +18,7 @@
 #include "VtpDecoder.h"
 #include "gain_factor.h"
 
+#include <filesystem>
 #include <iostream>
 
 namespace analysis {
@@ -1289,6 +1290,143 @@ bool Replay::ProcessRaw2Recon(const std::string &input_raw, const std::string &o
 bool Replay::Process_LMSgainFactor(const std::string &input_evio, const std::string &output_root,
                      const std::string &db_dir, const std::string &daq_config_file)
 {
+    // Accept ROOT inputs as well as EVIO:
+    //   - lms_gain: an existing LMS/alpha replay, reuse it directly
+    //   - events:   a raw replay, extract LMS/alpha channels and peaks
+    if (input_evio.size() >= 5 &&
+        input_evio.substr(input_evio.size() - 5) == ".root") {
+        TFile *infile = TFile::Open(input_evio.c_str(), "READ");
+        if (!infile || !infile->IsOpen()) {
+            std::cerr << "Replay: cannot open ROOT input " << input_evio << "\n";
+            return false;
+        }
+
+        if (TTree *existing = dynamic_cast<TTree *>(infile->Get("lms_gain"))) {
+            if (std::filesystem::absolute(input_evio) !=
+                std::filesystem::absolute(output_root)) {
+                std::error_code ec;
+                std::filesystem::create_directories(
+                    std::filesystem::path(output_root).parent_path(), ec);
+                std::filesystem::copy_file(
+                    input_evio, output_root,
+                    std::filesystem::copy_options::overwrite_existing, ec);
+                if (ec) {
+                    std::cerr << "Replay: cannot copy existing LMS ROOT file: "
+                              << ec.message() << "\n";
+                    delete infile;
+                    return false;
+                }
+            }
+            std::cerr << "Replay: using existing lms_gain tree (" << existing->GetEntries()
+                      << " entries) from " << input_evio << "\n";
+            delete infile;
+            return true;
+        }
+
+        TTree *tree_in = dynamic_cast<TTree *>(infile->Get("events"));
+        if (!tree_in) {
+            std::cerr << "Replay: ROOT input has neither 'lms_gain' nor 'events': "
+                      << input_evio << "\n";
+            delete infile;
+            return false;
+        }
+
+        TFile *outfile = TFile::Open(output_root.c_str(), "RECREATE");
+        if (!outfile || !outfile->IsOpen()) {
+            std::cerr << "Replay: cannot create " << output_root << "\n";
+            delete infile;
+            return false;
+        }
+
+        auto ev = std::make_unique<LMSEventVars>();
+        TTree *tree = new TTree("lms_gain", "LMS gain factor calculation");
+        prad2::SetLMSWriteBranches(tree, *ev);
+
+        prad2::RawEventData raw;
+        const prad2::RawReadStatus raw_status = prad2::SetRawReadBranches(tree_in, raw);
+        prad2::RawVectorBindings raw_vecs;
+        prad2::BindRawVectorBranches(tree_in, raw, raw_vecs);
+
+        fdec::WaveAnalyzer ana(daq_cfg_.wave_cfg);
+        fdec::PulseTemplateStore template_store;
+        template_store.LoadFromConfig(daq_cfg_.wave_cfg, db_dir);
+        ana.SetTemplateStore(&template_store);
+        fdec::WaveResult wres;
+
+        int total = 0;
+        int written = 0;
+        for (Long64_t i = 0; i < tree_in->GetEntries(); ++i) {
+            raw.clear();
+            tree_in->GetEntry(i);
+
+            ev->clear();
+            ev->event_num = raw.event_num;
+            ev->trigger_type = raw.trigger_type;
+            ev->trigger_bits = raw.trigger_bits;
+            ev->timestamp = raw.timestamp;
+
+            bool trig_lms = (raw.trigger_bits & prad2::TBIT_lms) != 0;
+            bool trig_alpha = (raw.trigger_bits & prad2::TBIT_alpha) != 0;
+            if (!trig_lms && !trig_alpha) continue;
+
+            int nch = 0;
+            for (int j = 0; j < raw.nch && nch < prad2::kMaxChannels; ++j) {
+                ev->module_id[nch] = raw.module_id[j];
+                ev->module_type[nch] = raw.module_type[j];
+
+                if (raw.npeaks[j] > 0) {
+                    ev->npeaks[nch] = raw.npeaks[j];
+                    for (int p = 0; p < raw.npeaks[j] && p < fdec::MAX_PEAKS; ++p) {
+                        ev->peak_height[nch][p] = raw.peak_height[j][p];
+                        ev->peak_time[nch][p] = raw.peak_time[j][p];
+                        ev->peak_integral[nch][p] = raw.peak_integral[j][p];
+                    }
+                } else if (raw.nsamples[j] > 0) {
+                    ana.Analyze(raw.samples[j], raw.nsamples[j], wres);
+                    ev->npeaks[nch] = static_cast<uint8_t>(
+                        std::min(wres.npeaks, fdec::MAX_PEAKS));
+                    for (int p = 0; p < ev->npeaks[nch]; ++p) {
+                        ev->peak_height[nch][p] = wres.peaks[p].height;
+                        ev->peak_time[nch][p] = wres.peaks[p].time;
+                        ev->peak_integral[nch][p] = wres.peaks[p].integral;
+                    }
+                }
+                ++nch;
+            }
+            ev->nch = nch;
+
+            bool is_lms = (trig_lms && ev->nch > 1000);
+            bool is_alpha = (trig_alpha && ev->nch < 50);
+            if (is_lms) ev->event_type = 0;
+            if (is_alpha) ev->event_type = 1;
+            if (is_lms || is_alpha) {
+                tree->Fill();
+                ++written;
+            }
+            ++total;
+        }
+
+        auto copy_side_tree = [&](const char *name) {
+            TTree *src = dynamic_cast<TTree *>(infile->Get(name));
+            if (!src) return;
+            outfile->cd();
+            TTree *copy = src->CloneTree(-1, "fast");
+            copy->SetName(name);
+            copy->Write();
+        };
+        copy_side_tree("scalers");
+        copy_side_tree("epics");
+        copy_side_tree("runinfo");
+
+        outfile->cd();
+        tree->Write();
+        std::cerr << "\rReplay: " << total << " raw events scanned, "
+                  << written << " LMS/alpha events written to " << output_root << "\n";
+        delete infile;
+        delete outfile;
+        return true;
+    }
+
     // ROC tag → crate over every roc_tags entry of the loaded DAQ config
     std::unordered_map<uint32_t, int> roc_to_crate;
     if (!daq_config_file.empty()) {

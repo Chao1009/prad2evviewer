@@ -183,7 +183,7 @@ was produced successfully.
 | `Replay::Process` | EVIO | `events` | FADC, GEM SSP strips, raw SSP/VTP/TDC snapshots, DSC2, EPICS, run control | Waveform peaks when requested; GEM strip processing | HyCal gain factor is looked up and stored, but not multiplied into waveform samples; GEM pedestal/common-mode/zero suppression |
 | `Replay::ProcessWithRecon` | EVIO | `recon` | EVIO FADC, SSP, VTP clusters, RF TDC, DSC2, EPICS, run control | HyCal clusters, GEM hits, HyCal–GEM matching | Gain, energy calibration, module time offset/window, cluster linear correction, detector alignment/transforms, RF module offset, GEM pedestal/common-mode/zero suppression |
 | `Replay::ProcessRaw2Recon` | `_raw.root` | `recon` | Re-decodes saved VTP/TDC words; reads saved FADC and GEM-strip data | Same HyCal/GEM/matching products as direct recon | Same reconstruction corrections as `ProcessWithRecon`; reuses saved GEM strips rather than decoding EVIO |
-| `Replay::Process_LMSgainFactor` | EVIO | `lms_gain` | FADC waveforms for LMS/alpha events, DSC2, EPICS, run control | Soft waveform peaks only | No physics energy calibration; produces the measurements later used to calculate gain corrections |
+| `Replay::Process_LMSgainFactor` | EVIO or raw replay ROOT (`events`) / existing LMS ROOT (`lms_gain`) | `lms_gain` | FADC waveforms for LMS/alpha events, DSC2, EPICS, run control | Soft waveform peaks only; existing LMS ROOT is reused directly | No physics energy calibration; produces the measurements later used to calculate gain corrections |
 
 All four paths also write or preserve the side trees `scalers`, `epics`, and
 `runinfo` when those records are available.

@@ -9,7 +9,7 @@
 //          EPICS tree (with the scaler tree as fallback).
 //
 // Usage:
-//   replay_gainCorr <evio_file_or_dir> [more files/dirs...]
+//   replay_gainCorr <evio_or_root_file_or_dir> [more files/dirs...]
 //              -o output_dir
 //              [-f max_files] [-j num_threads]
 //              [-c daq_config.json] [-d hycal_map.json]
@@ -36,6 +36,8 @@
 #include <TROOT.h>
 #include <TH1F.h>
 #include <TCanvas.h>
+#include <TFile.h>
+#include <TTree.h>
 
 #include <algorithm>
 #include <cstdlib>
@@ -205,11 +207,15 @@ int main(int argc, char *argv[])
         }
     }
 
-    std::vector<std::string> evio_files = CollectInputs(argc, argv, optind, IsEvioName);
+    std::vector<std::string> evio_files = CollectInputs(
+        argc, argv, optind,
+        [](const std::string &name) {
+            return IsEvioName(name) || IsRootName(name);
+        });
 
     if (evio_files.empty() || output_dir.empty()) {
         std::cerr <<
-            "Usage: replay_gainCorr <evio_file_or_dir> [...] -o output_dir\n"
+            "Usage: replay_gainCorr <evio_or_root_file_or_dir> [...] -o output_dir\n"
             "       [-f max_files] [-j threads] [-c daq_config.json] [-d hycal_map.json]\n"
             "       [-b batch_size (4000)] [-r ref_run]\n"
             "       [-s] (save intermediate *_lms.root merged via hadd; default: delete)\n"
@@ -236,6 +242,14 @@ int main(int argc, char *argv[])
 
     // ── Phase 1: multi-threaded EVIO → _lms.root ────────────────────────────
     std::vector<std::string> lms_out_files;
+    std::vector<std::string> existing_lms_files;
+    for (const auto &input : evio_files) {
+        if (IsRootName(input)) {
+            TFile file(input.c_str(), "READ");
+            if (!file.IsZombie() && file.Get<TTree>("lms_gain"))
+                existing_lms_files.push_back(input);
+        }
+    }
     const int replay_errors = ReplayLMSFiles(
         std::vector<std::string>(evio_files.begin(), evio_files.begin() + num_files),
         output_dir, num_threads, daq_config, daq_map, db_dir, &lms_out_files);
@@ -282,10 +296,17 @@ int main(int argc, char *argv[])
     }
 
     // ── Clean up / merge intermediate LMS root files ────────────────────────
+    std::vector<std::string> intermediate_lms_files;
+    for (const auto &f : lms_out_files) {
+        if (std::find(existing_lms_files.begin(), existing_lms_files.end(), f)
+            == existing_lms_files.end())
+            intermediate_lms_files.push_back(f);
+    }
+
     if (!save_lms) {
         std::cout << "\n=== Cleaning up intermediate LMS root files ===\n";
         int n_del = 0;
-        for (const auto &f : lms_out_files) {
+        for (const auto &f : intermediate_lms_files) {
             std::error_code ec;
             if (std::filesystem::remove(f, ec))
                 ++n_del;
@@ -296,22 +317,24 @@ int main(int argc, char *argv[])
     } else {
         std::string merged = output_dir + "/" +
             std::string(Form("prad_%06d_lms.root", run_num));
-        std::cout << "\n=== Merging intermediate LMS root files (hadd) ===\n"
-                  << "  Output : " << merged << "\n";
+        if (!intermediate_lms_files.empty()) {
+            std::cout << "\n=== Merging intermediate LMS root files (hadd) ===\n"
+                      << "  Output : " << merged << "\n";
 
-        std::vector<std::string> args{"hadd", "-f", merged};
-        args.insert(args.end(), lms_out_files.begin(), lms_out_files.end());
-        const int rc = RunCommand(args);
-        if (rc != 0) {
-            std::cerr << "  Warning: hadd returned " << rc
-                      << "; individual files kept in " << output_dir << "\n";
-        } else {
-            int n_del = 0;
-            for (const auto &f : lms_out_files) {
-                std::error_code ec;
-                if (std::filesystem::remove(f, ec)) ++n_del;
+            std::vector<std::string> args{"hadd", "-f", merged};
+            args.insert(args.end(), intermediate_lms_files.begin(), intermediate_lms_files.end());
+            const int rc = RunCommand(args);
+            if (rc != 0) {
+                std::cerr << "  Warning: hadd returned " << rc
+                          << "; individual files kept in " << output_dir << "\n";
+            } else {
+                int n_del = 0;
+                for (const auto &f : intermediate_lms_files) {
+                    std::error_code ec;
+                    if (std::filesystem::remove(f, ec)) ++n_del;
+                }
+                std::cout << "  Merged and removed " << n_del << " individual file(s).\n";
             }
-            std::cout << "  Merged and removed " << n_del << " individual file(s).\n";
         }
     }
 

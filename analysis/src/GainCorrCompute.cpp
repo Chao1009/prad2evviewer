@@ -188,6 +188,8 @@ TH1F *MakeGainHist(const char *name)
 std::string MakeLMSOutputFile(const std::string &evio_path)
 {
     std::string out = std::filesystem::path(evio_path).filename().string();
+    if (std::filesystem::path(evio_path).extension() == ".root")
+        return out;
     auto pos = out.find(".evio");
     if (pos != std::string::npos)
         out = out.substr(0, pos) + out.substr(pos + 5);
@@ -214,17 +216,32 @@ int ReplayLMSFiles(const std::vector<std::string> &evio_files,
                    const std::string              &db_dir,
                    std::vector<std::string>       *produced)
 {
+    std::vector<std::string> replay_inputs;
+    for (const std::string &input : evio_files) {
+        if (std::filesystem::path(input).extension() == ".root") {
+            TFile file(input.c_str(), "READ");
+            if (!file.IsZombie() && file.Get<TTree>("lms_gain")) {
+                if (produced) produced->push_back(input);
+                continue;
+            }
+        }
+        replay_inputs.push_back(input);
+    }
+
+    if (replay_inputs.empty())
+        return 0;
+
     const auto output_for = [&](const std::string &evio) {
         return out_dir + "/" + MakeLMSOutputFile(evio);
     };
     std::vector<char> ok;
-    const int errors = RunReplayPool(evio_files, num_threads, daq_config, daq_map, output_for,
+    const int errors = RunReplayPool(replay_inputs, num_threads, daq_config, daq_map, output_for,
         [&](Replay &replay, const std::string &evio, const std::string &out) {
             return replay.Process_LMSgainFactor(evio, out, db_dir, daq_config);
         }, &ok);
     if (produced)
         for (size_t i = 0; i < ok.size(); ++i)
-            if (ok[i]) produced->push_back(output_for(evio_files[i]));
+            if (ok[i]) produced->push_back(output_for(replay_inputs[i]));
     return errors;
 }
 
