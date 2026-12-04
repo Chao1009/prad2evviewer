@@ -1,10 +1,10 @@
 //=============================================================================
 // replay_filter.cpp — slow-control filter for replayed ROOT files
 //
-// Reads one or more replayed ROOT files (raw or recon), applies user-defined
+// Reads one or more replayed ROOT files (raw, recon, or LMS gain), applies user-defined
 // cuts on the slow streams (DSC2 livetime + EPICS values), and writes an
 // output ROOT file containing:
-//   * the events / recon tree with only the physics events bracketed by
+//   * the events / recon / lms_gain tree with only the physics events bracketed by
 //     two adjacent "good" slow-event checkpoints,
 //   * the scalers and epics trees concatenated from every input file (no
 //     filtering — they are small and useful as run-wide context),
@@ -49,7 +49,7 @@
 // side still gets every other configured cut and its own report + charge.
 //
 // Output ROOT file(s):
-//   * events / recon — same schema as input, only kept events
+//   * events / recon / lms_gain — same schema as input, only kept events
 //   * scalers / epics — concatenated from every input plus an extra
 //     `good` boolean branch per row reflecting that checkpoint's
 //     overall verdict (all cuts pass); with split on, `good` also requires
@@ -59,6 +59,11 @@
 // target state actually seen (one or two), instead of the single default output.
 // With several inputs, -o is a directory: one filtered file per (input, side),
 // prad_<run>_epics.root with the run's slow trees, and one run-level report.
+// After every JSON report is written, replay_filter also creates a
+// `_cut_plot.root` file containing one Canvas per cut channel plus a
+// shared-X-axis summary Canvas.  Summary red regions are the OR of all
+// channel failures and are repeated on every pad.  Rel-RMS bounds are dashed
+// blue lines, absolute bounds are dashed green lines, and rejected regions are red.
 // JSON report: see the write phase in the source for the full layout (a
 // "split" block is added per side when run-splitting is active).
 //=============================================================================
@@ -71,6 +76,15 @@
 
 #include <TFile.h>
 #include <TTree.h>
+#include <TCanvas.h>
+#include <TGraph.h>
+#include <TLine.h>
+#include <TBox.h>
+#include <TLegend.h>
+#include <TPad.h>
+#include <TROOT.h>
+#include <TStyle.h>
+#include <TLatex.h>
 
 #include <nlohmann/json.hpp>
 
@@ -96,6 +110,411 @@
 using json = nlohmann::json;
 
 namespace {
+
+struct CutPlotPoint {
+    double x = 0.0;
+    double value = 0.0;
+    bool has_value = false;
+    bool pass = false;
+};
+
+std::string cut_plot_safe_name(const std::string &name)
+{
+    std::string out;
+    for (char c : name) {
+        if (std::isalnum(static_cast<unsigned char>(c)) || c == '_')
+            out += c;
+        else
+            out += '_';
+    }
+    return out;
+}
+
+std::string cut_plot_display_name(const std::string &name)
+{
+    const std::string prefix = "epics:";
+    return name.rfind(prefix, 0) == 0 ? name.substr(prefix.size()) : name;
+}
+
+std::string cut_plot_root_path(const std::string &report_path)
+{
+    std::string stem = report_path;
+    const std::string suffix = ".report.json";
+    if (stem.size() >= suffix.size()
+        && stem.compare(stem.size() - suffix.size(), suffix.size(), suffix) == 0)
+        stem.resize(stem.size() - suffix.size());
+    else {
+        const std::string json_suffix = ".json";
+        if (stem.size() >= json_suffix.size()
+            && stem.compare(stem.size() - json_suffix.size(),
+                            json_suffix.size(), json_suffix) == 0)
+            stem.resize(stem.size() - json_suffix.size());
+    }
+    return stem + "_cut_plot.root";
+}
+
+bool cut_plot_number(const json &j, const char *key, double &out)
+{
+    if (!j.contains(key) || j[key].is_null() || !j[key].is_number())
+        return false;
+    out = j[key].get<double>();
+    return std::isfinite(out);
+}
+
+void shade_cut_plot_failures(TPad *pad,
+                             const std::vector<CutPlotPoint> &points,
+                             double ymin, double ymax)
+{
+    if (points.size() < 2) return;
+    pad->cd();
+    bool in_fail = false;
+    double fail_start = 0.0;
+    for (const auto &p : points) {
+        if (!p.pass && !in_fail) {
+            in_fail = true;
+            fail_start = p.x;
+        } else if (p.pass && in_fail) {
+            TBox *box = new TBox(fail_start, ymin, p.x, ymax);
+            box->SetFillColor(kRed);
+            box->SetFillStyle(3004);
+            box->SetLineColor(kRed);
+            box->Draw("same");
+            in_fail = false;
+        }
+    }
+    if (in_fail) {
+        TBox *box = new TBox(fail_start, ymin, points.back().x, ymax);
+        box->SetFillColor(kRed);
+        box->SetFillStyle(3004);
+        box->SetLineColor(kRed);
+        box->Draw("same");
+    }
+}
+
+void draw_cut_plot_lines(TPad *pad, const json &stats,
+                         double xmin, double xmax,
+                         double legend_text_size = 0.035)
+{
+    double center = 0.0, sigma = 0.0, rel_rms = 0.0;
+    double abs_min = 0.0, abs_max = 0.0;
+    const bool has_center = cut_plot_number(stats, "robust_center", center);
+    const bool has_sigma = cut_plot_number(stats, "robust_sigma", sigma);
+    const bool has_abs_min = cut_plot_number(stats, "abs_min", abs_min);
+    const bool has_abs_max = cut_plot_number(stats, "abs_max", abs_max);
+    const bool has_rel_rms =
+        stats.contains("rel_rms") && stats["rel_rms"].is_number();
+    if (has_rel_rms)
+        rel_rms = stats["rel_rms"].get<double>();
+
+    pad->cd();
+    if (has_center && has_sigma && rel_rms > 0.0) {
+        TLine *lo = new TLine(xmin, center - rel_rms * sigma,
+                              xmax, center - rel_rms * sigma);
+        TLine *hi = new TLine(xmin, center + rel_rms * sigma,
+                              xmax, center + rel_rms * sigma);
+        lo->SetLineColor(kBlue);
+        hi->SetLineColor(kBlue);
+        lo->SetLineStyle(2);
+        hi->SetLineStyle(2);
+        lo->SetLineWidth(3);
+        hi->SetLineWidth(3);
+        lo->Draw("same");
+        hi->Draw("same");
+    } else if (has_center && has_sigma && sigma == 0.0 && has_rel_rms) {
+        TLine *center_line = new TLine(xmin, center, xmax, center);
+        center_line->SetLineColor(kMagenta + 1);
+        center_line->SetLineStyle(3);
+        center_line->SetLineWidth(3);
+        center_line->Draw("same");
+    }
+    if (has_abs_min) {
+        TLine *line = new TLine(xmin, abs_min, xmax, abs_min);
+        line->SetLineColor(kGreen + 2);
+        line->SetLineStyle(7);
+        line->SetLineWidth(3);
+        line->Draw("same");
+    }
+    if (has_abs_max) {
+        TLine *line = new TLine(xmin, abs_max, xmax, abs_max);
+        line->SetLineColor(kGreen + 2);
+        line->SetLineStyle(7);
+        line->SetLineWidth(3);
+        line->Draw("same");
+    }
+
+    TLegend *legend = new TLegend(0.60, 0.77, 0.98, 0.94);
+    legend->SetBorderSize(0);
+    legend->SetFillStyle(0);
+    legend->SetTextSize(legend_text_size);
+    if (has_center && has_sigma && sigma > 0.0 && rel_rms > 0.0) {
+        std::ostringstream label;
+        label << "rel_rms #pm" << rel_rms << "#sigma";
+        TLine *sample = new TLine(0, 0, 1, 0);
+        sample->SetLineColor(kBlue);
+        sample->SetLineStyle(2);
+        sample->SetLineWidth(3);
+        legend->AddEntry(sample, label.str().c_str(), "l");
+    } else if (has_rel_rms) {
+        double mad = 0.0;
+        const bool has_mad = cut_plot_number(stats, "mad", mad);
+        std::string label = "rel_rms inactive";
+        if (has_mad && mad == 0.0) {
+            label = "center (MAD=0; rel_rms inactive)";
+            TLine *sample = new TLine(0, 0, 1, 0);
+            sample->SetLineColor(kMagenta + 1);
+            sample->SetLineStyle(3);
+            sample->SetLineWidth(3);
+            legend->AddEntry(sample, label.c_str(), "l");
+            label.clear();
+        }
+        else if (!has_center || !has_sigma)
+            label += " (MAD stats unavailable)";
+        if (!label.empty())
+            legend->AddEntry(static_cast<TObject *>(nullptr), label.c_str(), "");
+    }
+    if (has_abs_min || has_abs_max) {
+        std::ostringstream label;
+        label << "abs";
+        if (has_abs_min) label << " min=" << abs_min;
+        if (has_abs_max) label << " max=" << abs_max;
+        TLine *sample = new TLine(0, 0, 1, 0);
+        sample->SetLineColor(kGreen + 2);
+        sample->SetLineStyle(7);
+        sample->SetLineWidth(3);
+        legend->AddEntry(sample, label.str().c_str(), "l");
+    }
+    if (has_rel_rms || has_abs_min || has_abs_max)
+        legend->Draw();
+}
+
+bool generate_cut_plot(const json &report, const std::string &report_path)
+{
+    gROOT->SetBatch(kTRUE);
+    gStyle->SetOptStat(0);
+    gStyle->SetPadTickX(1);
+    gStyle->SetPadTickY(1);
+
+    if (!report.contains("points") || !report["points"].is_array())
+        return false;
+
+    std::map<std::string, std::vector<CutPlotPoint>> channels;
+    for (const auto &p : report["points"]) {
+        if (!p.contains("channel") || !p["channel"].is_string()) continue;
+        const std::string channel = p["channel"].get<std::string>();
+        double x = 0.0;
+        bool has_x = false;
+        if (p.contains("associated_timestamp") &&
+            !p["associated_timestamp"].is_null() &&
+            p["associated_timestamp"].is_number()) {
+            x = p["associated_timestamp"].get<double>();
+            has_x = std::isfinite(x) && x >= 0.0;
+        }
+        if (!has_x) continue;
+
+        CutPlotPoint cp;
+        cp.x = x;
+        cp.pass = p.contains("status") && p["status"].is_string()
+                  && p["status"].get<std::string>() == "pass";
+        if (p.contains("value") && !p["value"].is_null()
+            && p["value"].is_number()) {
+            cp.value = p["value"].get<double>();
+            cp.has_value = std::isfinite(cp.value);
+        }
+        channels[channel].push_back(cp);
+    }
+
+    std::vector<std::string> order;
+    if (channels.count("livetime")) order.push_back("livetime");
+    for (auto it = channels.begin(); it != channels.end(); ++it)
+        if (it->first.rfind("epics:", 0) == 0)
+            order.push_back(it->first);
+
+    if (order.empty()) return false;
+    for (auto &kv : channels)
+        std::sort(kv.second.begin(), kv.second.end(),
+                  [](const CutPlotPoint &a, const CutPlotPoint &b) {
+                      return a.x < b.x;
+                  });
+
+    const std::string plot_path = cut_plot_root_path(report_path);
+    std::unique_ptr<TFile> out(TFile::Open(plot_path.c_str(), "RECREATE"));
+    if (!out || out->IsZombie()) {
+        std::cerr << "replay_filter: cannot create cut plot ROOT "
+                  << plot_path << "\n";
+        return false;
+    }
+
+    const json &stats_all =
+        report.contains("stats") && report["stats"].is_object()
+            ? report["stats"] : json::object();
+
+    double common_xmax = 0.0;
+    for (const auto &channel : order)
+        for (const auto &p : channels[channel]) {
+            common_xmax = std::max(common_xmax, p.x);
+        }
+    if (common_xmax <= 0.0) common_xmax = 1.0;
+
+    const std::string x_title = "associated timestamp [s]";
+    for (const auto &channel : order) {
+        const auto &pts = channels[channel];
+        const json stats =
+            stats_all.contains(channel) && stats_all[channel].is_object()
+                ? stats_all[channel] : json::object();
+
+        double center = 0.0, sigma = 0.0;
+        bool range_from_mad =
+            cut_plot_number(stats, "robust_center", center)
+            && cut_plot_number(stats, "robust_sigma", sigma)
+            && sigma > 0.0;
+        double ymin = range_from_mad ? center - 10.0 * sigma : 1e300;
+        double ymax = range_from_mad ? center + 10.0 * sigma : -1e300;
+        if (!range_from_mad) {
+            for (const auto &p : pts)
+                if (p.has_value) {
+                    ymin = std::min(ymin, p.value);
+                    ymax = std::max(ymax, p.value);
+                }
+            if (ymin == 1e300) {
+                ymin = 0.0;
+                ymax = 1.0;
+            } else if (ymin == ymax) {
+                ymin -= 0.5;
+                ymax += 0.5;
+            }
+        }
+        double abs_min = 0.0, abs_max = 0.0;
+        if (cut_plot_number(stats, "abs_min", abs_min))
+            ymin = std::min(ymin, abs_min);
+        if (cut_plot_number(stats, "abs_max", abs_max))
+            ymax = std::max(ymax, abs_max);
+
+        TGraph *graph = new TGraph();
+        graph->SetName(("gr_" + cut_plot_safe_name(channel)).c_str());
+        int ip = 0;
+        for (const auto &p : pts)
+            if (p.has_value)
+                graph->SetPoint(ip++, p.x, p.value);
+        graph->SetTitle((cut_plot_display_name(channel) + ";" + x_title + ";Value").c_str());
+        graph->SetLineColor(kBlack);
+        graph->SetLineWidth(2);
+        graph->SetMarkerColor(kBlack);
+        graph->SetMarkerStyle(7);
+
+        TCanvas *canvas = new TCanvas(
+            ("can_" + cut_plot_safe_name(channel)).c_str(),
+            cut_plot_display_name(channel).c_str(), 1200, 420);
+        canvas->SetGridx();
+        canvas->SetGridy();
+        graph->GetXaxis()->SetTitle(x_title.c_str());
+        graph->GetYaxis()->SetTitle("Value");
+        graph->GetXaxis()->SetLimits(0.0, common_xmax);
+        graph->GetYaxis()->SetRangeUser(ymin, ymax);
+        graph->Draw("ALP");
+        shade_cut_plot_failures(canvas, pts, ymin, ymax);
+        graph->Draw("LP same");
+        draw_cut_plot_lines(canvas, stats, 0.0, common_xmax);
+        canvas->Update();
+        canvas->Write();
+    }
+
+    const int n = static_cast<int>(order.size());
+    TCanvas *summary = new TCanvas(
+        "can_summary_cut_channels",
+        "Replay filter cut channels",
+        1800, std::max(1000, 260 * n));
+    summary->Divide(1, n, 0.001, 0.001);
+
+    std::map<double, bool> summary_fail_by_time;
+    for (const auto &channel : order) {
+        for (const auto &p : channels[channel]) {
+            auto it = summary_fail_by_time.emplace(p.x, false).first;
+            it->second = it->second || !p.pass;
+        }
+    }
+    std::vector<CutPlotPoint> summary_fail_points;
+    summary_fail_points.reserve(summary_fail_by_time.size());
+    for (const auto &[x, failed] : summary_fail_by_time) {
+        CutPlotPoint p;
+        p.x = x;
+        p.pass = !failed;
+        summary_fail_points.push_back(p);
+    }
+
+    for (int i = 0; i < n; ++i) {
+        TPad *pad = (TPad *)summary->cd(i + 1);
+        pad->SetBottomMargin(i == n - 1 ? 0.18 : 0.025);
+        pad->SetTopMargin(0.035);
+        pad->SetLeftMargin(0.25);
+        pad->SetRightMargin(0.035);
+        pad->SetGridx();
+
+        const std::string &channel = order[i];
+        const auto &pts = channels[channel];
+        const json stats =
+            stats_all.contains(channel) && stats_all[channel].is_object()
+                ? stats_all[channel] : json::object();
+        double center = 0.0, sigma = 0.0;
+        bool range_from_mad =
+            cut_plot_number(stats, "robust_center", center)
+            && cut_plot_number(stats, "robust_sigma", sigma)
+            && sigma > 0.0;
+        double ymin = range_from_mad ? center - 10.0 * sigma : 1e300;
+        double ymax = range_from_mad ? center + 10.0 * sigma : -1e300;
+        if (!range_from_mad) {
+            for (const auto &p : pts)
+                if (p.has_value) {
+                    ymin = std::min(ymin, p.value);
+                    ymax = std::max(ymax, p.value);
+                }
+            if (ymin == 1e300) ymin = 0.0, ymax = 1.0;
+        }
+        double abs_min = 0.0, abs_max = 0.0;
+        if (cut_plot_number(stats, "abs_min", abs_min))
+            ymin = std::min(ymin, abs_min);
+        if (cut_plot_number(stats, "abs_max", abs_max))
+            ymax = std::max(ymax, abs_max);
+
+        TGraph *graph = new TGraph();
+        graph->SetName(("gr_summary_" + cut_plot_safe_name(channel)).c_str());
+        int ip = 0;
+        for (const auto &p : pts)
+            if (p.has_value)
+                graph->SetPoint(ip++, p.x, p.value);
+        graph->SetTitle((cut_plot_display_name(channel) + ";" +
+                         (i == n - 1 ? x_title : "") + ";Value").c_str());
+        graph->SetLineColor(kBlack);
+        graph->SetLineWidth(1);
+        graph->SetMarkerColor(kBlack);
+        graph->SetMarkerStyle(7);
+        graph->GetXaxis()->SetTitle(i == n - 1 ? x_title.c_str() : "");
+        graph->GetXaxis()->SetLabelSize(i == n - 1 ? 0.075 : 0.0);
+        graph->GetXaxis()->SetTitleSize(i == n - 1 ? 0.085 : 0.0);
+        graph->GetXaxis()->SetTitleOffset(0.9);
+        graph->GetXaxis()->SetLimits(0.0, common_xmax);
+        graph->GetYaxis()->SetTitle("");
+        graph->GetYaxis()->SetLabelSize(0.075);
+        graph->GetYaxis()->SetRangeUser(ymin, ymax);
+        graph->Draw("ALP");
+        shade_cut_plot_failures(pad, summary_fail_points, ymin, ymax);
+        graph->Draw("LP same");
+        draw_cut_plot_lines(pad, stats, 0.0, common_xmax, 0.075);
+
+        TLatex *channel_label = new TLatex();
+        channel_label->SetNDC();
+        channel_label->SetTextAlign(12);
+        channel_label->SetTextFont(42);
+        channel_label->SetTextSize(0.14);
+        channel_label->DrawLatex(0.015, 0.5,
+                                 cut_plot_display_name(channel).c_str());
+    }
+    summary->Update();
+    summary->Write();
+    out->Close();
+
+    std::cerr << "replay_filter: cut plot ROOT   " << plot_path << "\n";
+    return true;
+}
 
 // ── Cut configuration ────────────────────────────────────────────────────
 
@@ -344,7 +763,7 @@ RobustStats robust_mad(const std::vector<double> &xs, double n_sigma_for_clip_co
 
 // ── Tree readers ─────────────────────────────────────────────────────────
 
-// Pre-scan the events/recon tree across all input files and build a
+// Pre-scan the events/recon/lms_gain tree across all input files and build a
 // lookup event_num → ti_ticks (the 48-bit TI timestamp).  Only `event_num`
 // and `timestamp` branches are activated, so this is fast even on
 // millions-of-event runs.  Used for the time anchor and as the TI-tick
@@ -446,6 +865,7 @@ bool detect_event_tree(const std::string &path, std::string &name)
 {
     std::unique_ptr<TFile> f(TFile::Open(path.c_str(), "READ"));
     if (!f || f->IsZombie()) return false;
+    if (f->Get("lms_gain")) { name = "lms_gain"; return true; }
     if (f->Get("events")) { name = "events"; return true; }
     if (f->Get("recon"))  { name = "recon";  return true; }
     return false;
@@ -690,7 +1110,7 @@ int run(const std::vector<std::string> &input_files,
     // rows from replays without that branch.
     std::string ev_tree_name;
     if (!detect_event_tree(input_files.front(), ev_tree_name)) {
-        std::cerr << "replay_filter: no events/recon tree in "
+        std::cerr << "replay_filter: no events/recon/lms_gain tree in "
                   << input_files.front() << "\n";
         return 1;
     }
@@ -998,6 +1418,7 @@ int run(const std::vector<std::string> &input_files,
     // "belongs to this side", so running live_charge on a side file
     // reproduces that side's post-cut charge directly.
     const bool is_recon = (ev_tree_name == "recon");
+    const bool is_lms   = (ev_tree_name == "lms_gain");
 
     // Checkpoints per state (n_cp_side[0]=full, [1]=empty) and dropped
     // (ramp / dead zone / margin) — reported in the split block, and the
@@ -1139,7 +1560,14 @@ int run(const std::vector<std::string> &input_files,
             out_ev->ResetBranchAddresses();
         };
 
-        if (!is_recon) {
+        if (is_lms) {
+            auto ev = std::make_unique<prad2::LMSEventData>();
+            if (t) prad2::SetLMSReadBranches(t, *ev);
+            out->cd();
+            TTree *out_ev = new TTree("lms_gain", "PRad2 filtered LMS gain replay");
+            prad2::SetLMSWriteBranches(out_ev, *ev);
+            copy_kept(out_ev, *ev, [](prad2::LMSEventData &e) { e.clear(); });
+        } else if (!is_recon) {
             auto ev = std::make_unique<prad2::RawEventData>();
             prad2::RawReadStatus status;
             prad2::RawVectorBindings vb;
@@ -1193,9 +1621,11 @@ int run(const std::vector<std::string> &input_files,
             };
             if (c.has_rel_rms) {
                 j["rel_rms"]       = c.rel_rms_n;
-                j["robust_center"] = to_json_or_null(c.stats_valid, c.robust_center);
-                j["robust_sigma"]  = to_json_or_null(c.stats_valid, c.robust_sigma);
-                j["mad"]           = to_json_or_null(c.stats_valid, c.mad);
+                j["stats_valid"]   = c.stats_valid;
+                const bool has_stats = c.n_used > 0;
+                j["robust_center"] = to_json_or_null(has_stats, c.robust_center);
+                j["robust_sigma"]  = to_json_or_null(has_stats, c.robust_sigma);
+                j["mad"]           = to_json_or_null(has_stats, c.mad);
                 // n_used is the count *after* gating (if any) — useful for
                 // sanity-checking that the gating restriction left enough data
                 // to compute meaningful stats.
@@ -1343,13 +1773,15 @@ int run(const std::vector<std::string> &input_files,
         return report;
     };
 
-    auto write_report = [](const json &report, const std::string &path) {
+    auto write_report = [&](const json &report, const std::string &path) {
         std::ofstream of(path);
         if (!of) {
             std::cerr << "replay_filter: cannot write " << path << "\n";
             return false;
         }
         of << report.dump(2) << "\n";
+        of.close();
+        generate_cut_plot(report, path);
         return true;
     };
 
