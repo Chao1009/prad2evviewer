@@ -69,11 +69,26 @@
             "calibration": {"file": "calibration/PRad2_2p2_round2_5.json"},
             "gain_factor": {"data_dir": "", "ref_run":  25353, "ref_PMT": 12}
         },
-        {
+        {   
+            "// calibration period 1 of 3.5GeV": "",
             "from_run":    24670,
-            "beam_energy": 3485.41,
+            "beam_energy": 3488.43,
             "calibration": {"file": "calibration/PRad2_2p2_round2_5.json"},
-            "gain_factor": {"data_dir": "", "ref_run":  25353, "ref_PMT": 12}
+            "gain_factor": {"data_dir": "", "ref_run":  24698, "ref_PMT": 23}
+        },
+        {   
+            "// calibration period 2 of 3.5GeV": "",
+            "from_run":    24810,
+            "beam_energy": 3485.415,
+            "calibration": {"file": "calibration/PRad2_2p2_round2_5.json"},
+            "gain_factor": {"data_dir": "", "ref_run":  25841, "ref_PMT": 12}
+        },
+        {   
+            "// calibration period 3 of 3.5GeV": "",
+            "from_run":    24880,
+            "beam_energy": 3485.415,
+            "calibration": {"file": "calibration/PRad2_2p2_round2_5.json"},
+            "gain_factor": {"data_dir": "", "ref_run":  25917, "ref_PMT": 12}
         },
 
         {
@@ -248,9 +263,10 @@
     "// Per-run HyCal dead modules list. Independent lookup, no chaining": "",
     "// the definate time of W1141 dead is not known, run 24850 is an estimate": "",
     "hycal_dead_modules": [
-        {"from_run": 0, "dead_modules": ["W1019", "W1020", "W1124", "W691"]},
-        {"from_run": 24693, "dead_modules": ["W1019", "W1020", "W1124"]},
-        {"from_run": 24850, "dead_modules": ["W1019", "W1020", "W1124", "W1141"]},
+        {"from_run": 0,     "dead_modules": ["W1019", "W1020", "W1124", "W691"]},
+        {"from_run": 24670, "dead_modules": ["W1019", "W1020", "W1124", "W1141", "W691"]},
+        {"from_run": 24810, "dead_modules": ["W1019", "W1020", "W1124", "W1141"]},
+        {"from_run": 24880, "dead_modules": ["W1019", "W1020", "W1124", "W1141"]},
         {"from_run": 25200, "dead_modules": ["W1019", "W1020", "W1124"]},
         {"from_run": 25540, "dead_modules": ["W1019", "W1020", "W1124", "W781"]}
     ]

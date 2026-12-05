@@ -387,7 +387,9 @@ bool ComputeGainCorrections(const std::vector<std::string> &lms_files,
     int      alpha_count = 0;
     int      batch_id    = 0;
     int      ev_start    = 0;
+    int      ev_end      = 0;
     long long ti_start   = 0;
+    long long ti_end     = 0;
 
     auto captureForPlot = [&]() {
         if (!plot_cfg || !plot_cfg->enabled || !plot_store) return;
@@ -411,12 +413,35 @@ bool ComputeGainCorrections(const std::vector<std::string> &lms_files,
         }
     };
 
+    auto flushBatch = [&]() {
+        batch.batch_id        = batch_id++;
+        batch.event_num_start = ev_start;
+        batch.event_num_end   = ev_end;
+        batch.n_lms_events    = lms_count;
+        batch.n_alpha_events  = alpha_count;
+        const long long ti_mid = ti_start + (ti_end - ti_start) / 2;
+        const int event_mid = ev_start + (ev_end - ev_start) / 2;
+        batch.unix_time = batchUnixTime(time_anchors, ti_mid, event_mid);
+
+        FlushGainBatch(batch, out_tree, mod_lms, ref_lms, ref_alpha, ref_tbl);
+        captureForPlot();
+
+        for (int i = 0; i < kGainNW;   ++i) resetH(mod_lms[i]);
+        for (int i = 0; i < kGainNLMS; ++i) { resetH(ref_lms[i]); resetH(ref_alpha[i]); }
+        lms_count   = 0;
+        alpha_count = 0;
+
+        std::cerr << "\r  [gain] batch " << batch_id << " written" << std::endl;
+    };
+
     for (Long64_t ientry = 0; ientry < nentries; ++ientry) {
         chain.GetEntry(ientry);
 
         const bool is_lms   = (ev.event_type == 0);
         const bool is_alpha = (ev.event_type == 1);
         if (!is_lms && !is_alpha) continue;
+        ev_end = ev.event_num;
+        ti_end = ev.timestamp;
 
         for (int ich = 0; ich < ev.nch; ++ich) {
             if (ev.npeaks[ich] != 1) continue;
@@ -447,26 +472,16 @@ bool ComputeGainCorrections(const std::vector<std::string> &lms_files,
         }
         if (is_alpha) ++alpha_count;
 
-        if (lms_count >= batch_size) {
-            batch.batch_id        = batch_id++;
-            batch.event_num_start = ev_start;
-            batch.event_num_end   = ev.event_num;
-            batch.n_lms_events    = lms_count;
-            batch.n_alpha_events  = alpha_count;
-            const long long ti_mid = ti_start + (ev.timestamp - ti_start) / 2;
-            const int event_mid = ev_start + (ev.event_num - ev_start) / 2;
-            batch.unix_time = batchUnixTime(time_anchors, ti_mid, event_mid);
+        if (lms_count >= batch_size) flushBatch();
+    }
 
-            FlushGainBatch(batch, out_tree, mod_lms, ref_lms, ref_alpha, ref_tbl);
-            captureForPlot();
-
-            for (int i = 0; i < kGainNW;   ++i) resetH(mod_lms[i]);
-            for (int i = 0; i < kGainNLMS; ++i) { resetH(ref_lms[i]); resetH(ref_alpha[i]); }
-            lms_count   = 0;
-            alpha_count = 0;
-
-            std::cerr << "\r  [gain] batch " << batch_id << " written" << std::endl;
-        }
+    if (lms_count >= kGainBatchSizeOnline) {
+        std::cout << "  [gain] flushing final partial batch with "
+                  << lms_count << " LMS events\n";
+        flushBatch();
+    } else if (lms_count > 0) {
+        std::cout << "  [gain] final partial batch skipped: " << lms_count
+                  << " LMS events (minimum " << kGainBatchSizeOnline << ")\n";
     }
 
     std::cerr << "\n";
