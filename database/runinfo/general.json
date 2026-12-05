@@ -81,14 +81,14 @@
             "from_run":    24810,
             "beam_energy": 3485.415,
             "calibration": {"file": "calibration/PRad2_2p2_round2_5.json"},
-            "gain_factor": {"data_dir": "", "ref_run":  25841, "ref_PMT": 12}
+            "gain_factor": {"data_dir": "", "ref_run":  24841, "ref_PMT": 12}
         },
         {   
             "// calibration period 3 of 3.5GeV": "",
             "from_run":    24880,
             "beam_energy": 3485.415,
             "calibration": {"file": "calibration/PRad2_2p2_round2_5.json"},
-            "gain_factor": {"data_dir": "", "ref_run":  25917, "ref_PMT": 12}
+            "gain_factor": {"data_dir": "", "ref_run":  24917, "ref_PMT": 12}
         },
 
         {
