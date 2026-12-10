@@ -26,7 +26,7 @@ set(ANA_TOOLS
     replay_rawdata replay_gainCorr online_gain_monitor_base replay_recon
     replay_filter replay_add_hv live_charge
     cosmic_test quick_check GEM_matching det_align sim2replay sim2replay_hc
-    gain_monitor gain_fitter refGain_produce
+    gain_monitor gain_fitter refGain_produce gain_corr_identity
     hycal_rf_offset_calib nonlinearity calib_5by5 hycal_module_time_calib
     hycal_shower_profile time_recon_check physics_calib leakage_correction_check
     hycal_cluster_density hycal_Erecon_check hycal_energy_bowl_shape)

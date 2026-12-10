@@ -268,6 +268,26 @@ average current, and the count of total / kept / integrated / skipped
 checkpoint pairs.  `-j` additionally writes a JSON dump suitable for
 diff-checking against `replay_filter`'s `live_charge` block.
 
+## Gain correction tools
+
+### gain_corr_identity
+
+For each run in an inclusive range, load its configured reference run from
+`runinfo/general.json` and set selected W modules' `gain_W` values in every
+batch to the reference run's per-module, per-LMS average over valid batches.
+The tool also sets those modules' precomputed `gain_corr_W` values to 1.
+Existing `gain_corr` files are replaced in place; runs without a correction
+file are skipped. Invalid or unreadable files are reported and skipped while
+processing continues; the final summary lists the affected runs and returns a
+non-zero exit status if any errors occurred.
+
+```bash
+prad2ana_gain_corr_identity -s <start_run> -e <end_run> -m <W_id>[,<W_id>...]
+```
+
+W module IDs range from 1 to 1156. Make a backup of the ROOT files before
+running this tool if you need to preserve their original contents.
+
 ## Physics analysis
 
 ### cosmic_test
