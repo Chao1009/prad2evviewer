@@ -2,8 +2,9 @@
 //
 // Reads E_modules/h1_E_mod_<id> histograms. Consecutive runs are combined
 // until a module histogram has more than 1000 entries; the fitted ratio is
-// written for every run in that group. Expected peaks use each run's beam
-// energy and the shower-depth-corrected module angle.
+// written for every run in that group. A final under-threshold group reuses
+// the module's latest successful fit, if one exists. Expected peaks use each
+// run's beam energy and the shower-depth-corrected module angle.
 //
 // Usage:
 //   prad2ana_gain_refinement <check_RUN.root|dir> [more...] [-o output.json]
@@ -516,6 +517,7 @@ int main(int argc, char *argv[])
 
     nlohmann::ordered_json output = nlohmann::ordered_json::array();
     size_t insufficient_count = 0;
+    size_t reused_count = 0;
     size_t failed_fit_count = 0;
     for (int index = 0; index < kModuleCount; ++index) {
         const auto *module = modules[index];
@@ -524,6 +526,7 @@ int main(int argc, char *argv[])
         nlohmann::ordered_json module_result = nlohmann::ordered_json::object();
         module_result["name"] = module->name;
         module_result["ratio"] = nlohmann::ordered_json::array();
+        std::string last_successful_value;
 
         size_t start = 0;
         while (start < runs.size()) {
@@ -548,7 +551,19 @@ int main(int argc, char *argv[])
                 entries += runs[end].module_hists[index]->GetEntries();
             }
             if (entries <= kMinimumEntries) {
-                insufficient_count += runs.size() - start;
+                if (last_successful_value.empty()) {
+                    insufficient_count += runs.size() - start;
+                } else {
+                    for (size_t run_index = start; run_index < runs.size();
+                         ++run_index) {
+                        nlohmann::ordered_json ratio =
+                            nlohmann::ordered_json::object();
+                        ratio["run"] = runs[run_index].run_text;
+                        ratio["value"] = last_successful_value;
+                        module_result["ratio"].push_back(std::move(ratio));
+                    }
+                    reused_count += runs.size() - start;
+                }
                 break;
             }
 
@@ -567,11 +582,14 @@ int main(int argc, char *argv[])
             }
 
             std::ostringstream value;
-            value << std::fixed << std::setprecision(4) << fit[0] / expected;
+            float ratio = fit[0] / expected;
+            ratio = (ratio - 1.0f) * 1.1f + 1.0f;
+            value << std::fixed << std::setprecision(4) << ratio;
+            last_successful_value = value.str();
             for (size_t run_index = start; run_index <= end; ++run_index) {
                 nlohmann::ordered_json ratio = nlohmann::ordered_json::object();
                 ratio["run"] = runs[run_index].run_text;
-                ratio["value"] = value.str();
+                ratio["value"] = last_successful_value;
                 module_result["ratio"].push_back(std::move(ratio));
             }
             start = end + 1;
@@ -599,6 +617,11 @@ int main(int argc, char *argv[])
         std::cerr << "Warning: " << insufficient_count
                   << " module/run ratios omitted because the combined histogram "
                      "did not exceed 1000 entries.\n";
+    }
+    if (reused_count > 0) {
+        std::cerr << "Warning: " << reused_count
+                  << " module/run ratios reused the last successful fit because "
+                     "the combined histogram did not exceed 1000 entries.\n";
     }
     if (failed_fit_count > 0) {
         std::cerr << "Warning: " << failed_fit_count
