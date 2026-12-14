@@ -9,16 +9,17 @@
 // Usage:
 //   prad2ana_gain_refinement <check_RUN.root|dir> [more...] [-o output.json]
 //       [-b base.json] [-i] [-l module_list.txt]
-//       [-m W_MODULE[,W_MODULE...]] [-d database_dir]
+//       [-m W_MODULE[,W_MODULE...]] [-a] [-d database_dir]
 //   -o  output JSON file (default: gain_refinement.json)
 //   -b  base JSON; add missing module/run ratios
 //   -i  iterate existing ratios by multiplying with the fitted ratio (requires -b)
 //   -l  update only modules listed in the file (one module name per entry)
 //   -m  update only the specified W module numbers (1-1156; may combine with -l)
+//   -a  explicitly update all W modules (default if -l and -m are not used)
 //   -d  database directory (default: compiled-in database path)
 // Example:
 //   prad2ana_gain_refinement check_025655.root check_025656.root
-//       -b old_gain.json -i -l modules.txt -m 565,566 -o gain.json
+//       -b old_gain.json -i -a -o gain.json
 
 #include "ConfigSetup.h"
 #include "HyCalCluster.h"
@@ -144,7 +145,7 @@ void printUsage(const char *program)
               << " <check_RUN.root|directory> [more...]"
                  " [-o output.json] [-b base.json] [-i]"
                  " [-l module_list.txt] [-m W_MODULE[,W_MODULE...]]"
-                 " [-d database_dir]\n";
+                 " [-a] [-d database_dir]\n";
 }
 
 bool loadModuleList(const std::string &path,
@@ -393,9 +394,10 @@ int main(int argc, char *argv[])
     std::string db_dir = prad2::database_dir();
     bool iteration_mode = false;
     bool module_selection_requested = false;
+    bool all_modules_requested = false;
 
     int option = 0;
-    while ((option = getopt(argc, argv, "o:b:d:l:m:ih")) != -1) {
+    while ((option = getopt(argc, argv, "o:b:d:l:m:iah")) != -1) {
         switch (option) {
             case 'o': output_path = optarg; break;
             case 'b': base_path = optarg; break;
@@ -408,6 +410,7 @@ int main(int argc, char *argv[])
                 module_numbers_arg = optarg;
                 module_selection_requested = true;
                 break;
+            case 'a': all_modules_requested = true; break;
             case 'i': iteration_mode = true; break;
             case 'h':
                 printUsage(argv[0]);
@@ -420,6 +423,11 @@ int main(int argc, char *argv[])
 
     if (iteration_mode && base_path.empty()) {
         std::cerr << "Option -i requires a base JSON file via -b.\n";
+        printUsage(argv[0]);
+        return 2;
+    }
+    if (all_modules_requested && module_selection_requested) {
+        std::cerr << "Option -a cannot be combined with -l or -m.\n";
         printUsage(argv[0]);
         return 2;
     }

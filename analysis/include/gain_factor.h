@@ -28,8 +28,10 @@
 //
 // ── Per-module refinement (.json, produced by gain_refinement) ───────────────
 //   RunConfig::gain_refine_file is selected by gain_factor.refine in
-//   general.json; an empty path disables it. For the matching run/module,
-//   its ratio is divided into the time-dependent gain correction.
+//   general.json; an empty path disables it. For each module, the exact run
+//   ratio is used when present; otherwise the ratio from the closest run
+//   number is used (ties prefer the earlier run).
+//   The selected ratio is divided into the time-dependent gain correction.
 //
 // Both kinds of file are looked up by exact run number (FindRunFile).
 //=============================================================================
@@ -313,9 +315,11 @@ inline bool ParseGainRefinementValue(const nlohmann::json &value, float &factor)
 }
 
 inline bool LoadGainRefinementFactors(const std::string &path, int run_num,
-                                     std::unordered_map<int, float> &factors)
+                                     std::unordered_map<int, float> &factors,
+                                     size_t &fallback_count)
 {
     factors.clear();
+    fallback_count = 0;
     std::ifstream input(path);
     if (!input) {
         std::cerr << "Warning: cannot open gain refinement file " << path << "\n";
@@ -353,6 +357,9 @@ inline bool LoadGainRefinementFactors(const std::string &path, int run_num,
         }
 
         std::unordered_set<int> seen_runs;
+        int closest_run = -1;
+        long long closest_distance = std::numeric_limits<long long>::max();
+        float closest_factor = 0.f;
         for (const auto &ratio : module["ratio"]) {
             int ratio_run = -1;
             if (!ratio.is_object() || !ratio.contains("run")
@@ -368,16 +375,29 @@ inline bool LoadGainRefinementFactors(const std::string &path, int run_num,
                           << " in " << path << "\n";
                 return false;
             }
-            if (ratio_run != run_num) continue;
 
             float factor = 0.f;
             if (!ParseGainRefinementValue(ratio["value"], factor)) {
                 std::cerr << "Warning: invalid refinement factor for module "
-                          << module["name"] << ", run " << run_num
+                          << module["name"] << ", run " << ratio_run
                           << " in " << path << "\n";
                 return false;
             }
-            factors.emplace(module_id, factor);
+
+            const long long difference =
+                static_cast<long long>(ratio_run) - run_num;
+            const long long distance =
+                difference < 0 ? -difference : difference;
+            if (distance < closest_distance
+                    || (distance == closest_distance && ratio_run < closest_run)) {
+                closest_run = ratio_run;
+                closest_distance = distance;
+                closest_factor = factor;
+            }
+        }
+        if (closest_run >= 0) {
+            factors.emplace(module_id, closest_factor);
+            if (closest_run != run_num) ++fallback_count;
         }
     }
     return true;
@@ -389,7 +409,9 @@ inline bool ApplyGainRefinement(GainCorrTimeSeries &series,
     if (path.empty()) return true;
 
     std::unordered_map<int, float> factors;
-    if (!LoadGainRefinementFactors(path, run_num, factors)) return false;
+    size_t fallback_count = 0;
+    if (!LoadGainRefinementFactors(path, run_num, factors, fallback_count))
+        return false;
     if (factors.empty()) {
         std::cerr << "Warning: no gain refinement ratios for run "
                   << run_num << " in " << path << "\n";
@@ -417,6 +439,10 @@ inline bool ApplyGainRefinement(GainCorrTimeSeries &series,
     std::cerr << "GainRefine: applied " << factors.size()
               << " module factor(s) to run " << run_num
               << " from " << path << "\n";
+    if (fallback_count > 0) {
+        std::cerr << "GainRefine: used the closest available run ratio for "
+                  << fallback_count << " module(s)\n";
+    }
     return true;
 }
 
