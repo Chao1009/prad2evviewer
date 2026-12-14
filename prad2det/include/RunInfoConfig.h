@@ -97,6 +97,7 @@ struct RunConfig {
     std::string gain_data_dir = "";
     int gain_ref_run = 23915;
     int gain_ref_pmt = 23;  // Digits select reference PMTs to average (1, 2, 3).
+    std::string gain_refine_file;  // Relative to <db>/gain_factor; empty disables refinement.
     // Optional per-module HyCal peak-time window file (relative to database
     // dir).  Empty -> uniform [hc_time_win_lo, hc_time_win_hi] from runinfo
     // is used for every module.  See prad2det/include/HyCalTimeCuts.h.
@@ -247,6 +248,7 @@ inline RunConfig LoadRunConfig(const std::string &path, int run_num)
             const auto &gf = c["gain_factor"];
             if (gf.contains("data_dir")) result.gain_data_dir = gf["data_dir"].get<std::string>();
             if (gf.contains("ref_run"))  result.gain_ref_run  = gf["ref_run"].get<int>();
+            if (gf.contains("refine"))   result.gain_refine_file = gf["refine"].get<std::string>();
             if (gf.contains("ref_PMT")) {
                 if (!gf["ref_PMT"].is_number_integer()
                     || gf["ref_PMT"] < 1 || gf["ref_PMT"] > 123)
@@ -332,6 +334,14 @@ inline RunConfig LoadRunConfig(const std::string &path, int run_num)
         result.gain_data_dir =
             std::filesystem::path(path).parent_path().parent_path().string()
             + "/gain_factor/gain_correction";
+    }
+    if (!result.gain_refine_file.empty()) {
+        std::filesystem::path refine_path(result.gain_refine_file);
+        if (refine_path.is_relative()) {
+            refine_path = std::filesystem::path(path).parent_path().parent_path()
+                        / "gain_factor" / refine_path;
+        }
+        result.gain_refine_file = refine_path.lexically_normal().string();
     }
 
     // Apply the beam and target offset to the detector positions so that the caller gets
@@ -423,6 +433,7 @@ inline bool WriteRunConfig(const std::string &path, int run_num,
         if (geo.gain_ref_run >= 0)      entry["gain_factor"]["ref_run"]  = geo.gain_ref_run;
     }
     entry["gain_factor"]["ref_PMT"] = geo.gain_ref_pmt;
+    entry["gain_factor"]["refine"] = geo.gain_refine_file;
 
     auto &arr = cfg["configurations"];
     bool replaced = false;

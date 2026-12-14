@@ -1,3 +1,15 @@
+// hycal_Erecon_check.cpp — compare reconstructed HyCal energy with elastic
+// scattering expectations and save per-module and angular diagnostics.
+//
+// Usage:
+//   hycal_Erecon_check <input_recon.root|dir> [more...] -o <output_prefix>
+//       [-n max_events] [-f nfiles] [-j threads] [-m ep|ee]
+//       [--ep_mode|--ee_mode]
+//   -o  output prefix; writes <output_prefix>.root (required)
+//   -n  maximum number of events to process (default: all)
+//   -f  maximum number of input files (default: all)
+//   -j  number of worker threads (default: 4)
+//   -m  energy mode: ep or ee (default: ep)
 
 #include "PhysicsTools.h"
 #include "HyCalSystem.h"

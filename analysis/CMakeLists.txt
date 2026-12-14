@@ -29,7 +29,8 @@ set(ANA_TOOLS
     gain_monitor gain_fitter refGain_produce gain_corr_identity
     hycal_rf_offset_calib nonlinearity calib_5by5 hycal_module_time_calib
     hycal_shower_profile time_recon_check physics_calib leakage_correction_check
-    hycal_cluster_density hycal_Erecon_check hycal_energy_bowl_shape)
+    hycal_cluster_density hycal_Erecon_check hycal_energy_bowl_shape
+    gain_refinement)
 foreach(_t IN LISTS ANA_TOOLS)
     add_prad_tool(${_t} SRC tools/${_t}.cpp LINKS prad2ana)
     set_target_properties(${_t} PROPERTIES OUTPUT_NAME prad2ana_${_t})
