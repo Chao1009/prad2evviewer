@@ -7,13 +7,17 @@
 //
 // Usage:
 //   prad2ana_gain_refinement <check_RUN.root|dir> [more...] [-o output.json]
-//       [-b base.json] [-d database_dir]
+//       [-b base.json] [-i] [-l module_list.txt]
+//       [-m W_MODULE[,W_MODULE...]] [-d database_dir]
 //   -o  output JSON file (default: gain_refinement.json)
-//   -b  base JSON; update matching module/run ratios and append new runs
+//   -b  base JSON; add missing module/run ratios
+//   -i  iterate existing ratios by multiplying with the fitted ratio (requires -b)
+//   -l  update only modules listed in the file (one module name per entry)
+//   -m  update only the specified W module numbers (1-1156; may combine with -l)
 //   -d  database directory (default: compiled-in database path)
 // Example:
 //   prad2ana_gain_refinement check_025655.root check_025656.root
-//       -b old_gain.json -o gain.json
+//       -b old_gain.json -i -l modules.txt -m 565,566 -o gain.json
 
 #include "ConfigSetup.h"
 #include "HyCalCluster.h"
@@ -28,6 +32,7 @@
 #include <nlohmann/json.hpp>
 
 #include <algorithm>
+#include <charconv>
 #include <cmath>
 #include <exception>
 #include <filesystem>
@@ -39,6 +44,7 @@
 #include <regex>
 #include <sstream>
 #include <string>
+#include <system_error>
 #include <utility>
 #include <vector>
 #include <unordered_set>
@@ -135,7 +141,62 @@ void printUsage(const char *program)
 {
     std::cerr << "Usage: " << program
               << " <check_RUN.root|directory> [more...]"
-                 " [-o output.json] [-b base.json] [-d database_dir]\n";
+                 " [-o output.json] [-b base.json] [-i]"
+                 " [-l module_list.txt] [-m W_MODULE[,W_MODULE...]]"
+                 " [-d database_dir]\n";
+}
+
+bool loadModuleList(const std::string &path,
+                    std::unordered_set<std::string> &module_names)
+{
+    std::ifstream input(path);
+    if (!input) {
+        std::cerr << "Cannot open module list: " << path << "\n";
+        return false;
+    }
+
+    std::string line;
+    while (std::getline(input, line)) {
+        const size_t comment = line.find('#');
+        if (comment != std::string::npos) line.erase(comment);
+        std::replace(line.begin(), line.end(), ',', ' ');
+        std::istringstream entries(line);
+        std::string name;
+        while (entries >> name) module_names.insert(name);
+    }
+    if (input.bad()) {
+        std::cerr << "Failed reading module list: " << path << "\n";
+        return false;
+    }
+    if (module_names.empty()) {
+        std::cerr << "Module list is empty: " << path << "\n";
+        return false;
+    }
+    return true;
+}
+
+bool parseModuleNumbers(const std::string &text,
+                        std::unordered_set<std::string> &module_names)
+{
+    if (text.empty()) return false;
+
+    size_t start = 0;
+    while (start < text.size()) {
+        const size_t comma = text.find(',', start);
+        const std::string token = text.substr(
+            start, comma == std::string::npos ? std::string::npos : comma - start);
+        int module_number = 0;
+        const auto result = std::from_chars(
+            token.data(), token.data() + token.size(), module_number);
+        if (result.ec != std::errc{} || result.ptr != token.data() + token.size()
+                || module_number < 1 || module_number > kModuleCount)
+            return false;
+
+        module_names.insert("W" + std::to_string(module_number));
+        if (comma == std::string::npos) return true;
+        start = comma + 1;
+    }
+    return false;
 }
 
 bool normalizeRun(const nlohmann::ordered_json &run, std::string &normalized)
@@ -153,7 +214,24 @@ bool normalizeRun(const nlohmann::ordered_json &run, std::string &normalized)
     return true;
 }
 
-bool mergeBaseJson(const std::string &base_path, nlohmann::ordered_json &output)
+bool parseRatioValue(const nlohmann::ordered_json &value, double &parsed)
+{
+    if (!value.is_string()) return false;
+
+    const std::string text = value.get<std::string>();
+    size_t consumed = 0;
+    try {
+        parsed = std::stod(text, &consumed);
+    } catch (const std::invalid_argument &) {
+        return false;
+    } catch (const std::out_of_range &) {
+        return false;
+    }
+    return consumed == text.size() && std::isfinite(parsed) && parsed > 0.0;
+}
+
+bool mergeBaseJson(const std::string &base_path, nlohmann::ordered_json &output,
+                   bool iteration_mode)
 {
     if (base_path.empty()) return true;
 
@@ -248,8 +326,25 @@ bool mergeBaseJson(const std::string &base_path, nlohmann::ordered_json &output)
             }
             if (ratio == base_ratios.end()) {
                 base_ratios.push_back(new_ratio);
-            } else {
-                (*ratio)["value"] = new_ratio["value"];
+            } else if (iteration_mode) {
+                double base_value = 0.0;
+                double fitted_value = 0.0;
+                if (!parseRatioValue((*ratio)["value"], base_value)
+                        || !parseRatioValue(new_ratio["value"], fitted_value)) {
+                    std::cerr << "Invalid ratio value for module '" << name
+                              << "', run " << (*ratio)["run"] << ".\n";
+                    return false;
+                }
+
+                const double iterated_value = base_value * fitted_value;
+                if (!std::isfinite(iterated_value) || iterated_value <= 0.0) {
+                    std::cerr << "Invalid iterated ratio for module '" << name
+                              << "', run " << (*ratio)["run"] << ".\n";
+                    return false;
+                }
+                std::ostringstream value;
+                value << std::fixed << std::setprecision(4) << iterated_value;
+                (*ratio)["value"] = value.str();
             }
         }
     }
@@ -292,14 +387,27 @@ int main(int argc, char *argv[])
 {
     std::string output_path = "gain_refinement.json";
     std::string base_path;
+    std::string module_list_path;
+    std::string module_numbers_arg;
     std::string db_dir = prad2::database_dir();
+    bool iteration_mode = false;
+    bool module_selection_requested = false;
 
     int option = 0;
-    while ((option = getopt(argc, argv, "o:b:d:h")) != -1) {
+    while ((option = getopt(argc, argv, "o:b:d:l:m:ih")) != -1) {
         switch (option) {
             case 'o': output_path = optarg; break;
             case 'b': base_path = optarg; break;
             case 'd': db_dir = optarg; break;
+            case 'l':
+                module_list_path = optarg;
+                module_selection_requested = true;
+                break;
+            case 'm':
+                module_numbers_arg = optarg;
+                module_selection_requested = true;
+                break;
+            case 'i': iteration_mode = true; break;
             case 'h':
                 printUsage(argv[0]);
                 return 0;
@@ -307,6 +415,31 @@ int main(int argc, char *argv[])
                 printUsage(argv[0]);
                 return 2;
         }
+    }
+
+    if (iteration_mode && base_path.empty()) {
+        std::cerr << "Option -i requires a base JSON file via -b.\n";
+        printUsage(argv[0]);
+        return 2;
+    }
+
+    std::unordered_set<std::string> selected_module_names;
+    if (module_selection_requested
+            && !module_list_path.empty()
+            && !loadModuleList(module_list_path, selected_module_names))
+        return 2;
+    if (!module_numbers_arg.empty()
+            && !parseModuleNumbers(module_numbers_arg, selected_module_names)) {
+        std::cerr << "Invalid W module list: " << module_numbers_arg
+                  << " (expected comma-separated numbers from 1 to "
+                  << kModuleCount << ").\n";
+        printUsage(argv[0]);
+        return 2;
+    }
+    if (module_selection_requested && selected_module_names.empty()) {
+        std::cerr << "No modules selected; provide a non-empty -l file or -m list.\n";
+        printUsage(argv[0]);
+        return 2;
     }
 
     const auto inputs = analysis::CollectInputs(
@@ -350,9 +483,24 @@ int main(int argc, char *argv[])
     }
 
     std::vector<const fdec::Module *> modules(kModuleCount, nullptr);
+    if (module_selection_requested) {
+        for (const std::string &name : selected_module_names) {
+            const auto *module = hycal.module_by_name(name);
+            if (!module || !module->is_pwo4()
+                    || module->id < kModuleIdFirst
+                    || module->id >= kModuleIdFirst + kModuleCount) {
+                std::cerr << "Unknown PbWO4 module in module list: "
+                          << name << "\n";
+                return 2;
+            }
+        }
+    }
     for (int index = 0; index < kModuleCount; ++index) {
         const auto *module = hycal.module_by_id(kModuleIdFirst + index);
-        if (module && module->is_pwo4()) modules[index] = module;
+        if (module && module->is_pwo4()
+                && (!module_selection_requested
+                    || selected_module_names.count(module->name) > 0))
+            modules[index] = module;
     }
 
     const std::string run_config_path = db_dir + "/runinfo/general.json";
@@ -431,7 +579,9 @@ int main(int argc, char *argv[])
         output.push_back(std::move(module_result));
     }
 
-    if (!mergeBaseJson(base_path, output) || !sortRunRatios(output)) return 1;
+    if (!mergeBaseJson(base_path, output, iteration_mode)
+            || !sortRunRatios(output))
+        return 1;
 
     std::ofstream json_file(output_path);
     if (!json_file) {
