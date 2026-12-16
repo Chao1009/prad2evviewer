@@ -444,7 +444,7 @@ bool Replay::Process(const std::string &input_evio, const std::string &output_ro
     int total = 0;
 
     int run_num = get_run_int(input_evio);
-    auto gain_corr_ts = prad2::LoadGainCorrTimeSeries(gRunConfig, run_num);
+    auto gain_corr_ts = prad2::LoadGainCorrTimeSeries(pipeline.run_cfg, run_num);
 
     while (ch.Read() == evc::status::success) {
         if (!ch.Scan()) continue;
@@ -620,6 +620,7 @@ bool Replay::ProcessWithRecon(const std::string &input_evio, const std::string &
     std::array<DetectorTransform, 4>  gem_transforms;
     std::unordered_map<uint32_t, int> roc_to_crate;
     int                               match_method = 1;
+    prad2::RunConfig                  gain_run_config = gRunConfig;
 
     if (prad1) {
         // Legacy PRad-1 setup — no GEM, ADC1881M pedestals.
@@ -666,6 +667,7 @@ bool Replay::ProcessWithRecon(const std::string &input_evio, const std::string &
             .set_log_stream(&std::cerr)
             .build();
 
+        gain_run_config = pipeline.run_cfg;
         daq_cfg_         = std::move(pipeline.daq_cfg);
         hycal            = std::move(pipeline.hycal);
         gem_sys          = std::move(pipeline.gem);
@@ -717,7 +719,7 @@ bool Replay::ProcessWithRecon(const std::string &input_evio, const std::string &
     fdec::WaveResult wres;
 
     int run_num = get_run_int(input_evio);
-    auto gain_corr_ts = prad2::LoadGainCorrTimeSeries(gRunConfig, run_num);
+    auto gain_corr_ts = prad2::LoadGainCorrTimeSeries(gain_run_config, run_num);
 
     // Per-detector lab transforms — set up by either branch of the detector
     // wiring above (PipelineBuilder for PRad-II, BuildLabTransforms for PRad-1).
@@ -1055,7 +1057,7 @@ bool Replay::ProcessRaw2Recon(const std::string &input_raw, const std::string &o
     ana.SetTemplateStore(&template_store);
     fdec::WaveResult wres;
 
-    auto gain_corr_ts = prad2::LoadGainCorrTimeSeries(gRunConfig, run_num);
+    auto gain_corr_ts = prad2::LoadGainCorrTimeSeries(pipeline.run_cfg, run_num);
 
     int total = 0;
     long long nentries = tree_in->GetEntries();
