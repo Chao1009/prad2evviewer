@@ -26,18 +26,32 @@
 //   const auto& corr = ts.GetCorr(event_num);
 //   new_adc2mev = old_adc2mev * corr.ModuleGain(module_id, gRunConfig.gain_ref_pmt);
 //
+// ── Per-module refinement (.json, produced by gain_refinement) ───────────────
+//   RunConfig::gain_refine_file is selected by gain_factor.refine in
+//   general.json; an empty path disables it. For each module, the exact run
+//   ratio is used when present; otherwise the ratio from the closest run
+//   number is used (ties prefer the earlier run).
+//   The selected ratio is divided into the time-dependent gain correction.
+//
 // Both kinds of file are looked up by exact run number (FindRunFile).
 //=============================================================================
 
 #include <algorithm>
+#include <charconv>
 #include <cmath>
 #include <cstdio>
 #include <filesystem>
 #include <fstream>
 #include <iostream>
+#include <limits>
 #include <regex>
+#include <stdexcept>
 #include <string>
+#include <unordered_map>
+#include <unordered_set>
 #include <vector>
+
+#include <nlohmann/json.hpp>
 
 #include <TROOT.h>
 #include <TF1.h>
@@ -229,6 +243,209 @@ struct GainCorrTimeSeries {
     }
 };
 
+inline bool ParseGainRefinementRun(const nlohmann::json &value, int &run_num)
+{
+    if (value.is_number_integer()) {
+        const long long parsed = value.get<long long>();
+        if (parsed < 0 || parsed > std::numeric_limits<int>::max()) return false;
+        run_num = static_cast<int>(parsed);
+        return true;
+    }
+    if (!value.is_string()) return false;
+
+    const std::string text = value.get<std::string>();
+    if (text.empty()) return false;
+    int parsed = -1;
+    const auto result = std::from_chars(text.data(), text.data() + text.size(), parsed);
+    if (result.ec != std::errc{} || result.ptr != text.data() + text.size()
+            || parsed < 0)
+        return false;
+    run_num = parsed;
+    return true;
+}
+
+inline bool ParseGainRefinementModule(const nlohmann::json &value, int &module_id)
+{
+    if (!value.is_string()) return false;
+    const std::string name = value.get<std::string>();
+    if (name.size() < 2 || (name[0] != 'W' && name[0] != 'G')) return false;
+
+    int module_num = 0;
+    const auto result = std::from_chars(name.data() + 1, name.data() + name.size(),
+                                        module_num);
+    if (result.ec != std::errc{} || result.ptr != name.data() + name.size()
+            || module_num <= 0)
+        return false;
+
+    if (name[0] == 'W') {
+        if (module_num >= GainCorrTable::MAX_W) return false;
+        module_id = 1000 + module_num;
+    } else {
+        if (module_num >= GainCorrTable::MAX_G) return false;
+        module_id = module_num;
+    }
+    return true;
+}
+
+inline bool ParseGainRefinementValue(const nlohmann::json &value, float &factor)
+{
+    double parsed = 0.0;
+    if (value.is_number()) {
+        parsed = value.get<double>();
+    } else if (value.is_string()) {
+        const std::string text = value.get<std::string>();
+        size_t consumed = 0;
+        try {
+            parsed = std::stod(text, &consumed);
+        } catch (const std::invalid_argument &) {
+            return false;
+        } catch (const std::out_of_range &) {
+            return false;
+        }
+        if (consumed != text.size()) return false;
+    } else {
+        return false;
+    }
+
+    if (!std::isfinite(parsed) || parsed <= 0.0
+            || parsed > std::numeric_limits<float>::max())
+        return false;
+    factor = static_cast<float>(parsed);
+    return std::isfinite(factor) && factor > 0.f;
+}
+
+inline bool LoadGainRefinementFactors(const std::string &path, int run_num,
+                                     std::unordered_map<int, float> &factors,
+                                     size_t &fallback_count)
+{
+    factors.clear();
+    fallback_count = 0;
+    std::ifstream input(path);
+    if (!input) {
+        std::cerr << "Warning: cannot open gain refinement file " << path << "\n";
+        return false;
+    }
+
+    nlohmann::json modules;
+    try {
+        input >> modules;
+    } catch (const nlohmann::json::exception &error) {
+        std::cerr << "Warning: cannot parse gain refinement file " << path
+                  << ": " << error.what() << "\n";
+        return false;
+    }
+    if (!modules.is_array()) {
+        std::cerr << "Warning: gain refinement file must contain a module array: "
+                  << path << "\n";
+        return false;
+    }
+
+    std::unordered_set<int> seen_modules;
+    for (const auto &module : modules) {
+        int module_id = -1;
+        if (!module.is_object() || !module.contains("name")
+                || !module.contains("ratio") || !module["ratio"].is_array()
+                || !ParseGainRefinementModule(module["name"], module_id)) {
+            std::cerr << "Warning: invalid module entry in gain refinement file "
+                      << path << "\n";
+            return false;
+        }
+        if (!seen_modules.insert(module_id).second) {
+            std::cerr << "Warning: duplicate module in gain refinement file "
+                      << path << "\n";
+            return false;
+        }
+
+        std::unordered_set<int> seen_runs;
+        int closest_run = -1;
+        long long closest_distance = std::numeric_limits<long long>::max();
+        float closest_factor = 0.f;
+        for (const auto &ratio : module["ratio"]) {
+            int ratio_run = -1;
+            if (!ratio.is_object() || !ratio.contains("run")
+                    || !ratio.contains("value")
+                    || !ParseGainRefinementRun(ratio["run"], ratio_run)) {
+                std::cerr << "Warning: invalid run ratio for module "
+                          << module["name"] << " in " << path << "\n";
+                return false;
+            }
+            if (!seen_runs.insert(ratio_run).second) {
+                std::cerr << "Warning: duplicate run " << ratio_run
+                          << " for module " << module["name"]
+                          << " in " << path << "\n";
+                return false;
+            }
+
+            float factor = 0.f;
+            if (!ParseGainRefinementValue(ratio["value"], factor)) {
+                std::cerr << "Warning: invalid refinement factor for module "
+                          << module["name"] << ", run " << ratio_run
+                          << " in " << path << "\n";
+                return false;
+            }
+
+            const long long difference =
+                static_cast<long long>(ratio_run) - run_num;
+            const long long distance =
+                difference < 0 ? -difference : difference;
+            if (distance < closest_distance
+                    || (distance == closest_distance && ratio_run < closest_run)) {
+                closest_run = ratio_run;
+                closest_distance = distance;
+                closest_factor = factor;
+            }
+        }
+        if (closest_run >= 0) {
+            factors.emplace(module_id, closest_factor);
+            if (closest_run != run_num) ++fallback_count;
+        }
+    }
+    return true;
+}
+
+inline bool ApplyGainRefinement(GainCorrTimeSeries &series,
+                                const std::string &path, int run_num)
+{
+    if (path.empty()) return true;
+
+    std::unordered_map<int, float> factors;
+    size_t fallback_count = 0;
+    if (!LoadGainRefinementFactors(path, run_num, factors, fallback_count))
+        return false;
+    if (factors.empty()) {
+        std::cerr << "Warning: no gain refinement ratios for run "
+                  << run_num << " in " << path << "\n";
+        return true;
+    }
+
+    for (auto &batch : series.batches) {
+        for (const auto &item : factors) {
+            const int module_id = item.first;
+            const float factor = item.second;
+            if (module_id > 1000 && module_id - 1000 < GainCorrTable::MAX_W) {
+                auto &entry = batch.corr.w[module_id - 1000];
+                float sum = 0.f;
+                for (float &correction : entry.corr) {
+                    correction /= factor;
+                    sum += correction;
+                }
+                entry.avg = sum / 3.f;
+            } else if (module_id > 0 && module_id < GainCorrTable::MAX_G) {
+                batch.corr.g[module_id].avg /= factor;
+            }
+        }
+    }
+
+    std::cerr << "GainRefine: applied " << factors.size()
+              << " module factor(s) to run " << run_num
+              << " from " << path << "\n";
+    if (fallback_count > 0) {
+        std::cerr << "GainRefine: used the closest available run ratio for "
+                  << fallback_count << " module(s)\n";
+    }
+    return true;
+}
+
 // Load the gain correction time series from the replay_gainCorr ROOT output.
 //
 // run_cfg         : RunConfig for this run — supplies gain_data_dir (the
@@ -393,6 +610,11 @@ inline GainCorrTimeSeries LoadGainCorrTimeSeries(const RunConfig &run_cfg,
                  const GainCorrTimeSeries::Batch &b) {
                   return a.event_num_start < b.event_num_start;
               });
+
+    if (!ApplyGainRefinement(ts, run_cfg.gain_refine_file, run_num)) {
+        ts.batches.clear();
+        return ts;
+    }
 
     ts.loaded = true;
     std::cerr << "GainCorrTS: run " << run_num << ": "

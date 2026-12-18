@@ -308,6 +308,8 @@ int main(int argc, char *argv[])
                 const double expected_energy = expectedEnergyForGrid(
                     *module, i, j, grids, gRunConfig, mode,
                     gRunConfig.hycal_z);
+                if (merged->h1_energy_grid_allModule[m][i][j]->GetEntries() < 1000)
+                    merged->h1_energy_grid_allModule[m][i][j]->Rebin(2);
                 auto fit = analysis::PhysicsTools::fitPeak(
                     merged->h1_energy_grid_allModule[m][i][j].get(),
                     static_cast<float>(expected_energy), true);
