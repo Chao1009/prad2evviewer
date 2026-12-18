@@ -73,21 +73,21 @@
             "// calibration period 1 of 3.5GeV": "",
             "from_run":    24670,
             "beam_energy": 3488.43,
-            "calibration": {"file": "calibration/PRad2_3p5_round2_1.json"},
+            "calibration": {"file": "calibration/PRad2_3p5_round3_1.json"},
             "gain_factor": {"data_dir": "", "ref_run":  24698, "ref_PMT": 23, "refine": "gain_ref_PRad2_3pt5_1.json"}
         },
         {   
             "// calibration period 2 of 3.5GeV": "",
             "from_run":    24810,
             "beam_energy": 3485.415,
-            "calibration": {"file": "calibration/PRad2_3p5_round2_2.json"},
+            "calibration": {"file": "calibration/PRad2_3p5_round3_2.json"},
             "gain_factor": {"data_dir": "", "ref_run":  24841, "ref_PMT": 12, "refine": "gain_ref_PRad2_3pt5_2.json"}
         },
         {   
             "// calibration period 3 of 3.5GeV": "",
             "from_run":    24880,
             "beam_energy": 3485.415,
-            "calibration": {"file": "calibration/PRad2_3p5_round2_3.json"},
+            "calibration": {"file": "calibration/PRad2_3p5_round3_3.json"},
             "gain_factor": {"data_dir": "", "ref_run":  24917, "ref_PMT": 12, "refine": "gain_ref_PRad2_3pt5_3.json"}
         },
 
