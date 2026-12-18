@@ -28,7 +28,9 @@
 //
 // `rel_rms: N` accepts points within N · σ̂ of the channel's median, where
 // σ̂ = 1.4826 · MAD (median absolute deviation).  MAD is robust to heavy
-// outliers (one bad reading does not pull the centre or width).
+// outliers (one bad reading does not pull the centre or width).  If abs
+// bounds are configured, the MAD statistics are computed only from points
+// that pass those bounds.
 //
 // Optional "split" block — classify each event by a slow-control PV level
 // (e.g. target cell pressure) and write the "full" and "empty" subsets to
@@ -814,10 +816,16 @@ bool build_evn_to_ticks(const std::vector<std::string> &files,
 
 // ── Cut evaluation ───────────────────────────────────────────────────────
 
-bool eval_channel_cut(const ChannelCut &c, double value)
+bool eval_abs_cut(const ChannelCut &c, double value)
 {
     if (c.abs.has_min && !(value >= c.abs.min_val)) return false;
     if (c.abs.has_max && !(value <= c.abs.max_val)) return false;
+    return true;
+}
+
+bool eval_channel_cut(const ChannelCut &c, double value)
+{
+    if (!eval_abs_cut(c, value)) return false;
     if (c.has_rel_rms && c.stats_valid && c.robust_sigma > 0) {
         if (std::fabs(value - c.robust_center) > c.rel_rms_n * c.robust_sigma)
             return false;
@@ -1006,7 +1014,12 @@ int run(const std::vector<std::string> &input_files,
     // gating chains are intentionally not supported to keep the JSON
     // unambiguous.
     auto fill_stats = [&](ChannelCut &c, const std::vector<double> &xs) {
-        auto rs = robust_mad(xs, c.rel_rms_n);
+        std::vector<double> abs_filtered;
+        abs_filtered.reserve(xs.size());
+        for (double v : xs)
+            if (eval_abs_cut(c, v)) abs_filtered.push_back(v);
+
+        auto rs = robust_mad(abs_filtered, c.rel_rms_n);
         c.stats_valid   = (rs.n_used > 1) && rs.sigma > 0;
         c.robust_center = rs.median;
         c.robust_sigma  = rs.sigma;
@@ -1038,7 +1051,7 @@ int run(const std::vector<std::string> &input_files,
         fill_stats(cuts.livetime.cut, xs);
     }
 
-    // 2. ungated EPICS channels (stats from all observed values).
+    // 2. ungated EPICS channels (stats from abs-passing observed values).
     for (auto &kv : cuts.epics) {
         if (!kv.second.has_rel_rms) continue;
         if (!kv.second.gated_by.empty()) continue;

@@ -164,8 +164,10 @@ a checked-in template):
 - `rel_rms: N` — accept points within `N · σ̂` of the channel's robust
   centre, where the centre is the median and `σ̂ = 1.4826 · MAD`
   (the consistent estimator of the standard deviation under a Gaussian,
-  robust to outliers).  The robust statistics are computed once per
-  run from the channel's full slow-control history.
+  robust to outliers).  The robust statistics are computed once per run
+  after the channel's `abs.min` / `abs.max` hard cut, from only the
+  abs-passing points.  Gated channels additionally use only rows where
+  every gating channel passed.
 - `gated_by` — restrict the median/MAD computation to checkpoints
   where the named channel's cut passed (single string or array of
   strings, ANDed).  Useful for channels that are only meaningful in a
