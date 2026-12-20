@@ -43,7 +43,7 @@
             "beam_energy": 2108.8,
             "calibration": {"file": "calibration/calibration_factor_3p5_June7_nonLinear.json"},
             "time_cuts":   {"hc_time_window": [60.0, 400.0]},
-            "gain_factor": {"data_dir": "", "ref_run": 24827}
+            "gain_factor": {"data_dir": "", "ref_run": 24827, "refine":""}
         },
         {   "This segement is mainly the calibration runs, was studying GEM HV scan and efficency and veto scan": "",
             "target is C for most runs": "",
@@ -64,10 +64,17 @@
         {
             "// Reuses the 24185 time cuts":  "",
             "// — chained inheritance fills in the rest.":                     "",
-            "from_run":    24551,
+            "// calibration period 1 of 0.7GeV": "",
+            "from_run":    24550,
             "beam_energy": 728.9,
-            "calibration": {"file": "calibration/PRad2_2p2_round2_5.json"},
-            "gain_factor": {"data_dir": "", "ref_run":  25353, "ref_PMT": 12}
+            "calibration": {"file": "calibration/PRad2_0p7_round1_1.json"},
+            "gain_factor": {"data_dir": "", "ref_run":  24583, "ref_PMT": 12, "refine":""}
+        },
+        {
+            "// calibration period 2 of 0.7GeV": "",
+            "from_run":    24626,
+            "calibration": {"file": "calibration/PRad2_0p7_round1_2.json"},
+            "gain_factor": {"data_dir": "", "ref_run":  24635, "ref_PMT": 23, "refine":""}
         },
         {   
             "// calibration period 1 of 3.5GeV": "",
