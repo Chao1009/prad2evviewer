@@ -64,10 +64,17 @@
         {
             "// Reuses the 24185 time cuts":  "",
             "// — chained inheritance fills in the rest.":                     "",
-            "// calibration period 1 of 0.7GeV": "",
+            "// calibration period 1-1 of 0.7GeV": "",
             "from_run":    24550,
             "beam_energy": 728.9,
-            "calibration": {"file": "calibration/PRad2_0p7_round1_1.json"},
+            "calibration": {"file": "calibration/PRad2_0p7_round1_1-1.json"},
+            "gain_factor": {"data_dir": "", "ref_run":  24583, "ref_PMT": 12, "refine":""}
+        },
+        {
+            "// calibration period 1-2 of 0.7GeV": "",
+            "from_run":    24579,
+            "beam_energy": 728.9,
+            "calibration": {"file": "calibration/PRad2_0p7_round1_1-2.json"},
             "gain_factor": {"data_dir": "", "ref_run":  24583, "ref_PMT": 12, "refine":""}
         },
         {
