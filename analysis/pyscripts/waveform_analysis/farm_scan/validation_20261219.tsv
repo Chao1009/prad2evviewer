@@ -1,0 +1,641 @@
+# fs_header {"code_versions": {"rf_time_dump.py": "47a73559da70", "waveform_analysis/cluster_time/ct_common.py": "45e3966fd462", "waveform_analysis/energy_resolution_benchmark.py": "a36a4dc427bf", "waveform_analysis/farm_scan/job/farm_job.sh": "252877691449", "waveform_analysis/farm_scan/job/farm_stage2.sh": "119841b47b79", "waveform_analysis/farm_scan/job/fs_io.py": "8819dc9d572e", "waveform_analysis/farm_scan/job/job_env.sh": "e29b132a3236", "waveform_analysis/farm_scan/job/red_energy.py": "7fc1d35dd5f9", "waveform_analysis/farm_scan/job/red_pileup.py": "8991e94169b8", "waveform_analysis/farm_scan/job/red_time.py": "d81307674372", "waveform_analysis/farm_scan/job/reduce_run.py": "bd28da6907a7", "waveform_analysis/farm_scan/job/stage2_report.py": "dfd00edb8780", "waveform_analysis/pileup_analysis/exotic_events/exotic_p10_yield_impact.py": "ad2ef48e2688", "waveform_analysis/pileup_analysis/exotic_events/exotic_p12_rates_vs_energy.py": "31976f35e6c2", "waveform_analysis/pileup_analysis/exotic_events/exotic_p4_module_rates.py": "f6629573be66", "waveform_analysis/pileup_analysis/exotic_events/exotic_p7_cluster_level.py": "fdf798f435d6", "waveform_analysis/pileup_analysis/pileup_rates.py": "1bf1d95e4e68", "waveform_analysis/timing_states/ts_common.py": "247312d8a1dd"}, "created": "2026-12-20T04:34:16Z", "git_dirty": true, "git_hash": "8a4c9e1672cf8815de4cb03ec7da84860880dfa4", "host": "ANLUDQ4HQH6W1V", "mode": "local", "n_s": null, "numpy": "2.4.6", "out_root": "waveform_analysis/farm_scan/out/mac_20261219", "python": "3.13.13", "rt": "", "run": null, "runlist_name": "", "runlist_sha256": "", "runs": ["0p73GeV_H2:24590", "0p73GeV_H2:24603", "2p24GeV_H2:25257", "3p49GeV_H2:24911"], "schema": 1, "scipy": "1.18.0", "splits": [], "tag": "validation"}
+run	rt	quantity	scope	farm	local	diff	tol	pass	note
+24590	0p73GeV_H2	res_cb	split 10	3.19635	3.1136	0.08274999999999988	1e-06	INFO	N_s subset: module set is fixed by the run's pool, per-split rows not expected identical
+24590	0p73GeV_H2	res_g2	split 10	4.04907	3.65684	0.3922300000000005	1e-06	INFO	N_s subset: module set is fixed by the run's pool, per-split rows not expected identical
+24590	0p73GeV_H2	mu_ep	split 10	0.251975	0.438611	-0.18663599999999997	1e-06	INFO	N_s subset: module set is fixed by the run's pool, per-split rows not expected identical
+24590	0p73GeV_H2	res_cb_oos	split 10	3.24594	3.09776	0.14817999999999998	1e-06	INFO	N_s subset: module set is fixed by the run's pool, per-split rows not expected identical
+24590	0p73GeV_H2	res_g2_oos	split 10	4.03158	3.65551	0.3760699999999999	1e-06	INFO	N_s subset: module set is fixed by the run's pool, per-split rows not expected identical
+24590	0p73GeV_H2	mu_ep_oos	split 10	0.236833	0.409985	-0.173152	1e-06	INFO	N_s subset: module set is fixed by the run's pool, per-split rows not expected identical
+24590	0p73GeV_H2	eprime	split 10	726.677	726.677	0.0	1e-06	INFO	N_s subset: module set is fixed by the run's pool, per-split rows not expected identical
+24590	0p73GeV_H2	n_pool	split 10	61814.0	61814.0	0.0	0.0	INFO	N_s subset: module set is fixed by the run's pool, per-split rows not expected identical
+24590	0p73GeV_H2	n_used	split 10	30776.0	29537.0	1239.0	0.0	INFO	N_s subset: module set is fixed by the run's pool, per-split rows not expected identical
+24590	0p73GeV_H2	yield_n	split 10	13438.0	13900.0	-462.0	0.0	INFO	N_s subset: module set is fixed by the run's pool, per-split rows not expected identical
+24590	0p73GeV_H2	yield_legacy_n	split 10	13347.0	13804.0	-457.0	0.0	INFO	N_s subset: module set is fixed by the run's pool, per-split rows not expected identical
+24590	0p73GeV_H2	res_cb	split 60	3.21296	3.21696	-0.0040000000000000036	1e-06	INFO	N_s subset: module set is fixed by the run's pool, per-split rows not expected identical
+24590	0p73GeV_H2	res_g2	split 60	3.66699	3.61783	0.04916000000000009	1e-06	INFO	N_s subset: module set is fixed by the run's pool, per-split rows not expected identical
+24590	0p73GeV_H2	mu_ep	split 60	0.303485	0.374263	-0.07077800000000001	1e-06	INFO	N_s subset: module set is fixed by the run's pool, per-split rows not expected identical
+24590	0p73GeV_H2	res_cb_oos	split 60	3.25952	3.21906	0.040460000000000385	1e-06	INFO	N_s subset: module set is fixed by the run's pool, per-split rows not expected identical
+24590	0p73GeV_H2	res_g2_oos	split 60	3.75006	3.5859	0.16415999999999986	1e-06	INFO	N_s subset: module set is fixed by the run's pool, per-split rows not expected identical
+24590	0p73GeV_H2	mu_ep_oos	split 60	0.386678	0.340877	0.045801000000000036	1e-06	INFO	N_s subset: module set is fixed by the run's pool, per-split rows not expected identical
+24590	0p73GeV_H2	eprime	split 60	726.677	726.677	0.0	1e-06	INFO	N_s subset: module set is fixed by the run's pool, per-split rows not expected identical
+24590	0p73GeV_H2	n_pool	split 60	61846.0	61846.0	0.0	0.0	INFO	N_s subset: module set is fixed by the run's pool, per-split rows not expected identical
+24590	0p73GeV_H2	n_used	split 60	28494.0	28452.0	42.0	0.0	INFO	N_s subset: module set is fixed by the run's pool, per-split rows not expected identical
+24590	0p73GeV_H2	yield_n	split 60	13049.0	12341.0	708.0	0.0	INFO	N_s subset: module set is fixed by the run's pool, per-split rows not expected identical
+24590	0p73GeV_H2	yield_legacy_n	split 60	12959.0	12246.0	713.0	0.0	INFO	N_s subset: module set is fixed by the run's pool, per-split rows not expected identical
+24590	0p73GeV_H2	res_cb_mean_stride	run	3.204655	3.1625270000000003	0.0421279999999995	0.04260037488619604	PASS	N_s subset 2/10 local splits: 2 combined SE
+24590	0p73GeV_H2	res_g2_mean_stride	run	3.8580300000000003	3.622112	0.2359180000000003	0.3828333079994189	PASS	N_s subset 2/10 local splits: 2 combined SE
+24590	0p73GeV_H2	mu_ep_mean_stride	run	0.27773000000000003	0.38891349999999997	-0.11118349999999994	0.0650927989471783	FAIL	N_s subset 2/10 local splits: 2 combined SE
+24590	0p73GeV_H2	res_cb_oos_mean_stride	run	3.25273	3.176163	0.07656700000000027	0.04746525738076455	FAIL	N_s subset 2/10 local splits: 2 combined SE
+24590	0p73GeV_H2	res_g2_oos_mean_stride	run	3.8908199999999997	3.63774	0.25307999999999975	0.2827469664715943	PASS	N_s subset 2/10 local splits: 2 combined SE
+24590	0p73GeV_H2	mu_ep_oos_mean_stride	run	0.3117555	0.3786047	-0.0668492	0.15542205145196672	PASS	N_s subset 2/10 local splits: 2 combined SE
+24590	0p73GeV_H2	exotic_n_kept	split 10	1300663.0	1300663.0	0.0	0.0	PASS	
+24590	0p73GeV_H2	exotic_n_cand	split 10	2060.0	2060.0	0.0	0.0	PASS	
+24590	0p73GeV_H2	exotic_candidate_columns_differing	split 10	0.0	0.0	0.0	0.0	PASS	
+24590	0p73GeV_H2	exotic_f1_max_module_diff	split 10	0.0	0.0	0.0	0.0	PASS	
+24590	0p73GeV_H2	exotic_f2_max_module_diff	split 10	0.0	0.0	0.0	0.0	PASS	
+24590	0p73GeV_H2	exotic_f3_max_module_diff	split 10	0.0	0.0	0.0	0.0	PASS	
+24590	0p73GeV_H2	exotic_f4_max_module_diff	split 10	0.0	0.0	0.0	0.0	PASS	
+24590	0p73GeV_H2	exotic_f5_max_module_diff	split 10	0.0	0.0	0.0	0.0	PASS	
+24590	0p73GeV_H2	exotic_n_kept	split 60	1296564.0	1296564.0	0.0	0.0	PASS	
+24590	0p73GeV_H2	exotic_n_cand	split 60	2154.0	2154.0	0.0	0.0	PASS	
+24590	0p73GeV_H2	exotic_candidate_columns_differing	split 60	0.0	0.0	0.0	0.0	PASS	
+24590	0p73GeV_H2	exotic_f1_max_module_diff	split 60	0.0	0.0	0.0	0.0	PASS	
+24590	0p73GeV_H2	exotic_f2_max_module_diff	split 60	0.0	0.0	0.0	0.0	PASS	
+24590	0p73GeV_H2	exotic_f3_max_module_diff	split 60	0.0	0.0	0.0	0.0	PASS	
+24590	0p73GeV_H2	exotic_f4_max_module_diff	split 60	0.0	0.0	0.0	0.0	PASS	
+24590	0p73GeV_H2	exotic_f5_max_module_diff	split 60	0.0	0.0	0.0	0.0	PASS	
+24590	0p73GeV_H2	exotic_n_kept	module-sum	2597227.0	2597227.0	0.0	0.0	PASS	
+24590	0p73GeV_H2	exotic_n_kept_max_module_diff	module	0.0	0.0	0.0	0.0	PASS	
+24590	0p73GeV_H2	exotic_f1	module-sum	704.0	704.0	0.0	0.0	PASS	
+24590	0p73GeV_H2	exotic_f1_max_module_diff	module	0.0	0.0	0.0	0.0	PASS	
+24590	0p73GeV_H2	exotic_f2	module-sum	20.0	20.0	0.0	0.0	PASS	
+24590	0p73GeV_H2	exotic_f2_max_module_diff	module	0.0	0.0	0.0	0.0	PASS	
+24590	0p73GeV_H2	exotic_f3	module-sum	543.0	543.0	0.0	0.0	PASS	
+24590	0p73GeV_H2	exotic_f3_max_module_diff	module	0.0	0.0	0.0	0.0	PASS	
+24590	0p73GeV_H2	exotic_f4	module-sum	2.0	2.0	0.0	0.0	PASS	
+24590	0p73GeV_H2	exotic_f4_max_module_diff	module	0.0	0.0	0.0	0.0	PASS	
+24590	0p73GeV_H2	exotic_f5	module-sum	2.0	2.0	0.0	0.0	PASS	
+24590	0p73GeV_H2	exotic_f5_max_module_diff	module	0.0	0.0	0.0	0.0	PASS	
+24590	0p73GeV_H2	exotic_rate_pct	run	0.04893680837293005	0.04893680837293005	0.0	1e-09	PASS	
+24590	0p73GeV_H2	exotic_rate_lo_pct	run	0.04758358259226437	0.04758358259226437	0.0	1e-09	PASS	
+24590	0p73GeV_H2	exotic_rate_hi_pct	run	0.05032849905786415	0.05032849905786415	0.0	1e-09	PASS	
+24590	0p73GeV_H2	exotic_rate_pct_stride	run	0.04893680837293005	0.06694777467331305	-0.018010966300382993	0.003096245577176851	INFO	N_s subset 2/10 local splits: 2 combined binomial SE; info (split-to-split spread exceeds binomial)
+24590	0p73GeV_H2	pileup_cut_over_big_pct_stride	run	0.9108060815368352	0.9430510659666539	-0.03224498442981871	0.024667946296746648	INFO	N_s subset 2/10 local splits: 2 combined binomial SE; info (split-to-split spread exceeds binomial)
+24590	0p73GeV_H2	pileup_k2plus_over_kept_pct_stride	run	1.8025763631750324	1.8658047051147746	-0.06322834193974214	0.018133264211005154	INFO	N_s subset 2/10 local splits: 2 combined binomial SE; info (split-to-split spread exceeds binomial)
+24590	0p73GeV_H2	time_all_sig_core_ps_stride	run	141.2336882384572	141.07	0.1636882384572118	0.38912023698445114	PASS	N_s subset 2/10 local splits: 2 combined SE
+24590	0p73GeV_H2	time_ep_sig_core_ps_stride	run	129.2952971722647	129.06	0.23529717226469415	1.6911032265187864	PASS	N_s subset 2/10 local splits: 2 combined SE
+24590	0p73GeV_H2	rf_p_meas_ns	split 10	4.007709320818342	4.007709320818342	0.0	1e-06	PASS	
+24590	0p73GeV_H2	rf_p_meas_ns	split 60	4.007709857612918	4.007709857612918	0.0	1e-06	PASS	
+24603	0p73GeV_H2	res_cb	split 50	3.07447	3.07447	0.0	1e-06	PASS	
+24603	0p73GeV_H2	res_g2	split 50	3.55999	3.55999	0.0	1e-06	PASS	
+24603	0p73GeV_H2	mu_ep	split 50	0.32298	0.32298	0.0	1e-06	PASS	
+24603	0p73GeV_H2	res_cb_oos	split 50	3.03071	3.03071	0.0	1e-06	PASS	
+24603	0p73GeV_H2	res_g2_oos	split 50	3.59991	3.59991	0.0	1e-06	PASS	
+24603	0p73GeV_H2	mu_ep_oos	split 50	0.321324	0.321324	0.0	1e-06	PASS	
+24603	0p73GeV_H2	eprime	split 50	726.677	726.677	0.0	1e-06	PASS	
+24603	0p73GeV_H2	n_pool	split 50	61100.0	61100.0	0.0	0.0	PASS	
+24603	0p73GeV_H2	n_used	split 50	26160.0	26160.0	0.0	0.0	PASS	
+24603	0p73GeV_H2	yield_n	split 50	9888.0	9888.0	0.0	0.0	PASS	
+24603	0p73GeV_H2	yield_legacy_n	split 50	9816.0	9816.0	0.0	0.0	PASS	
+24603	0p73GeV_H2	res_cb	split 100	3.17056	3.17056	0.0	1e-06	PASS	
+24603	0p73GeV_H2	res_g2	split 100	3.69484	3.69484	0.0	1e-06	PASS	
+24603	0p73GeV_H2	mu_ep	split 100	0.378488	0.378488	0.0	1e-06	PASS	
+24603	0p73GeV_H2	res_cb_oos	split 100	3.13567	3.13567	0.0	1e-06	PASS	
+24603	0p73GeV_H2	res_g2_oos	split 100	3.66418	3.66418	0.0	1e-06	PASS	
+24603	0p73GeV_H2	mu_ep_oos	split 100	0.407469	0.407469	0.0	1e-06	PASS	
+24603	0p73GeV_H2	eprime	split 100	726.677	726.677	0.0	1e-06	PASS	
+24603	0p73GeV_H2	n_pool	split 100	61075.0	61075.0	0.0	0.0	PASS	
+24603	0p73GeV_H2	n_used	split 100	27875.0	27875.0	0.0	0.0	PASS	
+24603	0p73GeV_H2	yield_n	split 100	10167.0	10167.0	0.0	0.0	PASS	
+24603	0p73GeV_H2	yield_legacy_n	split 100	10089.0	10089.0	0.0	0.0	PASS	
+24603	0p73GeV_H2	res_cb	split 150	3.13384	3.13384	0.0	1e-06	PASS	
+24603	0p73GeV_H2	res_g2	split 150	3.55005	3.55005	0.0	1e-06	PASS	
+24603	0p73GeV_H2	mu_ep	split 150	0.229089	0.229089	0.0	1e-06	PASS	
+24603	0p73GeV_H2	res_cb_oos	split 150	3.10819	3.10819	0.0	1e-06	PASS	
+24603	0p73GeV_H2	res_g2_oos	split 150	3.66555	3.66555	0.0	1e-06	PASS	
+24603	0p73GeV_H2	mu_ep_oos	split 150	0.31003	0.31003	0.0	1e-06	PASS	
+24603	0p73GeV_H2	eprime	split 150	726.677	726.677	0.0	1e-06	PASS	
+24603	0p73GeV_H2	n_pool	split 150	59582.0	59582.0	0.0	0.0	PASS	
+24603	0p73GeV_H2	n_used	split 150	27772.0	27772.0	0.0	0.0	PASS	
+24603	0p73GeV_H2	yield_n	split 150	11186.0	11186.0	0.0	0.0	PASS	
+24603	0p73GeV_H2	yield_legacy_n	split 150	11119.0	11119.0	0.0	0.0	PASS	
+24603	0p73GeV_H2	res_cb	split 200	3.15741	3.15741	0.0	1e-06	PASS	
+24603	0p73GeV_H2	res_g2	split 200	3.68768	3.68768	0.0	1e-06	PASS	
+24603	0p73GeV_H2	mu_ep	split 200	0.446521	0.446521	0.0	1e-06	PASS	
+24603	0p73GeV_H2	res_cb_oos	split 200	3.11492	3.11492	0.0	1e-06	PASS	
+24603	0p73GeV_H2	res_g2_oos	split 200	3.71481	3.71481	0.0	1e-06	PASS	
+24603	0p73GeV_H2	mu_ep_oos	split 200	0.472276	0.472276	0.0	1e-06	PASS	
+24603	0p73GeV_H2	eprime	split 200	726.677	726.677	0.0	1e-06	PASS	
+24603	0p73GeV_H2	n_pool	split 200	61142.0	61142.0	0.0	0.0	PASS	
+24603	0p73GeV_H2	n_used	split 200	26705.0	26705.0	0.0	0.0	PASS	
+24603	0p73GeV_H2	yield_n	split 200	9972.0	9972.0	0.0	0.0	PASS	
+24603	0p73GeV_H2	yield_legacy_n	split 200	9898.0	9898.0	0.0	0.0	PASS	
+24603	0p73GeV_H2	res_cb	split 250	3.18523	3.18523	0.0	1e-06	PASS	
+24603	0p73GeV_H2	res_g2	split 250	3.73784	3.73784	0.0	1e-06	PASS	
+24603	0p73GeV_H2	mu_ep	split 250	0.300176	0.300176	0.0	1e-06	PASS	
+24603	0p73GeV_H2	res_cb_oos	split 250	3.26307	3.26307	0.0	1e-06	PASS	
+24603	0p73GeV_H2	res_g2_oos	split 250	3.79629	3.79629	0.0	1e-06	PASS	
+24603	0p73GeV_H2	mu_ep_oos	split 250	0.212257	0.212257	0.0	1e-06	PASS	
+24603	0p73GeV_H2	eprime	split 250	726.677	726.677	0.0	1e-06	PASS	
+24603	0p73GeV_H2	n_pool	split 250	61103.0	61103.0	0.0	0.0	PASS	
+24603	0p73GeV_H2	n_used	split 250	27532.0	27532.0	0.0	0.0	PASS	
+24603	0p73GeV_H2	yield_n	split 250	10515.0	10515.0	0.0	0.0	PASS	
+24603	0p73GeV_H2	yield_legacy_n	split 250	10461.0	10461.0	0.0	0.0	PASS	
+24603	0p73GeV_H2	res_cb	split 300	3.12642	3.12642	0.0	1e-06	PASS	
+24603	0p73GeV_H2	res_g2	split 300	3.68357	3.68357	0.0	1e-06	PASS	
+24603	0p73GeV_H2	mu_ep	split 300	0.391123	0.391123	0.0	1e-06	PASS	
+24603	0p73GeV_H2	res_cb_oos	split 300	3.14548	3.14548	0.0	1e-06	PASS	
+24603	0p73GeV_H2	res_g2_oos	split 300	3.71615	3.71615	0.0	1e-06	PASS	
+24603	0p73GeV_H2	mu_ep_oos	split 300	0.386688	0.386688	0.0	1e-06	PASS	
+24603	0p73GeV_H2	eprime	split 300	726.677	726.677	0.0	1e-06	PASS	
+24603	0p73GeV_H2	n_pool	split 300	61295.0	61295.0	0.0	0.0	PASS	
+24603	0p73GeV_H2	n_used	split 300	28447.0	28447.0	0.0	0.0	PASS	
+24603	0p73GeV_H2	yield_n	split 300	11584.0	11584.0	0.0	0.0	PASS	
+24603	0p73GeV_H2	yield_legacy_n	split 300	11511.0	11511.0	0.0	0.0	PASS	
+24603	0p73GeV_H2	res_cb_mean	run	3.1413216666666663	3.1413216666666663	0.0	1e-06	PASS	
+24603	0p73GeV_H2	res_cb_se	run	0.01611297270662508	0.01611297270662508	0.0	1e-06	PASS	
+24603	0p73GeV_H2	res_g2_mean	run	3.652328333333333	3.652328333333333	0.0	1e-06	PASS	
+24603	0p73GeV_H2	res_g2_se	run	0.03179753359582746	0.03179753359582746	0.0	1e-06	PASS	
+24603	0p73GeV_H2	mu_ep_mean	run	0.34472949999999997	0.34472949999999997	0.0	1e-06	PASS	
+24603	0p73GeV_H2	mu_ep_se	run	0.03134979159393781	0.03134979159393781	0.0	1e-06	PASS	
+24603	0p73GeV_H2	res_cb_oos_mean	run	3.1330066666666667	3.1330066666666667	0.0	1e-06	PASS	
+24603	0p73GeV_H2	res_cb_oos_se	run	0.03081490469093017	0.03081490469093017	0.0	1e-06	PASS	
+24603	0p73GeV_H2	res_g2_oos_mean	run	3.6928149999999995	3.6928149999999995	0.0	1e-06	PASS	
+24603	0p73GeV_H2	res_g2_oos_se	run	0.027037048871255645	0.027037048871255645	0.0	1e-06	PASS	
+24603	0p73GeV_H2	mu_ep_oos_mean	run	0.351674	0.351674	0.0	1e-06	PASS	
+24603	0p73GeV_H2	mu_ep_oos_se	run	0.03695779112717642	0.03695779112717642	0.0	1e-06	PASS	
+24603	0p73GeV_H2	exotic_n_kept	split 50	1317633.0	1317633.0	0.0	0.0	PASS	
+24603	0p73GeV_H2	exotic_n_cand	split 50	2100.0	2100.0	0.0	0.0	PASS	
+24603	0p73GeV_H2	exotic_candidate_columns_differing	split 50	0.0	0.0	0.0	0.0	PASS	
+24603	0p73GeV_H2	exotic_f1_max_module_diff	split 50	0.0	0.0	0.0	0.0	PASS	
+24603	0p73GeV_H2	exotic_f2_max_module_diff	split 50	0.0	0.0	0.0	0.0	PASS	
+24603	0p73GeV_H2	exotic_f3_max_module_diff	split 50	0.0	0.0	0.0	0.0	PASS	
+24603	0p73GeV_H2	exotic_f4_max_module_diff	split 50	0.0	0.0	0.0	0.0	PASS	
+24603	0p73GeV_H2	exotic_f5_max_module_diff	split 50	0.0	0.0	0.0	0.0	PASS	
+24603	0p73GeV_H2	exotic_n_kept	split 100	1317908.0	1317908.0	0.0	0.0	PASS	
+24603	0p73GeV_H2	exotic_n_cand	split 100	2963.0	2963.0	0.0	0.0	PASS	
+24603	0p73GeV_H2	exotic_candidate_columns_differing	split 100	0.0	0.0	0.0	0.0	PASS	
+24603	0p73GeV_H2	exotic_f1_max_module_diff	split 100	0.0	0.0	0.0	0.0	PASS	
+24603	0p73GeV_H2	exotic_f2_max_module_diff	split 100	0.0	0.0	0.0	0.0	PASS	
+24603	0p73GeV_H2	exotic_f3_max_module_diff	split 100	0.0	0.0	0.0	0.0	PASS	
+24603	0p73GeV_H2	exotic_f4_max_module_diff	split 100	0.0	0.0	0.0	0.0	PASS	
+24603	0p73GeV_H2	exotic_f5_max_module_diff	split 100	0.0	0.0	0.0	0.0	PASS	
+24603	0p73GeV_H2	exotic_n_kept	split 150	1336887.0	1336887.0	0.0	0.0	PASS	
+24603	0p73GeV_H2	exotic_n_cand	split 150	5721.0	5721.0	0.0	0.0	PASS	
+24603	0p73GeV_H2	exotic_candidate_columns_differing	split 150	0.0	0.0	0.0	0.0	PASS	
+24603	0p73GeV_H2	exotic_f1_max_module_diff	split 150	0.0	0.0	0.0	0.0	PASS	
+24603	0p73GeV_H2	exotic_f2_max_module_diff	split 150	0.0	0.0	0.0	0.0	PASS	
+24603	0p73GeV_H2	exotic_f3_max_module_diff	split 150	0.0	0.0	0.0	0.0	PASS	
+24603	0p73GeV_H2	exotic_f4_max_module_diff	split 150	0.0	0.0	0.0	0.0	PASS	
+24603	0p73GeV_H2	exotic_f5_max_module_diff	split 150	0.0	0.0	0.0	0.0	PASS	
+24603	0p73GeV_H2	exotic_n_kept	split 200	1315598.0	1315598.0	0.0	0.0	PASS	
+24603	0p73GeV_H2	exotic_n_cand	split 200	3087.0	3087.0	0.0	0.0	PASS	
+24603	0p73GeV_H2	exotic_candidate_columns_differing	split 200	0.0	0.0	0.0	0.0	PASS	
+24603	0p73GeV_H2	exotic_f1_max_module_diff	split 200	0.0	0.0	0.0	0.0	PASS	
+24603	0p73GeV_H2	exotic_f2_max_module_diff	split 200	0.0	0.0	0.0	0.0	PASS	
+24603	0p73GeV_H2	exotic_f3_max_module_diff	split 200	0.0	0.0	0.0	0.0	PASS	
+24603	0p73GeV_H2	exotic_f4_max_module_diff	split 200	0.0	0.0	0.0	0.0	PASS	
+24603	0p73GeV_H2	exotic_f5_max_module_diff	split 200	0.0	0.0	0.0	0.0	PASS	
+24603	0p73GeV_H2	exotic_n_kept	split 250	1312851.0	1312851.0	0.0	0.0	PASS	
+24603	0p73GeV_H2	exotic_n_cand	split 250	1900.0	1900.0	0.0	0.0	PASS	
+24603	0p73GeV_H2	exotic_candidate_columns_differing	split 250	0.0	0.0	0.0	0.0	PASS	
+24603	0p73GeV_H2	exotic_f1_max_module_diff	split 250	0.0	0.0	0.0	0.0	PASS	
+24603	0p73GeV_H2	exotic_f2_max_module_diff	split 250	0.0	0.0	0.0	0.0	PASS	
+24603	0p73GeV_H2	exotic_f3_max_module_diff	split 250	0.0	0.0	0.0	0.0	PASS	
+24603	0p73GeV_H2	exotic_f4_max_module_diff	split 250	0.0	0.0	0.0	0.0	PASS	
+24603	0p73GeV_H2	exotic_f5_max_module_diff	split 250	0.0	0.0	0.0	0.0	PASS	
+24603	0p73GeV_H2	exotic_n_kept	split 300	1319446.0	1319446.0	0.0	0.0	PASS	
+24603	0p73GeV_H2	exotic_n_cand	split 300	3124.0	3124.0	0.0	0.0	PASS	
+24603	0p73GeV_H2	exotic_candidate_columns_differing	split 300	0.0	0.0	0.0	0.0	PASS	
+24603	0p73GeV_H2	exotic_f1_max_module_diff	split 300	0.0	0.0	0.0	0.0	PASS	
+24603	0p73GeV_H2	exotic_f2_max_module_diff	split 300	0.0	0.0	0.0	0.0	PASS	
+24603	0p73GeV_H2	exotic_f3_max_module_diff	split 300	0.0	0.0	0.0	0.0	PASS	
+24603	0p73GeV_H2	exotic_f4_max_module_diff	split 300	0.0	0.0	0.0	0.0	PASS	
+24603	0p73GeV_H2	exotic_f5_max_module_diff	split 300	0.0	0.0	0.0	0.0	PASS	
+24603	0p73GeV_H2	exotic_n_kept	module-sum	7920323.0	7920323.0	0.0	0.0	PASS	
+24603	0p73GeV_H2	exotic_n_kept_max_module_diff	module	0.0	0.0	0.0	0.0	PASS	
+24603	0p73GeV_H2	exotic_f1	module-sum	2353.0	2353.0	0.0	0.0	PASS	
+24603	0p73GeV_H2	exotic_f1_max_module_diff	module	0.0	0.0	0.0	0.0	PASS	
+24603	0p73GeV_H2	exotic_f2	module-sum	103.0	103.0	0.0	0.0	PASS	
+24603	0p73GeV_H2	exotic_f2_max_module_diff	module	0.0	0.0	0.0	0.0	PASS	
+24603	0p73GeV_H2	exotic_f3	module-sum	3326.0	3326.0	0.0	0.0	PASS	
+24603	0p73GeV_H2	exotic_f3_max_module_diff	module	0.0	0.0	0.0	0.0	PASS	
+24603	0p73GeV_H2	exotic_f4	module-sum	6.0	6.0	0.0	0.0	PASS	
+24603	0p73GeV_H2	exotic_f4_max_module_diff	module	0.0	0.0	0.0	0.0	PASS	
+24603	0p73GeV_H2	exotic_f5	module-sum	1.0	1.0	0.0	0.0	PASS	
+24603	0p73GeV_H2	exotic_f5_max_module_diff	module	0.0	0.0	0.0	0.0	PASS	
+24603	0p73GeV_H2	exotic_rate_pct	run	0.07309045350801982	0.07309045350801982	0.0	1e-09	PASS	
+24603	0p73GeV_H2	exotic_rate_lo_pct	run	0.07213645160191276	0.07213645160191276	0.0	1e-09	PASS	
+24603	0p73GeV_H2	exotic_rate_hi_pct	run	0.07405706270381515	0.07405706270381515	0.0	1e-09	PASS	
+24603	0p73GeV_H2	pileup_n_kept	module-sum	7920323.0	7920323.0	0.0	0.0	PASS	
+24603	0p73GeV_H2	pileup_n_kept_max_module_diff	module	0.0	0.0	0.0	0.0	PASS	
+24603	0p73GeV_H2	pileup_n_keep_veto	module-sum	7913310.0	7913310.0	0.0	0.0	PASS	
+24603	0p73GeV_H2	pileup_n_keep_veto_max_module_diff	module	0.0	0.0	0.0	0.0	PASS	
+24603	0p73GeV_H2	pileup_n_big	module-sum	2066066.0	2066066.0	0.0	0.0	PASS	
+24603	0p73GeV_H2	pileup_n_big_max_module_diff	module	0.0	0.0	0.0	0.0	PASS	
+24603	0p73GeV_H2	pileup_n_cut	module-sum	20165.0	20165.0	0.0	0.0	PASS	
+24603	0p73GeV_H2	pileup_n_cut_max_module_diff	module	0.0	0.0	0.0	0.0	PASS	
+24603	0p73GeV_H2	pileup_n_lone	module-sum	1047.0	1047.0	0.0	0.0	PASS	
+24603	0p73GeV_H2	pileup_n_lone_max_module_diff	module	0.0	0.0	0.0	0.0	PASS	
+24603	0p73GeV_H2	pileup_n_arr	module-sum	5739.0	5739.0	0.0	0.0	PASS	
+24603	0p73GeV_H2	pileup_n_arr_max_module_diff	module	0.0	0.0	0.0	0.0	PASS	
+24603	0p73GeV_H2	pileup_n_sat_nclip	module-sum	7.0	7.0	0.0	0.0	PASS	
+24603	0p73GeV_H2	pileup_n_sat_nclip_max_module_diff	module	0.0	0.0	0.0	0.0	PASS	
+24603	0p73GeV_H2	pileup_n_bad_fit	module-sum	226.0	226.0	0.0	0.0	PASS	
+24603	0p73GeV_H2	pileup_n_bad_fit_max_module_diff	module	0.0	0.0	0.0	0.0	PASS	
+24603	0p73GeV_H2	pileup_k_counts	module-sum	7920323.0	7920323.0	0.0	0.0	PASS	
+24603	0p73GeV_H2	pileup_k_counts_max_module_diff	module	0.0	0.0	0.0	0.0	PASS	
+24603	0p73GeV_H2	time_all_sig_core_ps	run	146.0523594808432	146.05	0.002359480843182382	0.1	PASS	
+24603	0p73GeV_H2	time_all_mu_ps	run	-0.5066424363753609	-0.51	0.003357563624639126	0.1	PASS	
+24603	0p73GeV_H2	time_all_n	run	993072.0	993072.0	0.0	0.0	PASS	
+24603	0p73GeV_H2	time_ep_sig_core_ps	run	129.46724308161663	129.47	-0.0027569183833691113	0.1	PASS	
+24603	0p73GeV_H2	time_ep_mu_ps	run	-3.4326691861189764	-3.43	-0.0026691861189762633	0.1	PASS	
+24603	0p73GeV_H2	time_ep_n	run	48604.0	48604.0	0.0	0.0	PASS	e-p selection follows the energy chain: job report is single-run: BM RING_CALIB_BY_RT ('M',) ring calibration skipped (needs >= 2 runs, D13), local Table 21 pools the run type
+24603	0p73GeV_H2	rf_p_meas_ns	split 50	4.007710288260613	4.007710288260613	0.0	1e-06	PASS	
+24603	0p73GeV_H2	rf_p_meas_ns	split 100	4.007709749357611	4.007709749357611	0.0	1e-06	PASS	
+24603	0p73GeV_H2	rf_p_meas_ns	split 150	4.0077107156273595	4.0077107156273595	0.0	1e-06	PASS	
+24603	0p73GeV_H2	rf_p_meas_ns	split 200	4.007709378484653	4.007709378484653	0.0	1e-06	PASS	
+24603	0p73GeV_H2	rf_p_meas_ns	split 250	4.007710476548039	4.007710476548039	0.0	1e-06	PASS	
+24603	0p73GeV_H2	rf_p_meas_ns	split 300	4.007710653377052	4.007710653377052	0.0	1e-06	PASS	
+25257	2p24GeV_H2	res_cb	split 100	1.76385	1.75736	0.006489999999999885	1e-06	FAIL	job report is single-run: BM RING_CALIB_BY_RT ('H', 'M') ring calibration skipped (needs >= 2 runs, D13), local Table 21 pools the run type
+25257	2p24GeV_H2	res_g2	split 100	1.80232	1.79768	0.0046399999999999775	1e-06	FAIL	job report is single-run: BM RING_CALIB_BY_RT ('H', 'M') ring calibration skipped (needs >= 2 runs, D13), local Table 21 pools the run type
+25257	2p24GeV_H2	mu_ep	split 100	0.130631	0.127006	0.0036249999999999893	1e-06	FAIL	job report is single-run: BM RING_CALIB_BY_RT ('H', 'M') ring calibration skipped (needs >= 2 runs, D13), local Table 21 pools the run type
+25257	2p24GeV_H2	res_cb_oos	split 100	1.80321	1.7765	0.02671000000000001	1e-06	FAIL	job report is single-run: BM RING_CALIB_BY_RT ('H', 'M') ring calibration skipped (needs >= 2 runs, D13), local Table 21 pools the run type
+25257	2p24GeV_H2	res_g2_oos	split 100	1.83691	1.81063	0.02628000000000008	1e-06	FAIL	job report is single-run: BM RING_CALIB_BY_RT ('H', 'M') ring calibration skipped (needs >= 2 runs, D13), local Table 21 pools the run type
+25257	2p24GeV_H2	mu_ep_oos	split 100	0.0935935	0.0977098	-0.004116300000000003	1e-06	FAIL	job report is single-run: BM RING_CALIB_BY_RT ('H', 'M') ring calibration skipped (needs >= 2 runs, D13), local Table 21 pools the run type
+25257	2p24GeV_H2	eprime	split 100	2235.89	2235.89	0.0	1e-06	PASS	
+25257	2p24GeV_H2	n_pool	split 100	32235.0	32235.0	0.0	0.0	PASS	
+25257	2p24GeV_H2	n_used	split 100	29696.0	29663.0	33.0	0.0	FAIL	job report is single-run: BM RING_CALIB_BY_RT ('H', 'M') ring calibration skipped (needs >= 2 runs, D13), local Table 21 pools the run type
+25257	2p24GeV_H2	yield_n	split 100	18701.0	18656.0	45.0	0.0	FAIL	job report is single-run: BM RING_CALIB_BY_RT ('H', 'M') ring calibration skipped (needs >= 2 runs, D13), local Table 21 pools the run type
+25257	2p24GeV_H2	yield_legacy_n	split 100	18588.0	18547.0	41.0	0.0	FAIL	job report is single-run: BM RING_CALIB_BY_RT ('H', 'M') ring calibration skipped (needs >= 2 runs, D13), local Table 21 pools the run type
+25257	2p24GeV_H2	res_cb	split 200	1.71642	1.70119	0.015230000000000077	1e-06	FAIL	job report is single-run: BM RING_CALIB_BY_RT ('H', 'M') ring calibration skipped (needs >= 2 runs, D13), local Table 21 pools the run type
+25257	2p24GeV_H2	res_g2	split 200	1.79182	1.78045	0.01136999999999988	1e-06	FAIL	job report is single-run: BM RING_CALIB_BY_RT ('H', 'M') ring calibration skipped (needs >= 2 runs, D13), local Table 21 pools the run type
+25257	2p24GeV_H2	mu_ep	split 200	0.221227	0.218131	0.0030960000000000154	1e-06	FAIL	job report is single-run: BM RING_CALIB_BY_RT ('H', 'M') ring calibration skipped (needs >= 2 runs, D13), local Table 21 pools the run type
+25257	2p24GeV_H2	res_cb_oos	split 200	1.73055	1.70769	0.022860000000000102	1e-06	FAIL	job report is single-run: BM RING_CALIB_BY_RT ('H', 'M') ring calibration skipped (needs >= 2 runs, D13), local Table 21 pools the run type
+25257	2p24GeV_H2	res_g2_oos	split 200	1.80496	1.79171	0.013249999999999984	1e-06	FAIL	job report is single-run: BM RING_CALIB_BY_RT ('H', 'M') ring calibration skipped (needs >= 2 runs, D13), local Table 21 pools the run type
+25257	2p24GeV_H2	mu_ep_oos	split 200	0.232945	0.231841	0.0011040000000000216	1e-06	FAIL	job report is single-run: BM RING_CALIB_BY_RT ('H', 'M') ring calibration skipped (needs >= 2 runs, D13), local Table 21 pools the run type
+25257	2p24GeV_H2	eprime	split 200	2235.89	2235.89	0.0	1e-06	PASS	
+25257	2p24GeV_H2	n_pool	split 200	31940.0	31940.0	0.0	0.0	PASS	
+25257	2p24GeV_H2	n_used	split 200	29421.0	29462.0	-41.0	0.0	FAIL	job report is single-run: BM RING_CALIB_BY_RT ('H', 'M') ring calibration skipped (needs >= 2 runs, D13), local Table 21 pools the run type
+25257	2p24GeV_H2	yield_n	split 200	18469.0	18488.0	-19.0	0.0	FAIL	job report is single-run: BM RING_CALIB_BY_RT ('H', 'M') ring calibration skipped (needs >= 2 runs, D13), local Table 21 pools the run type
+25257	2p24GeV_H2	yield_legacy_n	split 200	18379.0	18397.0	-18.0	0.0	FAIL	job report is single-run: BM RING_CALIB_BY_RT ('H', 'M') ring calibration skipped (needs >= 2 runs, D13), local Table 21 pools the run type
+25257	2p24GeV_H2	res_cb	split 300	1.76794	1.76632	0.0016200000000001769	1e-06	FAIL	job report is single-run: BM RING_CALIB_BY_RT ('H', 'M') ring calibration skipped (needs >= 2 runs, D13), local Table 21 pools the run type
+25257	2p24GeV_H2	res_g2	split 300	1.81529	1.80905	0.006240000000000023	1e-06	FAIL	job report is single-run: BM RING_CALIB_BY_RT ('H', 'M') ring calibration skipped (needs >= 2 runs, D13), local Table 21 pools the run type
+25257	2p24GeV_H2	mu_ep	split 300	0.14624	0.137362	0.008877999999999997	1e-06	FAIL	job report is single-run: BM RING_CALIB_BY_RT ('H', 'M') ring calibration skipped (needs >= 2 runs, D13), local Table 21 pools the run type
+25257	2p24GeV_H2	res_cb_oos	split 300	1.80518	1.78459	0.020590000000000108	1e-06	FAIL	job report is single-run: BM RING_CALIB_BY_RT ('H', 'M') ring calibration skipped (needs >= 2 runs, D13), local Table 21 pools the run type
+25257	2p24GeV_H2	res_g2_oos	split 300	1.85671	1.82579	0.03092000000000006	1e-06	FAIL	job report is single-run: BM RING_CALIB_BY_RT ('H', 'M') ring calibration skipped (needs >= 2 runs, D13), local Table 21 pools the run type
+25257	2p24GeV_H2	mu_ep_oos	split 300	0.121914	0.114751	0.007162999999999989	1e-06	FAIL	job report is single-run: BM RING_CALIB_BY_RT ('H', 'M') ring calibration skipped (needs >= 2 runs, D13), local Table 21 pools the run type
+25257	2p24GeV_H2	eprime	split 300	2235.89	2235.89	0.0	1e-06	PASS	
+25257	2p24GeV_H2	n_pool	split 300	31809.0	31809.0	0.0	0.0	PASS	
+25257	2p24GeV_H2	n_used	split 300	28980.0	28985.0	-5.0	0.0	FAIL	job report is single-run: BM RING_CALIB_BY_RT ('H', 'M') ring calibration skipped (needs >= 2 runs, D13), local Table 21 pools the run type
+25257	2p24GeV_H2	yield_n	split 300	18337.0	18325.0	12.0	0.0	FAIL	job report is single-run: BM RING_CALIB_BY_RT ('H', 'M') ring calibration skipped (needs >= 2 runs, D13), local Table 21 pools the run type
+25257	2p24GeV_H2	yield_legacy_n	split 300	18250.0	18233.0	17.0	0.0	FAIL	job report is single-run: BM RING_CALIB_BY_RT ('H', 'M') ring calibration skipped (needs >= 2 runs, D13), local Table 21 pools the run type
+25257	2p24GeV_H2	res_cb	split 400	1.74696	1.73391	0.013050000000000006	1e-06	FAIL	job report is single-run: BM RING_CALIB_BY_RT ('H', 'M') ring calibration skipped (needs >= 2 runs, D13), local Table 21 pools the run type
+25257	2p24GeV_H2	res_g2	split 400	1.77677	1.76756	0.00920999999999994	1e-06	FAIL	job report is single-run: BM RING_CALIB_BY_RT ('H', 'M') ring calibration skipped (needs >= 2 runs, D13), local Table 21 pools the run type
+25257	2p24GeV_H2	mu_ep	split 400	0.138255	0.133795	0.004459999999999992	1e-06	FAIL	job report is single-run: BM RING_CALIB_BY_RT ('H', 'M') ring calibration skipped (needs >= 2 runs, D13), local Table 21 pools the run type
+25257	2p24GeV_H2	res_cb_oos	split 400	1.77079	1.74461	0.026180000000000092	1e-06	FAIL	job report is single-run: BM RING_CALIB_BY_RT ('H', 'M') ring calibration skipped (needs >= 2 runs, D13), local Table 21 pools the run type
+25257	2p24GeV_H2	res_g2_oos	split 400	1.80231	1.77915	0.02316000000000007	1e-06	FAIL	job report is single-run: BM RING_CALIB_BY_RT ('H', 'M') ring calibration skipped (needs >= 2 runs, D13), local Table 21 pools the run type
+25257	2p24GeV_H2	mu_ep_oos	split 400	0.141934	0.135345	0.0065890000000000115	1e-06	FAIL	job report is single-run: BM RING_CALIB_BY_RT ('H', 'M') ring calibration skipped (needs >= 2 runs, D13), local Table 21 pools the run type
+25257	2p24GeV_H2	eprime	split 400	2235.89	2235.89	0.0	1e-06	PASS	
+25257	2p24GeV_H2	n_pool	split 400	31963.0	31963.0	0.0	0.0	PASS	
+25257	2p24GeV_H2	n_used	split 400	29240.0	29284.0	-44.0	0.0	FAIL	job report is single-run: BM RING_CALIB_BY_RT ('H', 'M') ring calibration skipped (needs >= 2 runs, D13), local Table 21 pools the run type
+25257	2p24GeV_H2	yield_n	split 400	18342.0	18303.0	39.0	0.0	FAIL	job report is single-run: BM RING_CALIB_BY_RT ('H', 'M') ring calibration skipped (needs >= 2 runs, D13), local Table 21 pools the run type
+25257	2p24GeV_H2	yield_legacy_n	split 400	18236.0	18203.0	33.0	0.0	FAIL	job report is single-run: BM RING_CALIB_BY_RT ('H', 'M') ring calibration skipped (needs >= 2 runs, D13), local Table 21 pools the run type
+25257	2p24GeV_H2	res_cb	split 500	1.68501	1.67771	0.007299999999999862	1e-06	FAIL	job report is single-run: BM RING_CALIB_BY_RT ('H', 'M') ring calibration skipped (needs >= 2 runs, D13), local Table 21 pools the run type
+25257	2p24GeV_H2	res_g2	split 500	1.76591	1.76438	0.0015300000000000313	1e-06	FAIL	job report is single-run: BM RING_CALIB_BY_RT ('H', 'M') ring calibration skipped (needs >= 2 runs, D13), local Table 21 pools the run type
+25257	2p24GeV_H2	mu_ep	split 500	0.193676	0.205986	-0.012310000000000015	1e-06	FAIL	job report is single-run: BM RING_CALIB_BY_RT ('H', 'M') ring calibration skipped (needs >= 2 runs, D13), local Table 21 pools the run type
+25257	2p24GeV_H2	res_cb_oos	split 500	1.74714	1.69726	0.049879999999999924	1e-06	FAIL	job report is single-run: BM RING_CALIB_BY_RT ('H', 'M') ring calibration skipped (needs >= 2 runs, D13), local Table 21 pools the run type
+25257	2p24GeV_H2	res_g2_oos	split 500	1.80585	1.77094	0.03491	1e-06	FAIL	job report is single-run: BM RING_CALIB_BY_RT ('H', 'M') ring calibration skipped (needs >= 2 runs, D13), local Table 21 pools the run type
+25257	2p24GeV_H2	mu_ep_oos	split 500	0.145784	0.167585	-0.021801000000000015	1e-06	FAIL	job report is single-run: BM RING_CALIB_BY_RT ('H', 'M') ring calibration skipped (needs >= 2 runs, D13), local Table 21 pools the run type
+25257	2p24GeV_H2	eprime	split 500	2235.89	2235.89	0.0	1e-06	PASS	
+25257	2p24GeV_H2	n_pool	split 500	32398.0	32398.0	0.0	0.0	PASS	
+25257	2p24GeV_H2	n_used	split 500	29815.0	29744.0	71.0	0.0	FAIL	job report is single-run: BM RING_CALIB_BY_RT ('H', 'M') ring calibration skipped (needs >= 2 runs, D13), local Table 21 pools the run type
+25257	2p24GeV_H2	yield_n	split 500	18573.0	18552.0	21.0	0.0	FAIL	job report is single-run: BM RING_CALIB_BY_RT ('H', 'M') ring calibration skipped (needs >= 2 runs, D13), local Table 21 pools the run type
+25257	2p24GeV_H2	yield_legacy_n	split 500	18466.0	18452.0	14.0	0.0	FAIL	job report is single-run: BM RING_CALIB_BY_RT ('H', 'M') ring calibration skipped (needs >= 2 runs, D13), local Table 21 pools the run type
+25257	2p24GeV_H2	res_cb	split 600	1.73303	1.73519	-0.0021599999999999397	1e-06	FAIL	job report is single-run: BM RING_CALIB_BY_RT ('H', 'M') ring calibration skipped (needs >= 2 runs, D13), local Table 21 pools the run type
+25257	2p24GeV_H2	res_g2	split 600	1.78407	1.77166	0.012410000000000032	1e-06	FAIL	job report is single-run: BM RING_CALIB_BY_RT ('H', 'M') ring calibration skipped (needs >= 2 runs, D13), local Table 21 pools the run type
+25257	2p24GeV_H2	mu_ep	split 600	0.171397	0.155156	0.016241000000000005	1e-06	FAIL	job report is single-run: BM RING_CALIB_BY_RT ('H', 'M') ring calibration skipped (needs >= 2 runs, D13), local Table 21 pools the run type
+25257	2p24GeV_H2	res_cb_oos	split 600	1.77031	1.75718	0.013130000000000086	1e-06	FAIL	job report is single-run: BM RING_CALIB_BY_RT ('H', 'M') ring calibration skipped (needs >= 2 runs, D13), local Table 21 pools the run type
+25257	2p24GeV_H2	res_g2_oos	split 600	1.80542	1.79255	0.012869999999999937	1e-06	FAIL	job report is single-run: BM RING_CALIB_BY_RT ('H', 'M') ring calibration skipped (needs >= 2 runs, D13), local Table 21 pools the run type
+25257	2p24GeV_H2	mu_ep_oos	split 600	0.15437	0.157672	-0.0033019999999999994	1e-06	FAIL	job report is single-run: BM RING_CALIB_BY_RT ('H', 'M') ring calibration skipped (needs >= 2 runs, D13), local Table 21 pools the run type
+25257	2p24GeV_H2	eprime	split 600	2235.89	2235.89	0.0	1e-06	PASS	
+25257	2p24GeV_H2	n_pool	split 600	32238.0	32238.0	0.0	0.0	PASS	
+25257	2p24GeV_H2	n_used	split 600	29462.0	29500.0	-38.0	0.0	FAIL	job report is single-run: BM RING_CALIB_BY_RT ('H', 'M') ring calibration skipped (needs >= 2 runs, D13), local Table 21 pools the run type
+25257	2p24GeV_H2	yield_n	split 600	18461.0	18477.0	-16.0	0.0	FAIL	job report is single-run: BM RING_CALIB_BY_RT ('H', 'M') ring calibration skipped (needs >= 2 runs, D13), local Table 21 pools the run type
+25257	2p24GeV_H2	yield_legacy_n	split 600	18368.0	18389.0	-21.0	0.0	FAIL	job report is single-run: BM RING_CALIB_BY_RT ('H', 'M') ring calibration skipped (needs >= 2 runs, D13), local Table 21 pools the run type
+25257	2p24GeV_H2	res_cb	split 700	1.75242	1.7465	0.005920000000000147	1e-06	FAIL	job report is single-run: BM RING_CALIB_BY_RT ('H', 'M') ring calibration skipped (needs >= 2 runs, D13), local Table 21 pools the run type
+25257	2p24GeV_H2	res_g2	split 700	1.79516	1.78332	0.011840000000000073	1e-06	FAIL	job report is single-run: BM RING_CALIB_BY_RT ('H', 'M') ring calibration skipped (needs >= 2 runs, D13), local Table 21 pools the run type
+25257	2p24GeV_H2	mu_ep	split 700	0.150066	0.142041	0.008025000000000004	1e-06	FAIL	job report is single-run: BM RING_CALIB_BY_RT ('H', 'M') ring calibration skipped (needs >= 2 runs, D13), local Table 21 pools the run type
+25257	2p24GeV_H2	res_cb_oos	split 700	1.78703	1.74217	0.0448599999999999	1e-06	FAIL	job report is single-run: BM RING_CALIB_BY_RT ('H', 'M') ring calibration skipped (needs >= 2 runs, D13), local Table 21 pools the run type
+25257	2p24GeV_H2	res_g2_oos	split 700	1.82109	1.7811	0.03999000000000019	1e-06	FAIL	job report is single-run: BM RING_CALIB_BY_RT ('H', 'M') ring calibration skipped (needs >= 2 runs, D13), local Table 21 pools the run type
+25257	2p24GeV_H2	mu_ep_oos	split 700	0.110214	0.129054	-0.018839999999999996	1e-06	FAIL	job report is single-run: BM RING_CALIB_BY_RT ('H', 'M') ring calibration skipped (needs >= 2 runs, D13), local Table 21 pools the run type
+25257	2p24GeV_H2	eprime	split 700	2235.89	2235.89	0.0	1e-06	PASS	
+25257	2p24GeV_H2	n_pool	split 700	32527.0	32527.0	0.0	0.0	PASS	
+25257	2p24GeV_H2	n_used	split 700	29961.0	30001.0	-40.0	0.0	FAIL	job report is single-run: BM RING_CALIB_BY_RT ('H', 'M') ring calibration skipped (needs >= 2 runs, D13), local Table 21 pools the run type
+25257	2p24GeV_H2	yield_n	split 700	18798.0	18807.0	-9.0	0.0	FAIL	job report is single-run: BM RING_CALIB_BY_RT ('H', 'M') ring calibration skipped (needs >= 2 runs, D13), local Table 21 pools the run type
+25257	2p24GeV_H2	yield_legacy_n	split 700	18698.0	18702.0	-4.0	0.0	FAIL	job report is single-run: BM RING_CALIB_BY_RT ('H', 'M') ring calibration skipped (needs >= 2 runs, D13), local Table 21 pools the run type
+25257	2p24GeV_H2	res_cb_mean	run	1.737947142857143	1.731168571428571	0.006778571428571967	1e-06	FAIL	job report is single-run: BM RING_CALIB_BY_RT ('H', 'M') ring calibration skipped (needs >= 2 runs, D13), local Table 21 pools the run type
+25257	2p24GeV_H2	res_cb_se	run	0.011074597641682985	0.011889258342957225	-0.0008146607012742401	1e-06	FAIL	job report is single-run: BM RING_CALIB_BY_RT ('H', 'M') ring calibration skipped (needs >= 2 runs, D13), local Table 21 pools the run type
+25257	2p24GeV_H2	res_g2_mean	run	1.7901914285714287	1.7820142857142858	0.008177142857142883	1e-06	FAIL	job report is single-run: BM RING_CALIB_BY_RT ('H', 'M') ring calibration skipped (needs >= 2 runs, D13), local Table 21 pools the run type
+25257	2p24GeV_H2	res_g2_se	run	0.006194417390095783	0.006186779244078936	7.638146016846967e-06	1e-06	FAIL	job report is single-run: BM RING_CALIB_BY_RT ('H', 'M') ring calibration skipped (needs >= 2 runs, D13), local Table 21 pools the run type
+25257	2p24GeV_H2	mu_ep_mean	run	0.16449885714285714	0.15992528571428571	0.004573571428571427	1e-06	FAIL	job report is single-run: BM RING_CALIB_BY_RT ('H', 'M') ring calibration skipped (needs >= 2 runs, D13), local Table 21 pools the run type
+25257	2p24GeV_H2	mu_ep_se	run	0.01243500937910798	0.013910993771139439	-0.001475984392031459	1e-06	FAIL	job report is single-run: BM RING_CALIB_BY_RT ('H', 'M') ring calibration skipped (needs >= 2 runs, D13), local Table 21 pools the run type
+25257	2p24GeV_H2	res_cb_oos_mean	run	1.7734585714285716	1.7442857142857142	0.029172857142857334	1e-06	FAIL	job report is single-run: BM RING_CALIB_BY_RT ('H', 'M') ring calibration skipped (needs >= 2 runs, D13), local Table 21 pools the run type
+25257	2p24GeV_H2	res_cb_oos_se	run	0.01049538184803461	0.012328541963215901	-0.001833160115181292	1e-06	FAIL	job report is single-run: BM RING_CALIB_BY_RT ('H', 'M') ring calibration skipped (needs >= 2 runs, D13), local Table 21 pools the run type
+25257	2p24GeV_H2	res_g2_oos_mean	run	1.8190357142857143	1.7931242857142855	0.025911428571428807	1e-06	FAIL	job report is single-run: BM RING_CALIB_BY_RT ('H', 'M') ring calibration skipped (needs >= 2 runs, D13), local Table 21 pools the run type
+25257	2p24GeV_H2	res_g2_oos_se	run	0.007837923636957414	0.007250345757647856	0.000587577879309558	1e-06	FAIL	job report is single-run: BM RING_CALIB_BY_RT ('H', 'M') ring calibration skipped (needs >= 2 runs, D13), local Table 21 pools the run type
+25257	2p24GeV_H2	mu_ep_oos_mean	run	0.14296492857142856	0.14770825714285715	-0.00474332857142859	1e-06	FAIL	job report is single-run: BM RING_CALIB_BY_RT ('H', 'M') ring calibration skipped (needs >= 2 runs, D13), local Table 21 pools the run type
+25257	2p24GeV_H2	mu_ep_oos_se	run	0.017035538316801067	0.016661573591420252	0.0003739647253808154	1e-06	FAIL	job report is single-run: BM RING_CALIB_BY_RT ('H', 'M') ring calibration skipped (needs >= 2 runs, D13), local Table 21 pools the run type
+25257	2p24GeV_H2	exotic_n_kept	split 100	2295164.0	2295164.0	0.0	0.0	PASS	
+25257	2p24GeV_H2	exotic_n_cand	split 100	5690.0	5690.0	0.0	0.0	PASS	
+25257	2p24GeV_H2	exotic_candidate_columns_differing	split 100	0.0	0.0	0.0	0.0	PASS	
+25257	2p24GeV_H2	exotic_f1_max_module_diff	split 100	0.0	0.0	0.0	0.0	PASS	
+25257	2p24GeV_H2	exotic_f2_max_module_diff	split 100	0.0	0.0	0.0	0.0	PASS	
+25257	2p24GeV_H2	exotic_f3_max_module_diff	split 100	0.0	0.0	0.0	0.0	PASS	
+25257	2p24GeV_H2	exotic_f4_max_module_diff	split 100	0.0	0.0	0.0	0.0	PASS	
+25257	2p24GeV_H2	exotic_f5_max_module_diff	split 100	0.0	0.0	0.0	0.0	PASS	
+25257	2p24GeV_H2	exotic_n_kept	split 200	2296511.0	2296511.0	0.0	0.0	PASS	
+25257	2p24GeV_H2	exotic_n_cand	split 200	5929.0	5929.0	0.0	0.0	PASS	
+25257	2p24GeV_H2	exotic_candidate_columns_differing	split 200	0.0	0.0	0.0	0.0	PASS	
+25257	2p24GeV_H2	exotic_f1_max_module_diff	split 200	0.0	0.0	0.0	0.0	PASS	
+25257	2p24GeV_H2	exotic_f2_max_module_diff	split 200	0.0	0.0	0.0	0.0	PASS	
+25257	2p24GeV_H2	exotic_f3_max_module_diff	split 200	0.0	0.0	0.0	0.0	PASS	
+25257	2p24GeV_H2	exotic_f4_max_module_diff	split 200	0.0	0.0	0.0	0.0	PASS	
+25257	2p24GeV_H2	exotic_f5_max_module_diff	split 200	0.0	0.0	0.0	0.0	PASS	
+25257	2p24GeV_H2	exotic_n_kept	split 300	2292307.0	2292307.0	0.0	0.0	PASS	
+25257	2p24GeV_H2	exotic_n_cand	split 300	6802.0	6802.0	0.0	0.0	PASS	
+25257	2p24GeV_H2	exotic_candidate_columns_differing	split 300	0.0	0.0	0.0	0.0	PASS	
+25257	2p24GeV_H2	exotic_f1_max_module_diff	split 300	0.0	0.0	0.0	0.0	PASS	
+25257	2p24GeV_H2	exotic_f2_max_module_diff	split 300	0.0	0.0	0.0	0.0	PASS	
+25257	2p24GeV_H2	exotic_f3_max_module_diff	split 300	0.0	0.0	0.0	0.0	PASS	
+25257	2p24GeV_H2	exotic_f4_max_module_diff	split 300	0.0	0.0	0.0	0.0	PASS	
+25257	2p24GeV_H2	exotic_f5_max_module_diff	split 300	0.0	0.0	0.0	0.0	PASS	
+25257	2p24GeV_H2	exotic_n_kept	split 400	2296554.0	2296554.0	0.0	0.0	PASS	
+25257	2p24GeV_H2	exotic_n_cand	split 400	6849.0	6849.0	0.0	0.0	PASS	
+25257	2p24GeV_H2	exotic_candidate_columns_differing	split 400	0.0	0.0	0.0	0.0	PASS	
+25257	2p24GeV_H2	exotic_f1_max_module_diff	split 400	0.0	0.0	0.0	0.0	PASS	
+25257	2p24GeV_H2	exotic_f2_max_module_diff	split 400	0.0	0.0	0.0	0.0	PASS	
+25257	2p24GeV_H2	exotic_f3_max_module_diff	split 400	0.0	0.0	0.0	0.0	PASS	
+25257	2p24GeV_H2	exotic_f4_max_module_diff	split 400	0.0	0.0	0.0	0.0	PASS	
+25257	2p24GeV_H2	exotic_f5_max_module_diff	split 400	0.0	0.0	0.0	0.0	PASS	
+25257	2p24GeV_H2	exotic_n_kept	split 500	2324836.0	2324836.0	0.0	0.0	PASS	
+25257	2p24GeV_H2	exotic_n_cand	split 500	6879.0	6879.0	0.0	0.0	PASS	
+25257	2p24GeV_H2	exotic_candidate_columns_differing	split 500	0.0	0.0	0.0	0.0	PASS	
+25257	2p24GeV_H2	exotic_f1_max_module_diff	split 500	0.0	0.0	0.0	0.0	PASS	
+25257	2p24GeV_H2	exotic_f2_max_module_diff	split 500	0.0	0.0	0.0	0.0	PASS	
+25257	2p24GeV_H2	exotic_f3_max_module_diff	split 500	0.0	0.0	0.0	0.0	PASS	
+25257	2p24GeV_H2	exotic_f4_max_module_diff	split 500	0.0	0.0	0.0	0.0	PASS	
+25257	2p24GeV_H2	exotic_f5_max_module_diff	split 500	0.0	0.0	0.0	0.0	PASS	
+25257	2p24GeV_H2	exotic_n_kept	split 600	2326855.0	2326855.0	0.0	0.0	PASS	
+25257	2p24GeV_H2	exotic_n_cand	split 600	5612.0	5612.0	0.0	0.0	PASS	
+25257	2p24GeV_H2	exotic_candidate_columns_differing	split 600	0.0	0.0	0.0	0.0	PASS	
+25257	2p24GeV_H2	exotic_f1_max_module_diff	split 600	0.0	0.0	0.0	0.0	PASS	
+25257	2p24GeV_H2	exotic_f2_max_module_diff	split 600	0.0	0.0	0.0	0.0	PASS	
+25257	2p24GeV_H2	exotic_f3_max_module_diff	split 600	0.0	0.0	0.0	0.0	PASS	
+25257	2p24GeV_H2	exotic_f4_max_module_diff	split 600	0.0	0.0	0.0	0.0	PASS	
+25257	2p24GeV_H2	exotic_f5_max_module_diff	split 600	0.0	0.0	0.0	0.0	PASS	
+25257	2p24GeV_H2	exotic_n_kept	split 700	2327220.0	2327220.0	0.0	0.0	PASS	
+25257	2p24GeV_H2	exotic_n_cand	split 700	9301.0	9301.0	0.0	0.0	PASS	
+25257	2p24GeV_H2	exotic_candidate_columns_differing	split 700	0.0	0.0	0.0	0.0	PASS	
+25257	2p24GeV_H2	exotic_f1_max_module_diff	split 700	0.0	0.0	0.0	0.0	PASS	
+25257	2p24GeV_H2	exotic_f2_max_module_diff	split 700	0.0	0.0	0.0	0.0	PASS	
+25257	2p24GeV_H2	exotic_f3_max_module_diff	split 700	0.0	0.0	0.0	0.0	PASS	
+25257	2p24GeV_H2	exotic_f4_max_module_diff	split 700	0.0	0.0	0.0	0.0	PASS	
+25257	2p24GeV_H2	exotic_f5_max_module_diff	split 700	0.0	0.0	0.0	0.0	PASS	
+25257	2p24GeV_H2	exotic_n_kept	module-sum	16159447.0	16159447.0	0.0	0.0	PASS	
+25257	2p24GeV_H2	exotic_n_kept_max_module_diff	module	0.0	0.0	0.0	0.0	PASS	
+25257	2p24GeV_H2	exotic_f1	module-sum	9239.0	9239.0	0.0	0.0	PASS	
+25257	2p24GeV_H2	exotic_f1_max_module_diff	module	0.0	0.0	0.0	0.0	PASS	
+25257	2p24GeV_H2	exotic_f2	module-sum	88.0	88.0	0.0	0.0	PASS	
+25257	2p24GeV_H2	exotic_f2_max_module_diff	module	0.0	0.0	0.0	0.0	PASS	
+25257	2p24GeV_H2	exotic_f3	module-sum	4710.0	4710.0	0.0	0.0	PASS	
+25257	2p24GeV_H2	exotic_f3_max_module_diff	module	0.0	0.0	0.0	0.0	PASS	
+25257	2p24GeV_H2	exotic_f4	module-sum	372.0	372.0	0.0	0.0	PASS	
+25257	2p24GeV_H2	exotic_f4_max_module_diff	module	0.0	0.0	0.0	0.0	PASS	
+25257	2p24GeV_H2	exotic_f5	module-sum	202.0	202.0	0.0	0.0	PASS	
+25257	2p24GeV_H2	exotic_f5_max_module_diff	module	0.0	0.0	0.0	0.0	PASS	
+25257	2p24GeV_H2	exotic_rate_pct	run	0.09041769808088111	0.09041769808088111	0.0	1e-09	PASS	
+25257	2p24GeV_H2	exotic_rate_lo_pct	run	0.08967309808430374	0.08967309808430374	0.0	1e-09	PASS	
+25257	2p24GeV_H2	exotic_rate_hi_pct	run	0.0911684752169625	0.0911684752169625	0.0	1e-09	PASS	
+25257	2p24GeV_H2	pileup_n_kept	module-sum	16159447.0	16159447.0	0.0	0.0	PASS	
+25257	2p24GeV_H2	pileup_n_kept_max_module_diff	module	0.0	0.0	0.0	0.0	PASS	
+25257	2p24GeV_H2	pileup_n_keep_veto	module-sum	16149940.0	16149940.0	0.0	0.0	PASS	
+25257	2p24GeV_H2	pileup_n_keep_veto_max_module_diff	module	0.0	0.0	0.0	0.0	PASS	
+25257	2p24GeV_H2	pileup_n_big	module-sum	2096224.0	2096224.0	0.0	0.0	PASS	
+25257	2p24GeV_H2	pileup_n_big_max_module_diff	module	0.0	0.0	0.0	0.0	PASS	
+25257	2p24GeV_H2	pileup_n_cut	module-sum	11391.0	11391.0	0.0	0.0	PASS	
+25257	2p24GeV_H2	pileup_n_cut_max_module_diff	module	0.0	0.0	0.0	0.0	PASS	
+25257	2p24GeV_H2	pileup_n_lone	module-sum	1699.0	1699.0	0.0	0.0	PASS	
+25257	2p24GeV_H2	pileup_n_lone_max_module_diff	module	0.0	0.0	0.0	0.0	PASS	
+25257	2p24GeV_H2	pileup_n_arr	module-sum	6928.0	6928.0	0.0	0.0	PASS	
+25257	2p24GeV_H2	pileup_n_arr_max_module_diff	module	0.0	0.0	0.0	0.0	PASS	
+25257	2p24GeV_H2	pileup_n_sat_nclip	module-sum	368.0	368.0	0.0	0.0	PASS	
+25257	2p24GeV_H2	pileup_n_sat_nclip_max_module_diff	module	0.0	0.0	0.0	0.0	PASS	
+25257	2p24GeV_H2	pileup_n_bad_fit	module-sum	560.0	560.0	0.0	0.0	PASS	
+25257	2p24GeV_H2	pileup_n_bad_fit_max_module_diff	module	0.0	0.0	0.0	0.0	PASS	
+25257	2p24GeV_H2	pileup_k_counts	module-sum	16159447.0	16159447.0	0.0	0.0	PASS	
+25257	2p24GeV_H2	pileup_k_counts_max_module_diff	module	0.0	0.0	0.0	0.0	PASS	
+25257	2p24GeV_H2	time_all_sig_core_ps	run	96.91118821066226	96.91	0.0011882106622636002	0.1	PASS	
+25257	2p24GeV_H2	time_all_mu_ps	run	2.9647900258131816	2.96	0.004790025813181664	0.1	PASS	
+25257	2p24GeV_H2	time_all_n	run	643752.0	643752.0	0.0	0.0	PASS	
+25257	2p24GeV_H2	time_ep_sig_core_ps	run	83.84833376453476	83.82	0.028333764534764327	0.1	PASS	
+25257	2p24GeV_H2	time_ep_mu_ps	run	-1.7708639936177055	-1.76	-0.010863993617705514	0.1	PASS	
+25257	2p24GeV_H2	time_ep_n	run	121598.0	121919.0	-321.0	0.0	FAIL	e-p selection follows the energy chain: job report is single-run: BM RING_CALIB_BY_RT ('H', 'M') ring calibration skipped (needs >= 2 runs, D13), local Table 21 pools the run type
+25257	2p24GeV_H2	rf_p_meas_ns	split 100	4.00771198907607	4.00771198907607	0.0	1e-06	PASS	
+25257	2p24GeV_H2	rf_p_meas_ns	split 200	4.007710732365925	4.007710732365925	0.0	1e-06	PASS	
+25257	2p24GeV_H2	rf_p_meas_ns	split 300	4.007711598939759	4.007711598939759	0.0	1e-06	PASS	
+25257	2p24GeV_H2	rf_p_meas_ns	split 400	4.0077108899582665	4.0077108899582665	0.0	1e-06	PASS	
+25257	2p24GeV_H2	rf_p_meas_ns	split 500	4.007710936879799	4.007710936879799	0.0	1e-06	PASS	
+25257	2p24GeV_H2	rf_p_meas_ns	split 600	4.0077114087849965	4.0077114087849965	0.0	1e-06	PASS	
+25257	2p24GeV_H2	rf_p_meas_ns	split 700	4.007710343778958	4.007710343778958	0.0	1e-06	PASS	
+24911	3p49GeV_H2	res_cb	split 100	1.47496	1.46226	0.012700000000000156	1e-06	FAIL	job report is single-run: BM RING_CALIB_BY_RT ('H',) ring calibration skipped (needs >= 2 runs, D13), local Table 21 pools the run type
+24911	3p49GeV_H2	res_g2	split 100	1.51646	1.49875	0.017709999999999892	1e-06	FAIL	job report is single-run: BM RING_CALIB_BY_RT ('H',) ring calibration skipped (needs >= 2 runs, D13), local Table 21 pools the run type
+24911	3p49GeV_H2	mu_ep	split 100	0.249453	0.256341	-0.0068879999999999775	1e-06	FAIL	job report is single-run: BM RING_CALIB_BY_RT ('H',) ring calibration skipped (needs >= 2 runs, D13), local Table 21 pools the run type
+24911	3p49GeV_H2	res_cb_oos	split 100	1.50365	1.47166	0.03198999999999996	1e-06	FAIL	job report is single-run: BM RING_CALIB_BY_RT ('H',) ring calibration skipped (needs >= 2 runs, D13), local Table 21 pools the run type
+24911	3p49GeV_H2	res_g2_oos	split 100	1.54204	1.52259	0.019449999999999967	1e-06	FAIL	job report is single-run: BM RING_CALIB_BY_RT ('H',) ring calibration skipped (needs >= 2 runs, D13), local Table 21 pools the run type
+24911	3p49GeV_H2	mu_ep_oos	split 100	0.257254	0.268548	-0.011294000000000026	1e-06	FAIL	job report is single-run: BM RING_CALIB_BY_RT ('H',) ring calibration skipped (needs >= 2 runs, D13), local Table 21 pools the run type
+24911	3p49GeV_H2	eprime	split 100	3479.56	3479.56	0.0	1e-06	PASS	
+24911	3p49GeV_H2	n_pool	split 100	26256.0	26256.0	0.0	0.0	PASS	
+24911	3p49GeV_H2	n_used	split 100	23559.0	23519.0	40.0	0.0	FAIL	job report is single-run: BM RING_CALIB_BY_RT ('H',) ring calibration skipped (needs >= 2 runs, D13), local Table 21 pools the run type
+24911	3p49GeV_H2	yield_n	split 100	19211.0	19178.0	33.0	0.0	FAIL	job report is single-run: BM RING_CALIB_BY_RT ('H',) ring calibration skipped (needs >= 2 runs, D13), local Table 21 pools the run type
+24911	3p49GeV_H2	yield_legacy_n	split 100	19097.0	19070.0	27.0	0.0	FAIL	job report is single-run: BM RING_CALIB_BY_RT ('H',) ring calibration skipped (needs >= 2 runs, D13), local Table 21 pools the run type
+24911	3p49GeV_H2	res_cb	split 200	1.4179	1.40249	0.015409999999999924	1e-06	FAIL	job report is single-run: BM RING_CALIB_BY_RT ('H',) ring calibration skipped (needs >= 2 runs, D13), local Table 21 pools the run type
+24911	3p49GeV_H2	res_g2	split 200	1.47386	1.46513	0.008729999999999905	1e-06	FAIL	job report is single-run: BM RING_CALIB_BY_RT ('H',) ring calibration skipped (needs >= 2 runs, D13), local Table 21 pools the run type
+24911	3p49GeV_H2	mu_ep	split 200	0.250889	0.26075	-0.009861000000000009	1e-06	FAIL	job report is single-run: BM RING_CALIB_BY_RT ('H',) ring calibration skipped (needs >= 2 runs, D13), local Table 21 pools the run type
+24911	3p49GeV_H2	res_cb_oos	split 200	1.46666	1.42759	0.03907000000000016	1e-06	FAIL	job report is single-run: BM RING_CALIB_BY_RT ('H',) ring calibration skipped (needs >= 2 runs, D13), local Table 21 pools the run type
+24911	3p49GeV_H2	res_g2_oos	split 200	1.5032	1.48708	0.016120000000000134	1e-06	FAIL	job report is single-run: BM RING_CALIB_BY_RT ('H',) ring calibration skipped (needs >= 2 runs, D13), local Table 21 pools the run type
+24911	3p49GeV_H2	mu_ep_oos	split 200	0.22094	0.249434	-0.02849399999999999	1e-06	FAIL	job report is single-run: BM RING_CALIB_BY_RT ('H',) ring calibration skipped (needs >= 2 runs, D13), local Table 21 pools the run type
+24911	3p49GeV_H2	eprime	split 200	3479.56	3479.56	0.0	1e-06	PASS	
+24911	3p49GeV_H2	n_pool	split 200	26236.0	26236.0	0.0	0.0	PASS	
+24911	3p49GeV_H2	n_used	split 200	23438.0	23399.0	39.0	0.0	FAIL	job report is single-run: BM RING_CALIB_BY_RT ('H',) ring calibration skipped (needs >= 2 runs, D13), local Table 21 pools the run type
+24911	3p49GeV_H2	yield_n	split 200	18971.0	18982.0	-11.0	0.0	FAIL	job report is single-run: BM RING_CALIB_BY_RT ('H',) ring calibration skipped (needs >= 2 runs, D13), local Table 21 pools the run type
+24911	3p49GeV_H2	yield_legacy_n	split 200	18869.0	18881.0	-12.0	0.0	FAIL	job report is single-run: BM RING_CALIB_BY_RT ('H',) ring calibration skipped (needs >= 2 runs, D13), local Table 21 pools the run type
+24911	3p49GeV_H2	res_cb	split 300	1.41531	1.41183	0.0034800000000001496	1e-06	FAIL	job report is single-run: BM RING_CALIB_BY_RT ('H',) ring calibration skipped (needs >= 2 runs, D13), local Table 21 pools the run type
+24911	3p49GeV_H2	res_g2	split 300	1.47407	1.45435	0.01971999999999996	1e-06	FAIL	job report is single-run: BM RING_CALIB_BY_RT ('H',) ring calibration skipped (needs >= 2 runs, D13), local Table 21 pools the run type
+24911	3p49GeV_H2	mu_ep	split 300	0.268342	0.265538	0.0028040000000000287	1e-06	FAIL	job report is single-run: BM RING_CALIB_BY_RT ('H',) ring calibration skipped (needs >= 2 runs, D13), local Table 21 pools the run type
+24911	3p49GeV_H2	res_cb_oos	split 300	1.47123	1.43916	0.03207000000000004	1e-06	FAIL	job report is single-run: BM RING_CALIB_BY_RT ('H',) ring calibration skipped (needs >= 2 runs, D13), local Table 21 pools the run type
+24911	3p49GeV_H2	res_g2_oos	split 300	1.51945	1.48588	0.03356999999999988	1e-06	FAIL	job report is single-run: BM RING_CALIB_BY_RT ('H',) ring calibration skipped (needs >= 2 runs, D13), local Table 21 pools the run type
+24911	3p49GeV_H2	mu_ep_oos	split 300	0.255601	0.26903	-0.013428999999999969	1e-06	FAIL	job report is single-run: BM RING_CALIB_BY_RT ('H',) ring calibration skipped (needs >= 2 runs, D13), local Table 21 pools the run type
+24911	3p49GeV_H2	eprime	split 300	3479.56	3479.56	0.0	1e-06	PASS	
+24911	3p49GeV_H2	n_pool	split 300	26056.0	26056.0	0.0	0.0	PASS	
+24911	3p49GeV_H2	n_used	split 300	23219.0	23219.0	0.0	0.0	PASS	
+24911	3p49GeV_H2	yield_n	split 300	18840.0	18809.0	31.0	0.0	FAIL	job report is single-run: BM RING_CALIB_BY_RT ('H',) ring calibration skipped (needs >= 2 runs, D13), local Table 21 pools the run type
+24911	3p49GeV_H2	yield_legacy_n	split 300	18747.0	18709.0	38.0	0.0	FAIL	job report is single-run: BM RING_CALIB_BY_RT ('H',) ring calibration skipped (needs >= 2 runs, D13), local Table 21 pools the run type
+24911	3p49GeV_H2	res_cb	split 400	1.45898	1.42938	0.02959999999999985	1e-06	FAIL	job report is single-run: BM RING_CALIB_BY_RT ('H',) ring calibration skipped (needs >= 2 runs, D13), local Table 21 pools the run type
+24911	3p49GeV_H2	res_g2	split 400	1.5	1.47775	0.022250000000000103	1e-06	FAIL	job report is single-run: BM RING_CALIB_BY_RT ('H',) ring calibration skipped (needs >= 2 runs, D13), local Table 21 pools the run type
+24911	3p49GeV_H2	mu_ep	split 400	0.226322	0.243909	-0.01758699999999999	1e-06	FAIL	job report is single-run: BM RING_CALIB_BY_RT ('H',) ring calibration skipped (needs >= 2 runs, D13), local Table 21 pools the run type
+24911	3p49GeV_H2	res_cb_oos	split 400	1.49029	1.46167	0.028619999999999868	1e-06	FAIL	job report is single-run: BM RING_CALIB_BY_RT ('H',) ring calibration skipped (needs >= 2 runs, D13), local Table 21 pools the run type
+24911	3p49GeV_H2	res_g2_oos	split 400	1.52719	1.50004	0.027150000000000007	1e-06	FAIL	job report is single-run: BM RING_CALIB_BY_RT ('H',) ring calibration skipped (needs >= 2 runs, D13), local Table 21 pools the run type
+24911	3p49GeV_H2	mu_ep_oos	split 400	0.228133	0.233427	-0.005293999999999993	1e-06	FAIL	job report is single-run: BM RING_CALIB_BY_RT ('H',) ring calibration skipped (needs >= 2 runs, D13), local Table 21 pools the run type
+24911	3p49GeV_H2	eprime	split 400	3479.56	3479.56	0.0	1e-06	PASS	
+24911	3p49GeV_H2	n_pool	split 400	26045.0	26045.0	0.0	0.0	PASS	
+24911	3p49GeV_H2	n_used	split 400	23283.0	23283.0	0.0	0.0	PASS	
+24911	3p49GeV_H2	yield_n	split 400	18929.0	18903.0	26.0	0.0	FAIL	job report is single-run: BM RING_CALIB_BY_RT ('H',) ring calibration skipped (needs >= 2 runs, D13), local Table 21 pools the run type
+24911	3p49GeV_H2	yield_legacy_n	split 400	18838.0	18816.0	22.0	0.0	FAIL	job report is single-run: BM RING_CALIB_BY_RT ('H',) ring calibration skipped (needs >= 2 runs, D13), local Table 21 pools the run type
+24911	3p49GeV_H2	res_cb	split 500	1.50721	1.48475	0.022459999999999924	1e-06	FAIL	job report is single-run: BM RING_CALIB_BY_RT ('H',) ring calibration skipped (needs >= 2 runs, D13), local Table 21 pools the run type
+24911	3p49GeV_H2	res_g2	split 500	1.53376	1.5237	0.010059999999999958	1e-06	FAIL	job report is single-run: BM RING_CALIB_BY_RT ('H',) ring calibration skipped (needs >= 2 runs, D13), local Table 21 pools the run type
+24911	3p49GeV_H2	mu_ep	split 500	0.222181	0.22651	-0.0043289999999999995	1e-06	FAIL	job report is single-run: BM RING_CALIB_BY_RT ('H',) ring calibration skipped (needs >= 2 runs, D13), local Table 21 pools the run type
+24911	3p49GeV_H2	res_cb_oos	split 500	1.54081	1.50964	0.03116999999999992	1e-06	FAIL	job report is single-run: BM RING_CALIB_BY_RT ('H',) ring calibration skipped (needs >= 2 runs, D13), local Table 21 pools the run type
+24911	3p49GeV_H2	res_g2_oos	split 500	1.56642	1.54864	0.017779999999999907	1e-06	FAIL	job report is single-run: BM RING_CALIB_BY_RT ('H',) ring calibration skipped (needs >= 2 runs, D13), local Table 21 pools the run type
+24911	3p49GeV_H2	mu_ep_oos	split 500	0.219159	0.232831	-0.013672000000000017	1e-06	FAIL	job report is single-run: BM RING_CALIB_BY_RT ('H',) ring calibration skipped (needs >= 2 runs, D13), local Table 21 pools the run type
+24911	3p49GeV_H2	eprime	split 500	3479.56	3479.56	0.0	1e-06	PASS	
+24911	3p49GeV_H2	n_pool	split 500	26133.0	26133.0	0.0	0.0	PASS	
+24911	3p49GeV_H2	n_used	split 500	23429.0	23429.0	0.0	0.0	PASS	
+24911	3p49GeV_H2	yield_n	split 500	18984.0	18921.0	63.0	0.0	FAIL	job report is single-run: BM RING_CALIB_BY_RT ('H',) ring calibration skipped (needs >= 2 runs, D13), local Table 21 pools the run type
+24911	3p49GeV_H2	yield_legacy_n	split 500	18888.0	18833.0	55.0	0.0	FAIL	job report is single-run: BM RING_CALIB_BY_RT ('H',) ring calibration skipped (needs >= 2 runs, D13), local Table 21 pools the run type
+24911	3p49GeV_H2	res_cb	split 600	1.46748	1.45353	0.013949999999999907	1e-06	FAIL	job report is single-run: BM RING_CALIB_BY_RT ('H',) ring calibration skipped (needs >= 2 runs, D13), local Table 21 pools the run type
+24911	3p49GeV_H2	res_g2	split 600	1.50138	1.48743	0.013949999999999907	1e-06	FAIL	job report is single-run: BM RING_CALIB_BY_RT ('H',) ring calibration skipped (needs >= 2 runs, D13), local Table 21 pools the run type
+24911	3p49GeV_H2	mu_ep	split 600	0.246048	0.25697	-0.010921999999999987	1e-06	FAIL	job report is single-run: BM RING_CALIB_BY_RT ('H',) ring calibration skipped (needs >= 2 runs, D13), local Table 21 pools the run type
+24911	3p49GeV_H2	res_cb_oos	split 600	1.50027	1.47368	0.02658999999999989	1e-06	FAIL	job report is single-run: BM RING_CALIB_BY_RT ('H',) ring calibration skipped (needs >= 2 runs, D13), local Table 21 pools the run type
+24911	3p49GeV_H2	res_g2_oos	split 600	1.52999	1.507	0.022990000000000066	1e-06	FAIL	job report is single-run: BM RING_CALIB_BY_RT ('H',) ring calibration skipped (needs >= 2 runs, D13), local Table 21 pools the run type
+24911	3p49GeV_H2	mu_ep_oos	split 600	0.250584	0.253751	-0.003167000000000031	1e-06	FAIL	job report is single-run: BM RING_CALIB_BY_RT ('H',) ring calibration skipped (needs >= 2 runs, D13), local Table 21 pools the run type
+24911	3p49GeV_H2	eprime	split 600	3479.56	3479.56	0.0	1e-06	PASS	
+24911	3p49GeV_H2	n_pool	split 600	25833.0	25833.0	0.0	0.0	PASS	
+24911	3p49GeV_H2	n_used	split 600	22932.0	22974.0	-42.0	0.0	FAIL	job report is single-run: BM RING_CALIB_BY_RT ('H',) ring calibration skipped (needs >= 2 runs, D13), local Table 21 pools the run type
+24911	3p49GeV_H2	yield_n	split 600	18685.0	18682.0	3.0	0.0	FAIL	job report is single-run: BM RING_CALIB_BY_RT ('H',) ring calibration skipped (needs >= 2 runs, D13), local Table 21 pools the run type
+24911	3p49GeV_H2	yield_legacy_n	split 600	18560.0	18561.0	-1.0	0.0	FAIL	job report is single-run: BM RING_CALIB_BY_RT ('H',) ring calibration skipped (needs >= 2 runs, D13), local Table 21 pools the run type
+24911	3p49GeV_H2	res_cb	split 700	1.43448	1.43955	-0.00507000000000013	1e-06	FAIL	job report is single-run: BM RING_CALIB_BY_RT ('H',) ring calibration skipped (needs >= 2 runs, D13), local Table 21 pools the run type
+24911	3p49GeV_H2	res_g2	split 700	1.49607	1.48805	0.008019999999999916	1e-06	FAIL	job report is single-run: BM RING_CALIB_BY_RT ('H',) ring calibration skipped (needs >= 2 runs, D13), local Table 21 pools the run type
+24911	3p49GeV_H2	mu_ep	split 700	0.269317	0.267279	0.0020379999999999843	1e-06	FAIL	job report is single-run: BM RING_CALIB_BY_RT ('H',) ring calibration skipped (needs >= 2 runs, D13), local Table 21 pools the run type
+24911	3p49GeV_H2	res_cb_oos	split 700	1.45869	1.44932	0.0093700000000001	1e-06	FAIL	job report is single-run: BM RING_CALIB_BY_RT ('H',) ring calibration skipped (needs >= 2 runs, D13), local Table 21 pools the run type
+24911	3p49GeV_H2	res_g2_oos	split 700	1.52915	1.51336	0.01578999999999997	1e-06	FAIL	job report is single-run: BM RING_CALIB_BY_RT ('H',) ring calibration skipped (needs >= 2 runs, D13), local Table 21 pools the run type
+24911	3p49GeV_H2	mu_ep_oos	split 700	0.275697	0.283008	-0.007310999999999956	1e-06	FAIL	job report is single-run: BM RING_CALIB_BY_RT ('H',) ring calibration skipped (needs >= 2 runs, D13), local Table 21 pools the run type
+24911	3p49GeV_H2	eprime	split 700	3479.56	3479.56	0.0	1e-06	PASS	
+24911	3p49GeV_H2	n_pool	split 700	26002.0	26002.0	0.0	0.0	PASS	
+24911	3p49GeV_H2	n_used	split 700	23282.0	23282.0	0.0	0.0	PASS	
+24911	3p49GeV_H2	yield_n	split 700	18839.0	18835.0	4.0	0.0	FAIL	job report is single-run: BM RING_CALIB_BY_RT ('H',) ring calibration skipped (needs >= 2 runs, D13), local Table 21 pools the run type
+24911	3p49GeV_H2	yield_legacy_n	split 700	18732.0	18734.0	-2.0	0.0	FAIL	job report is single-run: BM RING_CALIB_BY_RT ('H',) ring calibration skipped (needs >= 2 runs, D13), local Table 21 pools the run type
+24911	3p49GeV_H2	res_cb	split 800	1.48793	1.46969	0.018240000000000034	1e-06	FAIL	job report is single-run: BM RING_CALIB_BY_RT ('H',) ring calibration skipped (needs >= 2 runs, D13), local Table 21 pools the run type
+24911	3p49GeV_H2	res_g2	split 800	1.52407	1.50921	0.014860000000000095	1e-06	FAIL	job report is single-run: BM RING_CALIB_BY_RT ('H',) ring calibration skipped (needs >= 2 runs, D13), local Table 21 pools the run type
+24911	3p49GeV_H2	mu_ep	split 800	0.248235	0.263825	-0.015589999999999965	1e-06	FAIL	job report is single-run: BM RING_CALIB_BY_RT ('H',) ring calibration skipped (needs >= 2 runs, D13), local Table 21 pools the run type
+24911	3p49GeV_H2	res_cb_oos	split 800	1.50073	1.49407	0.006659999999999888	1e-06	FAIL	job report is single-run: BM RING_CALIB_BY_RT ('H',) ring calibration skipped (needs >= 2 runs, D13), local Table 21 pools the run type
+24911	3p49GeV_H2	res_g2_oos	split 800	1.54197	1.53403	0.007940000000000058	1e-06	FAIL	job report is single-run: BM RING_CALIB_BY_RT ('H',) ring calibration skipped (needs >= 2 runs, D13), local Table 21 pools the run type
+24911	3p49GeV_H2	mu_ep_oos	split 800	0.239528	0.249578	-0.010050000000000003	1e-06	FAIL	job report is single-run: BM RING_CALIB_BY_RT ('H',) ring calibration skipped (needs >= 2 runs, D13), local Table 21 pools the run type
+24911	3p49GeV_H2	eprime	split 800	3479.56	3479.56	0.0	1e-06	PASS	
+24911	3p49GeV_H2	n_pool	split 800	26244.0	26244.0	0.0	0.0	PASS	
+24911	3p49GeV_H2	n_used	split 800	23316.0	23316.0	0.0	0.0	PASS	
+24911	3p49GeV_H2	yield_n	split 800	18925.0	18945.0	-20.0	0.0	FAIL	job report is single-run: BM RING_CALIB_BY_RT ('H',) ring calibration skipped (needs >= 2 runs, D13), local Table 21 pools the run type
+24911	3p49GeV_H2	yield_legacy_n	split 800	18833.0	18849.0	-16.0	0.0	FAIL	job report is single-run: BM RING_CALIB_BY_RT ('H',) ring calibration skipped (needs >= 2 runs, D13), local Table 21 pools the run type
+24911	3p49GeV_H2	res_cb_mean	run	1.45803125	1.444185	0.013846249999999838	1e-06	FAIL	job report is single-run: BM RING_CALIB_BY_RT ('H',) ring calibration skipped (needs >= 2 runs, D13), local Table 21 pools the run type
+24911	3p49GeV_H2	res_cb_se	run	0.011710442598305757	0.010120743549759567	0.0015896990485461896	1e-06	FAIL	job report is single-run: BM RING_CALIB_BY_RT ('H',) ring calibration skipped (needs >= 2 runs, D13), local Table 21 pools the run type
+24911	3p49GeV_H2	res_g2_mean	run	1.50245875	1.48804625	0.01441249999999994	1e-06	FAIL	job report is single-run: BM RING_CALIB_BY_RT ('H',) ring calibration skipped (needs >= 2 runs, D13), local Table 21 pools the run type
+24911	3p49GeV_H2	res_g2_se	run	0.007693555150137961	0.008018559707128562	-0.0003250045569906015	1e-06	FAIL	job report is single-run: BM RING_CALIB_BY_RT ('H',) ring calibration skipped (needs >= 2 runs, D13), local Table 21 pools the run type
+24911	3p49GeV_H2	mu_ep_mean	run	0.24759837499999998	0.25514024999999996	-0.007541874999999976	1e-06	FAIL	job report is single-run: BM RING_CALIB_BY_RT ('H',) ring calibration skipped (needs >= 2 runs, D13), local Table 21 pools the run type
+24911	3p49GeV_H2	mu_ep_se	run	0.006002678770877157	0.004842111794860644	0.0011605669760165133	1e-06	FAIL	job report is single-run: BM RING_CALIB_BY_RT ('H',) ring calibration skipped (needs >= 2 runs, D13), local Table 21 pools the run type
+24911	3p49GeV_H2	res_cb_oos_mean	run	1.49154125	1.46584875	0.025692500000000118	1e-06	FAIL	job report is single-run: BM RING_CALIB_BY_RT ('H',) ring calibration skipped (needs >= 2 runs, D13), local Table 21 pools the run type
+24911	3p49GeV_H2	res_cb_oos_se	run	0.009303464684402709	0.00970630730826612	-0.00040284262386341106	1e-06	FAIL	job report is single-run: BM RING_CALIB_BY_RT ('H',) ring calibration skipped (needs >= 2 runs, D13), local Table 21 pools the run type
+24911	3p49GeV_H2	res_g2_oos_mean	run	1.5324262499999999	1.5123275	0.020098749999999832	1e-06	FAIL	job report is single-run: BM RING_CALIB_BY_RT ('H',) ring calibration skipped (needs >= 2 runs, D13), local Table 21 pools the run type
+24911	3p49GeV_H2	res_g2_oos_se	run	0.006554342327664473	0.0078059644663551996	-0.0012516221386907264	1e-06	FAIL	job report is single-run: BM RING_CALIB_BY_RT ('H',) ring calibration skipped (needs >= 2 runs, D13), local Table 21 pools the run type
+24911	3p49GeV_H2	mu_ep_oos_mean	run	0.24336200000000002	0.254950875	-0.011588874999999998	1e-06	FAIL	job report is single-run: BM RING_CALIB_BY_RT ('H',) ring calibration skipped (needs >= 2 runs, D13), local Table 21 pools the run type
+24911	3p49GeV_H2	mu_ep_oos_se	run	0.007040246018428619	0.006244447952374228	0.0007957980660543906	1e-06	FAIL	job report is single-run: BM RING_CALIB_BY_RT ('H',) ring calibration skipped (needs >= 2 runs, D13), local Table 21 pools the run type
+24911	3p49GeV_H2	exotic_n_kept	split 100	2816011.0	2816011.0	0.0	0.0	PASS	
+24911	3p49GeV_H2	exotic_n_cand	split 100	7572.0	7572.0	0.0	0.0	PASS	
+24911	3p49GeV_H2	exotic_candidate_columns_differing	split 100	0.0	0.0	0.0	0.0	PASS	
+24911	3p49GeV_H2	exotic_f1_max_module_diff	split 100	0.0	0.0	0.0	0.0	PASS	
+24911	3p49GeV_H2	exotic_f2_max_module_diff	split 100	0.0	0.0	0.0	0.0	PASS	
+24911	3p49GeV_H2	exotic_f3_max_module_diff	split 100	0.0	0.0	0.0	0.0	PASS	
+24911	3p49GeV_H2	exotic_f4_max_module_diff	split 100	0.0	0.0	0.0	0.0	PASS	
+24911	3p49GeV_H2	exotic_f5_max_module_diff	split 100	0.0	0.0	0.0	0.0	PASS	
+24911	3p49GeV_H2	exotic_n_kept	split 200	2816599.0	2816599.0	0.0	0.0	PASS	
+24911	3p49GeV_H2	exotic_n_cand	split 200	7903.0	7903.0	0.0	0.0	PASS	
+24911	3p49GeV_H2	exotic_candidate_columns_differing	split 200	0.0	0.0	0.0	0.0	PASS	
+24911	3p49GeV_H2	exotic_f1_max_module_diff	split 200	0.0	0.0	0.0	0.0	PASS	
+24911	3p49GeV_H2	exotic_f2_max_module_diff	split 200	0.0	0.0	0.0	0.0	PASS	
+24911	3p49GeV_H2	exotic_f3_max_module_diff	split 200	0.0	0.0	0.0	0.0	PASS	
+24911	3p49GeV_H2	exotic_f4_max_module_diff	split 200	0.0	0.0	0.0	0.0	PASS	
+24911	3p49GeV_H2	exotic_f5_max_module_diff	split 200	0.0	0.0	0.0	0.0	PASS	
+24911	3p49GeV_H2	exotic_n_kept	split 300	2817397.0	2817397.0	0.0	0.0	PASS	
+24911	3p49GeV_H2	exotic_n_cand	split 300	7932.0	7932.0	0.0	0.0	PASS	
+24911	3p49GeV_H2	exotic_candidate_columns_differing	split 300	0.0	0.0	0.0	0.0	PASS	
+24911	3p49GeV_H2	exotic_f1_max_module_diff	split 300	0.0	0.0	0.0	0.0	PASS	
+24911	3p49GeV_H2	exotic_f2_max_module_diff	split 300	0.0	0.0	0.0	0.0	PASS	
+24911	3p49GeV_H2	exotic_f3_max_module_diff	split 300	0.0	0.0	0.0	0.0	PASS	
+24911	3p49GeV_H2	exotic_f4_max_module_diff	split 300	0.0	0.0	0.0	0.0	PASS	
+24911	3p49GeV_H2	exotic_f5_max_module_diff	split 300	0.0	0.0	0.0	0.0	PASS	
+24911	3p49GeV_H2	exotic_n_kept	split 400	2820036.0	2820036.0	0.0	0.0	PASS	
+24911	3p49GeV_H2	exotic_n_cand	split 400	7718.0	7718.0	0.0	0.0	PASS	
+24911	3p49GeV_H2	exotic_candidate_columns_differing	split 400	0.0	0.0	0.0	0.0	PASS	
+24911	3p49GeV_H2	exotic_f1_max_module_diff	split 400	0.0	0.0	0.0	0.0	PASS	
+24911	3p49GeV_H2	exotic_f2_max_module_diff	split 400	0.0	0.0	0.0	0.0	PASS	
+24911	3p49GeV_H2	exotic_f3_max_module_diff	split 400	0.0	0.0	0.0	0.0	PASS	
+24911	3p49GeV_H2	exotic_f4_max_module_diff	split 400	0.0	0.0	0.0	0.0	PASS	
+24911	3p49GeV_H2	exotic_f5_max_module_diff	split 400	0.0	0.0	0.0	0.0	PASS	
+24911	3p49GeV_H2	exotic_n_kept	split 500	2817177.0	2817177.0	0.0	0.0	PASS	
+24911	3p49GeV_H2	exotic_n_cand	split 500	8016.0	8016.0	0.0	0.0	PASS	
+24911	3p49GeV_H2	exotic_candidate_columns_differing	split 500	0.0	0.0	0.0	0.0	PASS	
+24911	3p49GeV_H2	exotic_f1_max_module_diff	split 500	0.0	0.0	0.0	0.0	PASS	
+24911	3p49GeV_H2	exotic_f2_max_module_diff	split 500	0.0	0.0	0.0	0.0	PASS	
+24911	3p49GeV_H2	exotic_f3_max_module_diff	split 500	0.0	0.0	0.0	0.0	PASS	
+24911	3p49GeV_H2	exotic_f4_max_module_diff	split 500	0.0	0.0	0.0	0.0	PASS	
+24911	3p49GeV_H2	exotic_f5_max_module_diff	split 500	0.0	0.0	0.0	0.0	PASS	
+24911	3p49GeV_H2	exotic_n_kept	split 600	2819994.0	2819994.0	0.0	0.0	PASS	
+24911	3p49GeV_H2	exotic_n_cand	split 600	7812.0	7812.0	0.0	0.0	PASS	
+24911	3p49GeV_H2	exotic_candidate_columns_differing	split 600	0.0	0.0	0.0	0.0	PASS	
+24911	3p49GeV_H2	exotic_f1_max_module_diff	split 600	0.0	0.0	0.0	0.0	PASS	
+24911	3p49GeV_H2	exotic_f2_max_module_diff	split 600	0.0	0.0	0.0	0.0	PASS	
+24911	3p49GeV_H2	exotic_f3_max_module_diff	split 600	0.0	0.0	0.0	0.0	PASS	
+24911	3p49GeV_H2	exotic_f4_max_module_diff	split 600	0.0	0.0	0.0	0.0	PASS	
+24911	3p49GeV_H2	exotic_f5_max_module_diff	split 600	0.0	0.0	0.0	0.0	PASS	
+24911	3p49GeV_H2	exotic_n_kept	split 700	2817853.0	2817853.0	0.0	0.0	PASS	
+24911	3p49GeV_H2	exotic_n_cand	split 700	7723.0	7723.0	0.0	0.0	PASS	
+24911	3p49GeV_H2	exotic_candidate_columns_differing	split 700	0.0	0.0	0.0	0.0	PASS	
+24911	3p49GeV_H2	exotic_f1_max_module_diff	split 700	0.0	0.0	0.0	0.0	PASS	
+24911	3p49GeV_H2	exotic_f2_max_module_diff	split 700	0.0	0.0	0.0	0.0	PASS	
+24911	3p49GeV_H2	exotic_f3_max_module_diff	split 700	0.0	0.0	0.0	0.0	PASS	
+24911	3p49GeV_H2	exotic_f4_max_module_diff	split 700	0.0	0.0	0.0	0.0	PASS	
+24911	3p49GeV_H2	exotic_f5_max_module_diff	split 700	0.0	0.0	0.0	0.0	PASS	
+24911	3p49GeV_H2	exotic_n_kept	split 800	2819893.0	2819893.0	0.0	0.0	PASS	
+24911	3p49GeV_H2	exotic_n_cand	split 800	9081.0	9081.0	0.0	0.0	PASS	
+24911	3p49GeV_H2	exotic_candidate_columns_differing	split 800	0.0	0.0	0.0	0.0	PASS	
+24911	3p49GeV_H2	exotic_f1_max_module_diff	split 800	0.0	0.0	0.0	0.0	PASS	
+24911	3p49GeV_H2	exotic_f2_max_module_diff	split 800	0.0	0.0	0.0	0.0	PASS	
+24911	3p49GeV_H2	exotic_f3_max_module_diff	split 800	0.0	0.0	0.0	0.0	PASS	
+24911	3p49GeV_H2	exotic_f4_max_module_diff	split 800	0.0	0.0	0.0	0.0	PASS	
+24911	3p49GeV_H2	exotic_f5_max_module_diff	split 800	0.0	0.0	0.0	0.0	PASS	
+24911	3p49GeV_H2	exotic_n_kept	module-sum	22544960.0	22544960.0	0.0	0.0	PASS	
+24911	3p49GeV_H2	exotic_n_kept_max_module_diff	module	0.0	0.0	0.0	0.0	PASS	
+24911	3p49GeV_H2	exotic_f1	module-sum	16288.0	16288.0	0.0	0.0	PASS	
+24911	3p49GeV_H2	exotic_f1_max_module_diff	module	0.0	0.0	0.0	0.0	PASS	
+24911	3p49GeV_H2	exotic_f2	module-sum	100.0	100.0	0.0	0.0	PASS	
+24911	3p49GeV_H2	exotic_f2_max_module_diff	module	0.0	0.0	0.0	0.0	PASS	
+24911	3p49GeV_H2	exotic_f3	module-sum	3715.0	3715.0	0.0	0.0	PASS	
+24911	3p49GeV_H2	exotic_f3_max_module_diff	module	0.0	0.0	0.0	0.0	PASS	
+24911	3p49GeV_H2	exotic_f4	module-sum	367.0	367.0	0.0	0.0	PASS	
+24911	3p49GeV_H2	exotic_f4_max_module_diff	module	0.0	0.0	0.0	0.0	PASS	
+24911	3p49GeV_H2	exotic_f5	module-sum	293.0	293.0	0.0	0.0	PASS	
+24911	3p49GeV_H2	exotic_f5_max_module_diff	module	0.0	0.0	0.0	0.0	PASS	
+24911	3p49GeV_H2	exotic_rate_pct	run	0.09209597178260684	0.09209597178260684	0.0	1e-09	PASS	
+24911	3p49GeV_H2	exotic_rate_lo_pct	run	0.09145933665686642	0.09145933665686642	0.0	1e-09	PASS	
+24911	3p49GeV_H2	exotic_rate_hi_pct	run	0.0927370343193353	0.0927370343193353	0.0	1e-09	PASS	
+24911	3p49GeV_H2	pileup_n_kept	module-sum	22544960.0	22544960.0	0.0	0.0	PASS	
+24911	3p49GeV_H2	pileup_n_kept_max_module_diff	module	0.0	0.0	0.0	0.0	PASS	
+24911	3p49GeV_H2	pileup_n_keep_veto	module-sum	22540979.0	22540979.0	0.0	0.0	PASS	
+24911	3p49GeV_H2	pileup_n_keep_veto_max_module_diff	module	0.0	0.0	0.0	0.0	PASS	
+24911	3p49GeV_H2	pileup_n_big	module-sum	2402473.0	2402473.0	0.0	0.0	PASS	
+24911	3p49GeV_H2	pileup_n_big_max_module_diff	module	0.0	0.0	0.0	0.0	PASS	
+24911	3p49GeV_H2	pileup_n_cut	module-sum	7520.0	7520.0	0.0	0.0	PASS	
+24911	3p49GeV_H2	pileup_n_cut_max_module_diff	module	0.0	0.0	0.0	0.0	PASS	
+24911	3p49GeV_H2	pileup_n_lone	module-sum	1256.0	1256.0	0.0	0.0	PASS	
+24911	3p49GeV_H2	pileup_n_lone_max_module_diff	module	0.0	0.0	0.0	0.0	PASS	
+24911	3p49GeV_H2	pileup_n_arr	module-sum	1503.0	1503.0	0.0	0.0	PASS	
+24911	3p49GeV_H2	pileup_n_arr_max_module_diff	module	0.0	0.0	0.0	0.0	PASS	
+24911	3p49GeV_H2	pileup_n_sat_nclip	module-sum	455.0	455.0	0.0	0.0	PASS	
+24911	3p49GeV_H2	pileup_n_sat_nclip_max_module_diff	module	0.0	0.0	0.0	0.0	PASS	
+24911	3p49GeV_H2	pileup_n_bad_fit	module-sum	840.0	840.0	0.0	0.0	PASS	
+24911	3p49GeV_H2	pileup_n_bad_fit_max_module_diff	module	0.0	0.0	0.0	0.0	PASS	
+24911	3p49GeV_H2	pileup_k_counts	module-sum	22544960.0	22544960.0	0.0	0.0	PASS	
+24911	3p49GeV_H2	pileup_k_counts_max_module_diff	module	0.0	0.0	0.0	0.0	PASS	
+24911	3p49GeV_H2	time_all_sig_core_ps	run	81.38869881700224	81.39	-0.001301182997764272	0.1	PASS	
+24911	3p49GeV_H2	time_all_mu_ps	run	3.8459401556693633	3.85	-0.004059844330636775	0.1	PASS	
+24911	3p49GeV_H2	time_all_n	run	531153.0	531153.0	0.0	0.0	PASS	
+24911	3p49GeV_H2	time_ep_sig_core_ps	run	75.092106407087	75.06	0.03210640708699941	0.1	PASS	
+24911	3p49GeV_H2	time_ep_mu_ps	run	0.1812934844027078	0.18	0.0012934844027077952	0.1	PASS	
+24911	3p49GeV_H2	time_ep_n	run	145108.0	144955.0	153.0	0.0	FAIL	e-p selection follows the energy chain: job report is single-run: BM RING_CALIB_BY_RT ('H',) ring calibration skipped (needs >= 2 runs, D13), local Table 21 pools the run type
+24911	3p49GeV_H2	rf_p_meas_ns	split 100	4.007710325918918	4.007710325918918	0.0	1e-06	PASS	
+24911	3p49GeV_H2	rf_p_meas_ns	split 200	4.007709292952547	4.007709292952547	0.0	1e-06	PASS	
+24911	3p49GeV_H2	rf_p_meas_ns	split 300	4.007709634828069	4.007709634828069	0.0	1e-06	PASS	
+24911	3p49GeV_H2	rf_p_meas_ns	split 400	4.007709438256522	4.007709438256522	0.0	1e-06	PASS	
+24911	3p49GeV_H2	rf_p_meas_ns	split 500	4.007709557581959	4.007709557581959	0.0	1e-06	PASS	
+24911	3p49GeV_H2	rf_p_meas_ns	split 600	4.007710963544686	4.007710963544686	0.0	1e-06	PASS	
+24911	3p49GeV_H2	rf_p_meas_ns	split 700	4.007710984547476	4.007710984547476	0.0	1e-06	PASS	
+24911	3p49GeV_H2	rf_p_meas_ns	split 800	4.007709812220295	4.007709812220295	0.0	1e-06	PASS	

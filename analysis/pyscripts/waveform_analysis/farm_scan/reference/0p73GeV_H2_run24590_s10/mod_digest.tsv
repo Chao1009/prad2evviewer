@@ -1,0 +1,70 @@
+# fs_header {"analysis_rt": "0p73GeV_H2", "code_versions": {"rf_time_dump.py": "47a73559da70", "waveform_analysis/cluster_time/ct_common.py": "45e3966fd462", "waveform_analysis/energy_resolution_benchmark.py": "a36a4dc427bf", "waveform_analysis/farm_scan/job/farm_job.sh": "541081f6dc5f", "waveform_analysis/farm_scan/job/farm_stage2.sh": "a0192d9df752", "waveform_analysis/farm_scan/job/fs_io.py": "ae67eacb1967", "waveform_analysis/farm_scan/job/job_env.sh": "e29b132a3236", "waveform_analysis/farm_scan/job/red_energy.py": "7fc1d35dd5f9", "waveform_analysis/farm_scan/job/red_pileup.py": "8991e94169b8", "waveform_analysis/farm_scan/job/red_time.py": "d81307674372", "waveform_analysis/farm_scan/job/reduce_run.py": "d30753b25a46", "waveform_analysis/farm_scan/job/stage2_report.py": "571a2275800d", "waveform_analysis/pileup_analysis/exotic_events/exotic_p10_yield_impact.py": "ad2ef48e2688", "waveform_analysis/pileup_analysis/exotic_events/exotic_p12_rates_vs_energy.py": "31976f35e6c2", "waveform_analysis/pileup_analysis/exotic_events/exotic_p4_module_rates.py": "f6629573be66", "waveform_analysis/pileup_analysis/exotic_events/exotic_p7_cluster_level.py": "fdf798f435d6", "waveform_analysis/pileup_analysis/pileup_rates.py": "1bf1d95e4e68", "waveform_analysis/timing_states/ts_common.py": "247312d8a1dd"}, "created": "2026-12-20T05:32:53Z", "git_dirty": true, "git_hash": "da575ed39fced6ed3355f840943ede5774779016", "host": "ANLUDQ4HQH6W1V", "n_s": 1, "numpy": "2.4.6", "python": "3.13.13", "rt": "0p73GeV_H2", "run": 24590, "runlist_name": "good_runs_0p73GeV_H2_20261219.txt", "runlist_sha256": "fcf1f2d072592b1edb21717a221a20144e998cb3a96ff19ec9783d4eb7c71ecd", "schema": 1, "scipy": "1.18.0", "splits": [10], "tag": "smoke"}
+file	key	dtype	shape	sum	min	max	sha1
+energy_mod.npz	edges_mod	float64	36	-1026.9036	-228.20079999999996	171.15059999999997	c5998a1a98548e54b297910f0a55b3cd1a9741b4
+energy_mod.npz	edges_pool	float64	47	96.46844000000979	-260.3784	264.4834400000004	936b707dc33267ffecbb320c21dbb86431b7b474
+energy_mod.npz	ep_mod	float64	1152	836632.5302542399	725.1570716886548	726.8362327089944	bccfaa6b1fe19a98bdcfad6ece4149e7d6aa897d
+energy_mod.npz	hist_mod	int64	1152x35	47774	0.0	161.0	e3c1befb52f37ae937de290057da1b1d2f173c61
+energy_mod.npz	hist_mod_oos	int64	1152x35	0	0.0	0.0	d8dc9b102ef6f2b68b1e2b7e26b3d58ed30edb69
+energy_mod.npz	hist_pool	int64	46	24746	0.0	2206.0	ae9d662a2af627798dcc62ba4464e0926bd90437
+energy_mod.npz	hist_pool_oos	int64	46	0	0.0	0.0	5b0e81749184b77c752a38f7ebfe8e9b007a1134
+energy_mod.npz	kE	float64		0.325473	0.325473	0.325473	e57f300ca353b2f8565831557b76a4ac2c3b91eb
+energy_mod.npz	kS	float64		0.570502	0.570502	0.570502	116bfc83512c505f15b396468dd6c46f93d3f5a5
+energy_mod.npz	modules	<U5	1152				701372ccbe150e30e15e6a7a3b3c613804a23043
+energy_mod.npz	n_pool	int64		61814	61814.0	61814.0	a151e91464c5ec65db83effbcd45cb94b4a8ade6
+energy_mod.npz	n_pool_mod	int64	1152	61814	0.0	2433.0	d38e949302c747d0102260b3511de85072ca5ba3
+energy_mod.npz	over_mod	int64	1152	6	0.0	1.0	65a3e149ef6de7808a1ec2e94de5a131b9fa456e
+energy_mod.npz	over_mod_oos	int64	1152	0	0.0	0.0	bc4466467455454fc43a214aa693963caf12139b
+energy_mod.npz	under_mod	int64	1152	14034	0.0	633.0	67fe56be189c3a3f449ff5e8d57760d157f5d5ff
+energy_mod.npz	under_mod_oos	int64	1152	0	0.0	0.0	bc4466467455454fc43a214aa693963caf12139b
+pileup_mod.npz	b_ref_n	int64	1152	730	0.0	1.0	faf81ca9b846e153fc5b8f5c0d7e8c9ad0c3f58f
+pileup_mod.npz	b_ref_sum	float64	1152	116931.0	0.0	225.0	017f6e54a6db12bffb0999481544e26a9613e6c3
+pileup_mod.npz	core_h_chi2	int64	1000	1271194	0.0	8294.0	e2a696cd932afd9e9a5280b8fa5b7446b0dc6359
+pileup_mod.npz	core_h_db	int64	4000	1250964	0.0	29900.0	c073a93a435e04d9beb03b556a29ca5fc97ed105
+pileup_mod.npz	core_h_tail	int64	4000	1269279	0.0	13142.0	59307fa20047e8994cc3733e2f31b9fb940464e8
+pileup_mod.npz	core_h_w50	int64	1200	1271194	0.0	34677.0	3a47f2c4a2b79f3c1aa1574cc3b03737991f7866
+pileup_mod.npz	core_n	int64	1	1271194	1271194.0	1271194.0	9095838ddea8bc6c74ffab446138267db73ac7ab
+pileup_mod.npz	dead_splits	int64	1152	4	0.0	1.0	967a1dc1a04cfe03c093cda9c001bc3d9268e42e
+pileup_mod.npz	f1	int64	1152	339	0.0	18.0	9b85633b529a9ab5b5e17723442c517f937ea2be
+pileup_mod.npz	f2	int64	1152	11	0.0	9.0	181956a54f8899f7886bf95fda39b37fef7aae1e
+pileup_mod.npz	f3	int64	1152	244	0.0	21.0	d6f0b89022b1e027658d4dcdb12d0352888b11d6
+pileup_mod.npz	f4	int64	1152	1	0.0	1.0	a3a92a9d9839efb29fa48b070f52ed2012db9774
+pileup_mod.npz	f5	int64	1152	1	0.0	1.0	a3a92a9d9839efb29fa48b070f52ed2012db9774
+pileup_mod.npz	k_counts	int64	1152x7	1300663	0.0	26901.0	a5a4e6af871bc706a4a58c29278eea22863362bc
+pileup_mod.npz	modules	<U5	1152				701372ccbe150e30e15e6a7a3b3c613804a23043
+pileup_mod.npz	n_arr	int64	1152	0	0.0	0.0	bc4466467455454fc43a214aa693963caf12139b
+pileup_mod.npz	n_bad	int64	1152	72	0.0	6.0	26d167478da25a4441e714cbd4c190694b03d919
+pileup_mod.npz	n_bad_fit	int64	1152	31	0.0	3.0	f95673d566e944bd1419af42efc82e1b9f5f826e
+pileup_mod.npz	n_big	int64	1152	358599	0.0	14784.0	c70ac71c4279e013a08f245702a1f88d505967ad
+pileup_mod.npz	n_cut	int64	1152	3169	0.0	145.0	f72d0a6a4b43b53e7bd080caf92c20365ddaeb07
+pileup_mod.npz	n_digit	int64	1152	1399504	0.0	29683.0	5d2e5ac6740aabc1c358dea65afc95e999fdce1e
+pileup_mod.npz	n_keep_veto	int64	1152	1300532	0.0	27877.0	42d248f8440df84e4aab6a666887065b19713e04
+pileup_mod.npz	n_kept	int64	1152	1300663	0.0	27881.0	f398e3d3e1ce92e8482e461eb1117ffe2c183a2c
+pileup_mod.npz	n_lone	int64	1152	99	0.0	23.0	dc20a15d1a56d501847d0cd234270254bb28913d
+pileup_mod.npz	n_pass	int64	1	197569	197569.0	197569.0	4afc84c7858e1d7bddc7a70df45cfb6a3a0223de
+pileup_mod.npz	n_ref_wf	int64	1152	155087	0.0	3005.0	a6bb6c49aae1678bbaf9ccaec4c1aec51fc99dd3
+pileup_mod.npz	n_sat_nclip	int64	1152	1	0.0	1.0	a3a92a9d9839efb29fa48b070f52ed2012db9774
+pileup_mod.npz	n_trunc	int64	1152	6808	0.0	128.0	64652c33e8e43ef90448f4971f560ce06166dbda
+pileup_mod.npz	sig_ref_n	int64	1152	730	0.0	1.0	faf81ca9b846e153fc5b8f5c0d7e8c9ad0c3f58f
+pileup_mod.npz	sig_ref_sum	float64	1152	446.0	0.0	1.0	dd59da6a43a30c9fd6ff6e05c73dafcb22a34fd7
+pileup_mod.npz	sl_cut	int64	1152x10	3169	0.0	107.0	c7361fef775bc7eff0a25a8d56e045bb2d4d80fd
+pileup_mod.npz	sl_f1	int64	1152x10	339	0.0	12.0	9cca56a48aac15f52817518d6f154ccaacd249ce
+pileup_mod.npz	sl_f2	int64	1152x10	11	0.0	5.0	18b0a3a6ce1dd88df93eaf60410bb3049ce8f6c7
+pileup_mod.npz	sl_f3	int64	1152x10	244	0.0	10.0	238b48bf29c765df5f285fa5b3ecb4eb473790f6
+pileup_mod.npz	sl_f4	int64	1152x10	1	0.0	1.0	59419e6fbd108b30eba88f42dae92dff96965359
+pileup_mod.npz	sl_f5	int64	1152x10	1	0.0	1.0	d485ac8c2e1f18eedf77d70b43095861af26bf6a
+pileup_mod.npz	sl_k2	int64	1152x10	23027	0.0	691.0	dbdb9942d1154658d704e389109760938b47bd88
+pileup_mod.npz	sl_kept	int64	1152x10	1277315	0.0	13743.0	0625fdaaad06fdef0acad1ddeb095909efc9f926
+pileup_mod.npz	sl_nclip	int64	1152x10	2	0.0	1.0	7f751d87d25750e039f2323ced44321d23beef1e
+pileup_mod.npz	sl_ntrunc	int64	1152x10	6659	0.0	108.0	41ef13710b0592057447a9941bdac1233b64d540
+pileup_mod.npz	slice_edges	float64	11	inf	10.0	inf	981696a55b2b40d3dd7dcb5fe3b522e7e6df67b4
+time_mod.npz	cos_all	float64	1152	-155952.84178928338	-9238.643755296345	0.0	5257da93be38a314776d457c5a544f51790f2a28
+time_mod.npz	cos_ep	float64	1152	-3647.06855744788	-463.73304744163534	0.0	35cfb60e44f9580a81459ebf1b266880da8e23d6
+time_mod.npz	edges	float64	401	2.842170943040401e-14	-2.0	2.0	4153fb99a82e4e903a973e9c49661a2531661568
+time_mod.npz	hist_all	int32	1152x400	164601	0.0	287.0	ab7f61d5b280be9daf4dff4c970e78ca9a63d682
+time_mod.npz	hist_ep	int32	1152x400	3872	0.0	24.0	edfe9672cf7c77ca346e36220d5fb9abfd9f8b13
+time_mod.npz	modules	<U5	1152				701372ccbe150e30e15e6a7a3b3c613804a23043
+time_mod.npz	n_all	int64	1152	164608	0.0	9531.0	f94b40074efb7536af41df5da5d628cb65c02938
+time_mod.npz	n_ep	int64	1152	3872	0.0	494.0	deae6fe55add743db4c63e110ea0abea2a2332af
+time_mod.npz	p_meas	float64		4.00771	4.00771	4.00771	f4cfe74020f216fd4a0ddfbfc1f4807a2006a20e
+time_mod.npz	sin_all	float64	1152	-29234.757804322646	-2017.3869874551606	7.4566165801016435	d3c72c415dbf87337bba9237cfe97a73f7dd45c6
+time_mod.npz	sin_ep	float64	1152	-927.8798183830756	-134.53904425183603	0.0	4a313b831780eaf64e06f37cb4b615718ba5868f

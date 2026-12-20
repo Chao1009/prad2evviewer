@@ -1,0 +1,7 @@
+# copy to farm_env.sh (same directory) and edit; sourced by job_env.sh after farm_config.sh.  Every line is optional.
+# swif2 jobs inherit no environment, so the venv and the prad2py bindings are named here.
+#export PRAD2_ROOT=/w/hallb-scshelf2102/prad/jz/prad2evviewer
+#export PRAD2_BINDINGS=$PRAD2_ROOT/build/python          # directory with prad2py*.so built for the Python below
+#export PYTHON=python3
+#export FS_PY_SETUP='source /w/hallb-scshelf2102/prad/jz/farm_scan_env/bin/activate'
+#export FS_VOLATILE=/volatile/hallb-scshelf2102/prad/jyzhou/farm_scan

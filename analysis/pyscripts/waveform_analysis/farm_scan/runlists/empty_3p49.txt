@@ -1,0 +1,45 @@
+# source: PRad2_overview_024000_025100_3.5GeV_combined.xls, rcdb_runs_prad2_20261117.tsv
+# date: 20261219
+# rule: type B empty hydrogen cell (overview 'type' == 'type B (Empty Cell)' and RCDB target == 'Empty Cell'; 'Empty Cell & Chamber' (type C), plain 'type B' and the beam-off entry are not used), run_length >= 10 min, not 24937; runs <= 24512 tagged old_window
+# rt: empty_3p49
+# sha256: 00f9b1f6c4f801675f753e3a13148835b20b63f8663002422df2da0f47ed574d  PRad2_overview_024000_025100_3.5GeV_combined.xls
+# sha256: 5bc0230c18233d1c3866624df4acff6bb503ec52bbb4b5abfeee30af8036ff32  rcdb_runs_prad2_20261117.tsv
+# note: no user list exists for 3.49 GeV; same rule as h2_3p49.txt with the empty hydrogen cell
+# n_runs: 37
+24426	old_window
+24427	old_window
+24430	old_window
+24463	old_window
+24464	old_window
+24465	old_window
+24524
+24525
+24533
+24678
+24683
+24688
+24693
+24702
+24714
+24732
+24733
+24745
+24764
+24766
+24770
+24774
+24820
+24831
+24845
+24861
+24868
+24891
+24892
+24905
+24910
+24916
+24926
+24935
+24942
+24951
+24963

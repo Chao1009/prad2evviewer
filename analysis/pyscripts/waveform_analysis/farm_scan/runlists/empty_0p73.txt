@@ -1,0 +1,12 @@
+# source: Good_run_lists_728MeV_combined.xls
+# date: 20261219
+# rule: verbatim: block 'TYPE B - BASE' (empty cell; strict subset tagged strict)
+# rt: empty_0p73
+# sha256: 506f60009f94e5de1dc951b40b3229d8793e05f0330ba2ab3e8c2f42d50246e2  Good_run_lists_728MeV_combined.xls
+# n_runs: 6
+24592
+24628	strict
+24629	strict
+24634	strict
+24643	strict
+24650	strict

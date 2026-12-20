@@ -1,0 +1,5 @@
+# farm_scan: fetched farm outputs, local caches and partial files stay out of git (plan D7)
+out/
+local/cache/
+*.part
+.pytest_cache/

@@ -1,0 +1,187 @@
+# farm_scan: how to run, step by step
+
+Scans the good runs (0.73 / 2.24 / 3.49 GeV H2 and the empty-target runs) on the JLab ifarm with swif2, one job per run over
+N_s = 10 splits, and brings back small reductions that the Mac merges, fits and plots. Plan: `notes/plan_farm_scan_20261219.md`.
+`FS` below is `analysis/pyscripts/waveform_analysis/farm_scan` of your clone. Commands marked **(farm, untested)** could not be run
+from the Mac; every other command was run on the Mac on 2026-12-19.
+
+## 0. On the Mac: commit and push
+
+The job imports the analysis code of the clone, so everything it imports must be committed. Two directories it imports are still
+untracked: `waveform_analysis/cluster_time/` (ct_common.py) and `waveform_analysis/timing_states/` (ts_common.py).
+
+```bash
+cd ~/work/PRad/prad2evviewer
+git status --short analysis/pyscripts/waveform_analysis/{farm_scan,cluster_time,timing_states}
+git add analysis/pyscripts/waveform_analysis/farm_scan analysis/pyscripts/waveform_analysis/cluster_time/*.py \
+        analysis/pyscripts/waveform_analysis/timing_states/*.py
+git commit -m "farm_scan: ifarm scan of the good runs"
+git push origin waveform_jz
+```
+
+The pulse-template banks are `*.npz` and gitignored, but the job needs them. Copy them once (about 125 MB; step 1 says where):
+`waveform_analysis/pulse_templates/{0p73GeV_H2,2p24GeV_H2,3p49GeV_H2}/templates_<rt>.npz`.
+
+## 1. On ifarm: clone, environment, config (farm, untested)
+
+```tcsh
+ssh scilogin ; ssh ifarm2401          # login shell is tcsh; run every script below with `bash ...`
+cd /w/hallb-scshelf2102/prad/jz
+git clone -b waveform_jz <your GitHub URL> prad2evviewer
+```
+
+From the Mac, copy the template banks into the clone (your usual JLab ssh route; nothing else goes this way):
+
+```bash
+cd ~/work/PRad/prad2evviewer/analysis/pyscripts/waveform_analysis/pulse_templates
+rsync -avR 0p73GeV_H2/templates_0p73GeV_H2.npz 2p24GeV_H2/templates_2p24GeV_H2.npz 3p49GeV_H2/templates_3p49GeV_H2.npz \
+  <user>@<ifarm host>:/w/hallb-scshelf2102/prad/jz/prad2evviewer/analysis/pyscripts/waveform_analysis/pulse_templates/
+```
+
+Then on ifarm build the venv and the decoder bindings (about 10 min); the last line prints the `FS_PY_SETUP` value:
+
+```tcsh
+cd /w/hallb-scshelf2102/prad/jz/prad2evviewer/analysis/pyscripts/waveform_analysis/farm_scan
+bash env/setup_ifarm.sh               # venv /w/hallb-scshelf2102/prad/jz/farm_scan_env, prad2py in <clone>/build/python
+```
+
+Edit `FS/farm_config.sh`; only these keys, everything else has a default:
+
+| key | example | how to find it |
+|---|---|---|
+| `FS_ACCOUNT` | `hallb` (likely; not verified) | `sacctmgr show assoc user=$USER format=account,partition` |
+| `FS_PARTITION` | `production` (guess) | same command, or `sinfo -s` |
+| `FS_VOLATILE` | `/volatile/hallb/jyzhou/farm_scan` | `ls /volatile` for the group directory |
+| `FS_PY_SETUP` | `source /w/hallb-scshelf2102/prad/jz/farm_scan_env/bin/activate` | printed by `setup_ifarm.sh` |
+| `FS_FETCH_HOST` | `jyzhou@ifarm2401` | only `submit/fetch_outputs.sh` uses it |
+
+Also confirm the swif2 option names once: `swif2 add-job -help` (the generator uses `-account -partition -cores -ram -disk -time -name
+-stdout -stderr -input <name> mss:<path>`). Until all keys are set, the generator and the submit scripts refuse to submit.
+
+## 2. Smoke test (farm, untested)
+
+One split (run 24590, split 00010) through the whole job, then checked against the Mac reference in `FS/reference/`:
+
+```tcsh
+bash smoke_test.sh                    # fetches the split with jcache; or: bash smoke_test.sh --evio-dir <dir holding the file>
+```
+
+Pass = the last line reads `PASS`, the exit code is 0: integer histograms and counters identical, res_cb within 1e-6,
+sigma_core within 0.1 ps. On the Mac the job took 15 min for this split (PR scan 533 s, BM scan 341 s, report 32 s, reductions 14 s).
+A FAIL lists the differing items; do not submit before it passes (see the troubleshooting table).
+
+## 3. Dry run for one energy
+
+```bash
+python3 submit/make_workflow.py --rt 2p24GeV_H2 --dry-run          # farm: lists /mss itself
+python3 submit/make_workflow.py --rt 2p24GeV_H2 --runs 25257 --listing-file <file of evio names> --out-dir /tmp/gen --dry-run   # tested on the Mac
+```
+
+It prints `swif2_2p24GeV_H2_<tag>.sh` and writes `jobs_2p24GeV_H2_<tag>.tsv` (run, splits available, chosen splits, /mss paths) under
+`submit/generated/<tag>/`. Check: one `swif2 add-job` line per run of the list, ten `-input` pairs per line (fewer only for runs with
+fewer splits), the account and partition you set, logs under `<FS_VOLATILE>/<tag>/work/logs/`.
+
+## 4. Submit one energy (farm, untested)
+
+```bash
+python3 submit/make_workflow.py --rt 2p24GeV_H2      # writes the script and runs it: swif2 create, add-job per run, run
+```
+
+Start with one energy (56 runs at 2.24 GeV). For a single test run add `--runs 25257`.
+
+## 5. Monitor and recover (farm, untested)
+
+```bash
+swif2 status -workflow farm_scan_2p24GeV_H2_pass1_20261219
+bash submit/status.sh 2p24GeV_H2 [--failed]      # summary of stage 1 and stage 2 workflows
+bash submit/missing.sh 2p24GeV_H2                # runs without out/<rt>/run_<run>/manifest.json; exit 0 when none
+bash submit/resubmit.sh retry 2p24GeV_H2         # swif2 retry-jobs for failed jobs
+bash submit/resubmit.sh missing 2p24GeV_H2       # new workflow ..._re<N> with only the missing runs
+```
+
+A job is complete when `manifest.json` exists; a rerun skips every finished step (scans, report, RF dumps), so retrying is cheap.
+The header's git_hash is the commit of the reduction; reused scans in `work/` may predate it.
+Job logs: `<FS_VOLATILE>/<tag>/work/logs/fs_<rt>_<run>.{out,err}` and `<FS_VOLATILE>/<tag>/work/<rt>/run_<run>/logs/`.
+
+## 6. Stage 2: run-type energy report (farm, untested)
+
+After stage 1 of a run type is complete (`missing.sh` empty), one job per chunk of 5 runs re-runs the energy report over all runs:
+
+```bash
+python3 submit/make_workflow.py --rt 2p24GeV_H2 --stage 2 --dry-run   # check, then without --dry-run
+```
+
+Outputs: `out/<rt>/report_<K>/{energy_mod.npz, energy_run.tsv, manifest.json}`. These are the Table 21 numbers: on the Mac,
+stage 2 over the local runs reproduced the v3 Table 21 split rows exactly (2.24 GeV, 5 runs; 3.49 GeV, 2 runs; 0.73 GeV, 2 runs).
+The stage-1 per-run rows agree with them at 0.73 GeV only: at 2.24 and 3.49 GeV the one-run report skips the H/M ring calibration
+and its pool sigma_E/E is higher by about 0.03 percentage points (25257: 1.774 vs 1.744 %; 24911: 1.492 vs 1.466 %). Quote stage 2.
+Stage-2 rows depend on which runs share a chunk (the ring solve combines them).
+
+`--chain v4` (stage 2 only; the stage-1 jobs and the default stay v3): `python3 job/stage2_report.py ... --chain v4` (or `farm_stage2.sh ... --chain v4`)
+re-runs the report with the v4 constants of `energy_resolution/v4` (`CHAIN="v4"`, `NONLIN_TABLE`, and `LMS_CORR=True` at 2.24 GeV H2 when every run has an
+LMS file; `--nonlin-table`, `--no-lms`) into `report_<K>_v4` beside `report_<K>`. It changes only the stage-2 energy rows (res_cb, mu_ep, per-module
+fits); the job rows, exotic, pile-up and timing are untouched. Ta run types are always v3 (user decision): `--chain v4` on a Ta run type writes the
+plain v3 `report_<K>`. Run one chunk per process (as `farm_stage2.sh` does): BM keeps state between run types in one process. The chunk header records `chain`, `chain_effective` and `chain_sets`.
+
+## 7. Fetch out/ to the Mac
+
+Only `out/` comes back (about 0.3 MB per run); evio and `work/` (about 0.8 GB per run of hit-level files) stay on /volatile.
+
+```bash
+bash submit/fetch_outputs.sh       # on the Mac: prints the two rsync commands (dry run -n first), you run them
+# rsync -av --partial --exclude='*.part' <FS_FETCH_HOST>:<FS_VOLATILE>/pass1_20261219/out/ FS/out/pass1_20261219/
+bash submit/missing.sh 2p24GeV_H2 FS/out/pass1_20261219            # on the Mac copy
+```
+
+## 8. Merge, fit, rates, plots on the Mac (tested)
+
+```bash
+cd ~/work/PRad/prad2evviewer/analysis/pyscripts && source setup_env.sh
+O=waveform_analysis/farm_scan/out/pass1_20261219
+D=waveform_analysis/farm_scan            # final products; omit --out-dir for a scratch run into FS/local/cache/<tag>/
+for t in merge fit_energy fit_time rates plots; do python3 waveform_analysis/farm_scan/local/$t.py $O --out-dir $D || break; done
+```
+
+Add `--chain v4` to `fit_energy.py` to fit the `report_<K>_v4` chunks: products `farm_scan_<rt>_table21_v4_<date>.tsv` and `_energy_module_v4_`, tag `<tag>_v4`,
+a `chain` column (`v3` job rows, `v4` stage-2 rows, `v3 (Ta)` for the Ta run types), next to the v3 files. Check the v4 rows with
+`python3 local/compare_farm_local.py v4 [--make-stage2 SCAN_DIR --work-root W] --out-root O` (valid for one chunk holding every local run of the run type, as `--make-stage2` writes: split rows vs the BM v4 report, run-type mean +- SE vs
+`energy_resolution/v4/v4_calibration_20261219.tsv`; exit 1 on a mismatch).
+
+Per run type `<rt>` and date `<YYYYMMDD>`:
+`farm_scan_<rt>_table21_<date>.tsv` (sigma_E/E per run, out of sample, +- SE; rt row),
+`farm_scan_<rt>_energy_module_<date>.tsv` (Crystal Ball sigma/mu per module), `farm_scan_<rt>_time_run_<date>.tsv` and
+`_time_module_` (sigma_core per run and module, all and e-p), `farm_scan_<rt>_rates_run_<date>.tsv`, `_rates_module_`,
+`_rates_slice_` (exotic f1-f5 and pile-up rates with 68 % Wilson intervals, P12 slices, watch-list rows),
+`farm_scan_<rt>_modrun_slice_<date>.npz` (per module per run per slice counts) and `farm_scan_<rt>_<date>.pdf`.
+`merge.py` refuses a run type whose runs carry different git hashes or run-list hashes: all jobs of one pass must run from one commit.
+
+## 9. Empty-target run types
+
+`empty_0p73` (6 runs), `empty_2p24` (0 runs: the 2.2 GeV list marks no empty runs) and `empty_3p49` (31 runs, rule in the list
+header) are on by default and run the same job with the code path of the H2 run type of the same energy. Their exotic, pile-up,
+occupancy, pedestal and all-cluster time rows are normal; the e-p energy and e-p time rows carry `status = no_ep` or `sparse`.
+To drop them, remove them from `FS_RUN_TYPES` in `farm_config.sh`.
+
+## 10. Fallback when swif2 cannot stage from tape (farm, untested)
+
+```bash
+python3 submit/make_workflow.py --rt 2p24GeV_H2 --dry-run          # writes jobs_<rt>_<tag>.tsv
+bash submit/jcache_fallback.sh get 2p24GeV_H2                       # jcache get in batches of 100
+bash submit/jcache_fallback.sh check 2p24GeV_H2 --wait              # polls until every file is on /cache
+bash submit/jcache_fallback.sh submit 2p24GeV_H2                    # Slurm array, same job script, same outputs
+```
+
+## 11. Troubleshooting
+
+| symptom | cause | fix |
+|---|---|---|
+| `farm_config.sh: set these keys first: ...` | SET_ME keys | step 1 table |
+| `ModuleNotFoundError: prad2py` | bindings not built or `FS_PY_SETUP` wrong | rerun `bash env/setup_ifarm.sh`; check `<clone>/build/python` |
+| `ModuleNotFoundError: ct_common` / `ts_common` | cluster_time/ or timing_states/ not committed | step 0 |
+| error naming `templates_<rt>.npz` | template bank not copied (gitignored) | step 1 rsync |
+| job exit 1, `no manifest.json`, a split marked failed | truncated evio (decoder segfault, exit 139) or tape error | `resubmit.sh retry`; if it repeats, note the split from the job log and report it (no automatic split substitution) |
+| `merge.py` refuses: git hash differs | jobs ran from different commits | rerun the odd runs from the pass commit (finished scans are reused; only reductions rerun) |
+| swif2 rejects an option | option names unverified | `swif2 add-job -help`, edit `stage1_script` in `submit/make_workflow.py` |
+| job killed for memory or time | limits too low | raise `FS_RAM_<rt>` / `FS_TIME_<rt>` in `farm_config.sh`, `resubmit.sh retry` |
+| smoke test FAIL on float items only | different numpy/scipy build | check `env/requirements.txt` versions in the venv |
+| /volatile quota | about 0.8 GB per run in `work/` | the hit-level `work/` files may be removed after the outputs are fetched and checked |

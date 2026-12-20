@@ -1,0 +1,6 @@
+# farm_scan job environment, pinned to the Mac versions that produced the reference tables (plan D11, D12).
+# Needs Python >= 3.11 (setup_ifarm.sh picks python3.12 / python3.11; RHEL 9's default python3 is 3.9).
+numpy==2.4.6
+scipy==1.18.0
+matplotlib==3.11.0
+pytest==9.1.1

@@ -1,0 +1,6 @@
+# source: 2.2GeV_Long_good_run_list.xls
+# date: 20261219
+# rule: the 2.2 GeV list marks no empty-cell run (single column of good H2 runs): empty list
+# rt: empty_2p24
+# sha256: e77ec0118851ed1ba3eb942c485389e1ae0f6bd847f1c3e1dfc072baadf94d9e  2.2GeV_Long_good_run_list.xls
+# n_runs: 0
