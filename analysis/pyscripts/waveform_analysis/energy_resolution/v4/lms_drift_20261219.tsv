@@ -1,0 +1,10 @@
+# LMS within-run drift of the energy multiplier F (lms_corr.py drift, 20261219)
+# inputs: /Users/L00338853/work/PRad/prad2evviewer/database/gain_factor/gain_correction/prad_<run>_gain_corr.root (gain_W, LMS12 averaged), PbWO4 W modules listed in SCAN run_<run>.npz mod_pwo4
+# drift = per-module std over valid batches of F (percent); quad = sqrt(s^2+d^2)-s with s=1.746 %, d = median or p99 drift;
+# zero_frac = fraction of (batch, W module) entries whose ref-averaged gain_W is 0 (failed fit), Wilson 68 %
+run	n_batches	n_modules	drift_med_pct	drift_p90_pct	drift_p99_pct	zero_frac	zero_lo	zero_hi	quad_med_pct	quad_p99_pct
+25228	10	1151	0.0600	0.0839	0.1304	0.0009	0.0006	0.0012	0.00103	0.00486
+25257	16	1151	0.0869	0.1137	0.1764	0.0009	0.0007	0.0011	0.00216	0.00888
+25260	15	1151	0.0750	0.0980	0.1426	0.0009	0.0007	0.0011	0.00161	0.00581
+25299	15	1151	0.0726	0.0961	0.1339	0.0009	0.0007	0.0011	0.00151	0.00513
+25320	9	1151	0.0772	0.1005	0.1570	0.0009	0.0006	0.0012	0.00171	0.00705

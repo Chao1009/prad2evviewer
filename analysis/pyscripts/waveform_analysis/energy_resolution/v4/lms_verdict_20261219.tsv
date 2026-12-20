@@ -1,0 +1,6 @@
+# D7 verdict rows (lms_corr.py verdict): LMS minus v3, paired per (run, split), path g16 variant all, columns res_cb_oos / mu_ep_oos
+# accept if dsig <= 0 within SE (dsig <= SE) and |dmu| <= 2 SE; se = sd/sqrt(n) of paired differences
+kind	n_pairs	dsig_oos	dsig_se	dmu_oos	dmu_se	accept
+even_odd_cross_fit	42	-0.00249	0.00150	0.00169	0.01025	yes
+batch_split	42	-0.00034	0.00152	0.00324	0.01241	yes
+# note (lead, 2026-12-19): batch_split halves are lopsided per run (even/odd splits: 25228 6/5, 25257 6/1, 25260 1/7, 25299 1/7, 25320 5/3), so its SE is weaker than the even/odd cross fit

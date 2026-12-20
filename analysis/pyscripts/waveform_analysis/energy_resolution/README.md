@@ -67,6 +67,13 @@ kE = E_beam / 2239.51, kS = sqrt(kE).  All settings are named constants at the t
 the position correction are fitted on the splits they are applied to (in-sample, as in the old chain); with `OUT_OF_SAMPLE` (default True) the
 default arm for legacy and every gate is also evaluated with corrections fitted on the other half of the splits (columns `*_oos`).
 
+v4 chain (opt-in, 2026-12-19, `notes/plan_v4_calibration_20261219.md`; recipe and results in `v4/README.md`).  Every default
+reproduces v3 (`v4/check_v4.sh`).  `--set` switches (values are Python literals): `CHAIN="v4"` with `NONLIN_TABLE="<json>"`
+(per-ring nonlinearity R_r(E) of `v4/fit_nonlin.py`, applied after gains and position correction, anchored at the ring's elastic
+energy, never in a training pool), `LMS_CORR=True` (`LMS_DIR`; LMS batch factor on the member energies, `v4/lms_corr.py`),
+`GAIN_PERIODS=((run, ...), ...)` (one gain solve per group of runs), `OOS_HALF="lms_batch"` (cross-fit halves by LMS batch parity).
+`--calib moller` accepts `CHAIN` / `NONLIN_TABLE` only (anchor: the Moller sample's mean predicted energy).
+
 ## Outputs (`<run type>/`)
 
 - `splits.tsv`: one row per run, split, path and variant (`all`, `nopu` = pile-up-flagged clusters removed) of the default arm:

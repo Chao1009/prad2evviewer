@@ -24,6 +24,10 @@ Algorithm
   Moller rejection and non-linearity default off (switches).  OUT_OF_SAMPLE: the default arm is also
   evaluated (legacy and every gate) with gains and position correction fitted on the other half of the splits (even/odd ordinal within a
   run), columns *_oos.  Position-correction setting per run type: PC_SETTING.
+v4 chain (opt-in, notes/plan_v4_calibration_20261219.md; every default reproduces v3): CHAIN="v4" with NONLIN_TABLE (per-ring
+  nonlinearity of energy_resolution/v4/fit_nonlin.py, applied after gains and position correction, anchored at the ring's elastic
+  energy, never in a training pool); LMS_CORR (LMS batch factor on the member energies, energy_resolution/v4/lms_corr.py);
+  GAIN_PERIODS (runs whose gain solve pools their clusters); OOS_HALF="lms_batch" (cross-fit halves by LMS batch parity).
 Standalone: numpy, scipy, matplotlib, prad2py; database from $PRAD2_DATABASE_DIR (source setup_env.sh).  Recipe and outputs:
 waveform_analysis/energy_resolution/README.md.
 """
@@ -250,7 +254,8 @@ AMP_SCALE = ""                         # report side, ENERGY_DEF != "integral": 
 OVERRIDABLE = ("PEAK_COLUMNS", "PEAK_SEARCH_NS", "PEAK_CFD_FRAC", "ENERGY_DEF", "TIME_DEF", "TIME_OFFSETS_FILE", "AMP_SCALE", "PC_EXTRA_BY_RT", "PC_EXTRA_ANCHOR", "PC_EXTRA_CORE_K", "ASYM_WINDOW", "TIME_OFFSETS", "CONTROL_GATE", "LOG_WEIGHT_BY_RT", "EXCLUDE_RUNS", "EVAL_REGIONS", "T_LG_STUDY", "TWO_PEAK_WITH_REJECT", "CLUSTER_SET", "MOLLER_BEAM_OFFSET", "MOLLER_PAIRS", "SECONDARY_DUMP", "SECONDARY_RULE", "PHASE_STUDY", "PHASE_RESID",
                "PC_EXTRA", "PHASE_CORR", "MOLLER_REJECT", "NONLINEAR", "MIN_SEP_NS", "R_MODEL",
                "GAIN_MODE", "GAIN_SEED_STEP", "GAIN_FIXED_WINDOWS", "GAIN_MIN_SEED_FRAC", "GAIN_WIN_LO_NSIGMA", "GAIN_SEED_FRAC", "GAIN_FREE_FRAC", "GAIN_MAX_ITER", "GAIN_N_REFIT", "PC_SETTING", "TRAIN_REGIONS", "TRAIN_PC_REGIONS", "GAIN_COMBINE_RUNS", "GAIN_FREEZE_POOL", "GAIN_REGION_SCOPE", "GAIN_RING_PRIOR_X", "GAIN_COMBINE_LOO", "THR_DUMP", "BELOW_THR",
-               "BELOW_THR_BY_RT", "PHASE_RESID_BY_RT", "RING_CALIB_BY_RT", "EXOTIC_HOOK")   # constants that --set may replace
+               "BELOW_THR_BY_RT", "PHASE_RESID_BY_RT", "RING_CALIB_BY_RT", "EXOTIC_HOOK",
+               "CHAIN", "NONLIN_TABLE", "LMS_CORR", "LMS_DIR", "GAIN_PERIODS", "OOS_HALF")   # constants that --set may replace
 # P7 training beyond the pool (improvement/P7_beyond_pool.md); defaults = control (pool-only training)
 TRAIN_REGIONS = ()                     # P7: regions (names from REGION_NAMES: "H", "M", "O", "T") whose legacy clusters join the pool in the gain-solve (and, with TRAIN_PC_REGIONS, own-polynomial) training sample; needs EVAL_REGIONS.  The global elastic scale (mu_global, sigma_glob, <E'>) and the position map and shape factor stay fitted on the pool clusters; a region seed module is selected, windowed and solved like a pool module.  () = pool only
 TRAIN_PC_REGIONS = False               # P7: with TRAIN_REGIONS, the position correction (map, own polynomials of the modules with >= PC_SETTING[rt][1] clusters) and the shape factor are also fitted on the training regions' clusters; without GAIN_REGION_SCOPE this changes the pool's correction too
@@ -259,6 +264,14 @@ GAIN_FREEZE_POOL = False               # P7 (negative, kept to reproduce the frH
 GAIN_REGION_SCOPE = False              # P7: with TRAIN_REGIONS, the pool + region calibration is applied only to clusters seeded there (pool rows = control); region solve tables in <out>/ring/
 GAIN_RING_PRIOR_X = 1.0                # P7: with TRAIN_REGIONS, the gain prior strength lambda of those regions' modules is multiplied by this (> 1 pulls the sparse outer modules harder to g0)
 GAIN_COMBINE_LOO = False               # P7: with GAIN_COMBINE_RUNS, the region-module gains of run r come from the solve of the other runs only (leave one run out; in the report's main fit, not in the even / odd halves), so the in-sample columns of the training regions are run-level held out
+# v4 calibration chain (2026-12-19; notes/plan_v4_calibration_20261219.md; energy_resolution/v4/README.md).  Every default reproduces v3
+V4_DIR = HERE / "energy_resolution" / "v4"
+CHAIN = "v3"                           # "v3" | "v4": v4 multiplies the arm energy (gains and position correction on) by R_r(E_ep) / R_r(E), NONLIN_TABLE's per-ring term
+NONLIN_TABLE = ""                      # v4: JSON of energy_resolution/v4/fit_nonlin.py (relative: under V4_DIR); required with CHAIN "v4"
+LMS_CORR = False                       # v4 (V2): member energies times the LMS batch factor of lms_corr.py (event number -> batch), before every correction, both passes
+LMS_DIR = str(PYDIR.parent.parent / "database" / "gain_factor" / "gain_correction")   # LMS gain-correction ROOT files (prad_<run>_gain_corr.root)
+GAIN_PERIODS = ()                      # v4 (V3): tuples of runs; the gain solve of a run in one uses the clusters of all its runs (one gain set per group); other runs per run
+OOS_HALF = "ordinal"                   # cross-fit halves: "ordinal" (split ordinal within its run, v3) or "lms_batch" (parity of the LMS batch of the split's median event; ordinal for a run without LMS file)
 OVERRIDES = "none"                     # the --set assignments of this run, in command-line order
 
 
@@ -2106,6 +2119,46 @@ def nl_view(pool, nonlinear):
     return pool | {"me": objects([w * f for w, f in zip(pool["me"], pool["e"] / pool["er"])])}
 
 
+_V4 = {}                               # v4 lazy state: "nl" (loaded NONLIN_TABLE), "lms" (lms_corr module)
+
+
+def nonlin_load(path):
+    """NONLIN_TABLE JSON -> {"E0": MeV, "par": {region code: (a, b)}} (rings named by REGION_NAMES), None for an empty path."""
+    if not path:
+        return None
+    f = Path(path) if Path(path).is_absolute() else V4_DIR / path
+    d = json.loads(f.read_text())
+    return dict(E0=float(d["E0"]), par={REGION_NAMES.index(k): (float(v[0]), float(v[1])) for k, v in d["rings"].items() if k in REGION_NAMES})
+
+
+def nonlin_table():
+    if "nl" not in _V4:
+        if not NONLIN_TABLE:
+            sys.exit('[ERROR] CHAIN="v4" needs --set NONLIN_TABLE=<energy_resolution/v4/nonlin_v4_<date>.json>')
+        _V4["nl"] = nonlin_load(NONLIN_TABLE)
+    return _V4["nl"]
+
+
+def nonlin_anchor(geo, mass):
+    """[len(REGION_NAMES)] elastic E' (MeV, energy loss included) at the median radius of each region's PbWO4 modules; NaN for an empty region."""
+    reg, r = module_regions(geo), np.hypot(geo["x"], geo["y"])
+    rk = np.array([np.median(r[reg == k]) if (reg == k).any() else np.nan for k in range(len(REGION_NAMES))])
+    return e_elastic(theta_deg(rk, 0.0, geo["hz"]), geo["ebeam"], mass)
+
+
+def nonlin_factor(e, reg, anchor, nl):
+    """v4 factor R_r(E_ep,r) / R_r(E), R_r(E) = 1 + a u + b u^2, u = ln(E / E0), per cluster energy e and seed region code reg; 1 for lead
+    glass (reg < 0), a region without parameters or anchor, and e <= 0."""
+    e, reg = np.asarray(e, dtype=np.float64), np.asarray(reg, dtype=np.int64)
+    f = np.ones(e.size)
+    R = lambda x, a, b: 1.0 + a * np.log(x / nl["E0"]) + b * np.log(x / nl["E0"]) ** 2   # noqa: E731
+    for k, (a, b) in nl["par"].items():
+        s = (reg == k) & (e > 0)
+        if s.any() and np.isfinite(anchor[k]):
+            f[s] = R(anchor[k], a, b) / R(e[s], a, b)
+    return f
+
+
 def apply_arm(pool, sw, corr, geo, mass, reject=True):
     """Pool with the arm's corrected energy: gains, then position correction (corr[sw] = (gains, correction)), then Moller rejection
     (not with reject False)."""
@@ -2129,6 +2182,9 @@ def apply_arm(pool, sw, corr, geo, mass, reject=True):
                 if sg is not None:
                     e2[par != k] = pool["e"][par != k] * sg["g"][pool["seed"][par != k].astype(np.int64)]
             pool = pool | {"e": e2}
+        if CHAIN == "v4":                              # v4 nonlinearity: evaluation only (the solve and the position correction never pass here)
+            reg = pool["reg"] if "reg" in pool else module_regions(geo)[pool["seed"].astype(np.int64)]
+            pool = pool | {"e": pool["e"] * nonlin_factor(pool["e"], reg, nonlin_anchor(geo, mass), nonlin_table())}
     return take(pool, ~moller_tag(pool, geo, mass)) if m and reject else pool
 
 
@@ -2179,7 +2235,22 @@ def corrections(workers, rt, res, out_root, out, write=True):
     combos = sorted({switches(a)[1:] for a in ARMS.values() if a[0]})                # (moller, nonlinear)
     solve = lambda ps: dict(zip(ps, workers.map(gains_job, [(p, geo, mass, kE, kS, TRAIN_REGIONS) for p in ps.values()])))   # noqa: E731
     train = {(0, n, r): nl_view(pools[r], n) for n in sorted({n for _, n in combos}) for r in runs}
-    sol = solve(train)                                                                # gains of the unrejected pools
+    if GAIN_PERIODS:                     # v4 (V3): a run's gains from the solve of its group's clusters; ecal back on the run's own pool
+        if any(m for m, _ in combos):
+            sys.exit("[ERROR] GAIN_PERIODS is not supported with MOLLER_REJECT")
+        grp = {r: tuple(q for q in runs if q in g_) for g_ in GAIN_PERIODS for r in g_ if r in runs}
+        sol = solve({k: cat([train[k[0], k[1], q] for q in grp.get(k[2], (k[2],))]) for k in train})
+        for k, g in sol.items():
+            p = train[k]
+            if GAIN_MODE == "seed":
+                g["ecal"] = p["e"] * g["g"][p["seed"].astype(np.int64)]
+            else:
+                cnt = np.array([x.size for x in p["mi"]], np.int64)
+                g["ecal"] = np.bincount(np.repeat(np.arange(cnt.size), cnt), weights=np.concatenate(p["me"]) * g["g"][np.concatenate(p["mi"]).astype(np.int64)], minlength=cnt.size)
+        if write:
+            print(f"[gains] {rt} GAIN_PERIODS: {sorted(set(grp.values()))} pooled", flush=True)
+    else:
+        sol = solve(train)                                                            # gains of the unrejected pools
     if any(m for m, _ in combos):
         rej = {(1, n, r): take(p, ~moller_tag(p | {"e": sol[0, n, r]["ecal"], "x": geo["x"][p["seed"].astype(int)], "y": geo["y"][p["seed"].astype(int)]}, geo, mass)) for (_, n, r), p in train.items()}
         train |= rej
@@ -2466,6 +2537,51 @@ def amp_hits(h, fn, geo):
     return h | {"h_e": np.where(keep, e, new).astype(h["h_e"].dtype)}, s, float(keep.mean()) if keep.size else 0.0
 
 
+def lms_module():
+    if "lms" not in _V4:
+        if str(V4_DIR) not in sys.path:
+            sys.path.insert(0, str(V4_DIR))
+        import lms_corr
+        _V4["lms"] = lms_corr
+    return _V4["lms"]
+
+
+def lms_apply(pools, run, evnum, geo):
+    """v4 LMS_CORR on clusters {path: clusters with ev, mi, me, e, er}: member energies times the factor of their module in the LMS batch
+    of the event (evnum: EVIO event number of each scan event); e and er scale with the member sum.  A run without LMS file is unchanged."""
+    lc = lms_module()
+    got = lc.factors_for(run, [str(x) for x in geo["name"]], LMS_DIR or None)
+    if got is None:
+        print(f"[WARN] LMS_CORR: no LMS file for run {run}, factor 1", flush=True)
+        return pools
+    starts, F = got
+    out = {}
+    for p, pl in pools.items():
+        if not pl["e"].size:
+            out[p] = pl
+            continue
+        b = lc.batch_index(starts, evnum[pl["ev"].astype(np.int64)].astype(np.int64))
+        me = objects([w * F[bi, m.astype(np.int64)] for w, m, bi in zip(pl["me"], pl["mi"], b.tolist())])
+        s0 = np.array([float(w.sum()) for w in pl["me"]])
+        k = np.where(s0 > 0, np.array([float(w.sum()) for w in me]) / np.where(s0 > 0, s0, 1.0), 1.0)
+        out[p] = pl | {"me": me, "e": pl["e"] * k, "er": pl["er"] * k}
+    return out
+
+
+def lms_halves(jobs, run_of):
+    """OOS_HALF "lms_batch": per (scan file, split) of jobs the parity of the LMS batch of the split's median event number, None for a run
+    without LMS file."""
+    lc, out, cache = lms_module(), [], {}
+    for fn, s in jobs:
+        if fn not in cache:
+            with np.load(fn, allow_pickle=False) as z:
+                cache[fn] = (z["ev_split"], z["ev_number"], lc.factors_for(run_of[fn], [], LMS_DIR or None))
+        evs, evn, got = cache[fn]
+        sel = evn[evs == s]
+        out.append(None if got is None or not sel.size else int(lc.batch_index(got[0], np.array([int(np.median(sel))]))[0]) % 2)
+    return out
+
+
 def split_job(job):
     """One split of one scan file.  corr None (first pass, legacy path only): the legacy pool with its members, input of the
     corrections.  Else corr = {switches: (gains of the run, position correction)}: the default arm for every path (variants all and
@@ -2501,6 +2617,8 @@ def split_job(job):
         base = below_thr(base, h, geo, rt, split_parity(z, fn, split))
     if EXOTIC_HOOK:                    # P9: veto / member corrections before every correction (both passes)
         base = exotic_apply(base, run, z["ev_number"], geo)
+    if LMS_CORR:                       # v4 (V2): LMS batch factor on the members before every correction (both passes)
+        base = lms_apply(base, run, z["ev_number"], geo)
     t_cl = time.monotonic() - t0
     full = base
     if EVAL_REGIONS:                   # the corrections, arms, spectra and the pool row run on the pool clusters as without it
@@ -2861,6 +2979,10 @@ def report(scan_dir, gates, out_root=OUT_ROOT):
         sys.exit("[ERROR] GAIN_REGION_SCOPE needs TRAIN_REGIONS and not GAIN_FREEZE_POOL")
     if PC_EXTRA == "auto":
         PC_EXTRA = PC_EXTRA_BY_RT.get(rt, "")
+    if CHAIN not in ("v3", "v4") or OOS_HALF not in ("ordinal", "lms_batch"):
+        sys.exit(f"[ERROR] CHAIN {CHAIN!r} (v3, v4) or OOS_HALF {OOS_HALF!r} (ordinal, lms_batch) not recognised")
+    if CHAIN == "v4":                    # v4 table loaded before the workers fork
+        print(f"[note] {rt}: CHAIN v4, NONLIN_TABLE {NONLIN_TABLE}, rings {sorted(REGION_NAMES[k] for k in nonlin_table()['par'])}", flush=True)
     gates = gates or [CONTROL_GATE[rt]]
     out = Path(out_root) / rt
     out.mkdir(parents=True, exist_ok=True)
@@ -2874,6 +2996,11 @@ def report(scan_dir, gates, out_root=OUT_ROOT):
             for fn, s in jobs:
                 by_run.setdefault(run_of[fn], []).append(s)
             half = [sorted(by_run[run_of[fn]]).index(s) % 2 for fn, s in jobs]
+            if OOS_HALF == "lms_batch":  # v4 (V2): halves by LMS batch parity (ordinal where the run has no LMS file); per-run counts logged
+                half = [h if lb is None else lb for h, lb in zip(half, lms_halves(jobs, run_of))]
+                for r_ in sorted(set(run_of.values())):
+                    hs = [h for (fn, _), h in zip(jobs, half) if run_of[fn] == r_]
+                    print(f"[note] OOS_HALF lms_batch run {r_}: {hs.count(0)} even / {hs.count(1)} odd splits", flush=True)
             fit = [calibrate(workers, rt, [x for x, h in zip(first, half) if h == k], Path(out_root), out, write=False)
                    if k in half else None for k in (0, 1)]
             oos = [per_run(f, run_of[fn]) if f and run_of[fn] in next(iter(f.values()))[0] else None

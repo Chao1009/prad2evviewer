@@ -1,0 +1,15 @@
+# energy_resolution_fit.py: best-gate res_cb_oos of 0p73GeV_H2, 2p24GeV_H2, 3p49GeV_H2 fitted per root; roots: v3 = waveform_analysis/energy_resolution/v4/cache/ref_v3; v4 = waveform_analysis/energy_resolution/v4/cache/v4
+set	model	a	a_err	b	b_err	c	c_err	chi2	dof
+v3	three-term	0.8907	0.04791	2.062	0.07018	1.336	0.07335	0	0
+v3	two-term	0.3295	0.05981	2.598	0.01802			84.43	1
+v4	three-term	0.9565	0.04278	1.974	0.06932	1.144	0.07774	0	0
+v4	two-term	0.6113	0.02861	2.413	0.0168			54.91	1
+set	run_type	E_GeV	res_cb_oos_pct	res_cb_oos_se_pct	gate
+v3	0p73GeV_H2	0.7289	3.16	0.01849	g20
+v3	2p24GeV_H2	2.24	1.746	0.004291	g16
+v3	3p49GeV_H2	3.485	1.47	0.007111	g16
+v3	2p24GeV_Ta_X17	2.24	1.987	0.02533	g4
+v4	0p73GeV_H2	0.7289	2.954	0.01608	g20
+v4	2p24GeV_H2	2.24	1.708	0.004088	g16
+v4	3p49GeV_H2	3.485	1.463	0.006944	g16
+v4	2p24GeV_Ta_X17	2.24	1.941	0.02505	g4

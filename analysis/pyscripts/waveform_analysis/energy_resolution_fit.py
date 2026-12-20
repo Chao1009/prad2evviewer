@@ -1,7 +1,10 @@
 #!/usr/bin/env python3
 """Fit R(E) = sigma_E/E = sqrt(a^2 + b^2/E + c^2/E^2) (a, b in %, c in % GeV) to the best-gate out-of-sample Crystal Ball
 resolution of three H2 run types; the tantalum X17 point is drawn only.  Reads energy_resolution/<run type>/summary.tsv, writes
-energy_resolution/resolution_fit.{pdf,png,tsv}.  Also fits the two-term R(E) = sqrt(a^2 + b^2/E) to the same points.  Usage: energy_resolution_fit.py [directory of energy_resolution]"""
+energy_resolution/resolution_fit.{pdf,png,tsv}.  Also fits the two-term R(E) = sqrt(a^2 + b^2/E) to the same points.  Usage: energy_resolution_fit.py [directory of energy_resolution]
+       energy_resolution_fit.py --root <report root> [--tag <label>] [--compare <root2> [--compare-tag <label2>]] [--out <dir>]
+  (plan_v4_calibration_20261219 D12): fits each root (v3 and v4 report roots), draws both on one figure and writes
+  <out>/resolution_fit_<tag>.{pdf,png,tsv} (out default: the first root; tag default: the first root's name), one TSV row per root and model."""
 import csv
 import json
 import os
@@ -46,7 +49,69 @@ def model2(E, a, b):
     return np.sqrt(a**2 + b**2 / E)
 
 
+def fit_root(root):
+    """Three- and two-term fits of one report root: dict(E, R, s, gate, q, err, q2, err2, chi2, dof2, x17)."""
+    E, R, s, gate = zip(*(point(root, rt, run) for rt, run in H2.items()))
+    q, cov = curve_fit(model, E, R, p0=[1, 1, 1], sigma=s, absolute_sigma=True, bounds=(0, np.inf), maxfev=20000)
+    q2, cov2 = curve_fit(model2, E, R, p0=[1, 1], sigma=s, absolute_sigma=True, bounds=(0, np.inf), maxfev=20000)
+    chi2 = float(np.sum(((np.asarray(R) - model2(np.asarray(E), *q2)) / np.asarray(s)) ** 2))
+    return dict(E=E, R=R, s=s, gate=gate, q=q, err=np.sqrt(np.diag(cov)), q2=q2, err2=np.sqrt(np.diag(cov2)), chi2=chi2,
+                dof2=len(E) - len(q2), x17=point(root, *X17))
+
+
+def compare_main(a):
+    """D12: --root, --tag, --compare, --compare-tag, --out."""
+    kw = {}
+    for opt in ("--root", "--tag", "--compare", "--compare-tag", "--out"):
+        if opt in a:
+            i = a.index(opt)
+            kw[opt] = a[i + 1]
+            del a[i:i + 2]
+    if a or "--root" not in kw:
+        sys.exit(__doc__)
+    sets = [(kw.get("--tag", Path(kw["--root"]).name), Path(kw["--root"]))]
+    if "--compare" in kw:
+        sets.append((kw.get("--compare-tag", Path(kw["--compare"]).name), Path(kw["--compare"])))
+    out = Path(kw.get("--out", sets[0][1]))
+    out.mkdir(parents=True, exist_ok=True)
+    stem = "resolution_fit_" + "_vs_".join(t for t, _ in sets)
+    fits = [(t, r, fit_root(r)) for t, r in sets]
+    with open(out / f"{stem}.tsv", "w") as f:
+        f.write(f"# energy_resolution_fit.py: best-gate res_cb_oos of {', '.join(H2)} fitted per root; roots: "
+                + "; ".join(f"{t} = {r}" for t, r, _ in fits) + "\n")
+        f.write("set\tmodel\ta\ta_err\tb\tb_err\tc\tc_err\tchi2\tdof\n")
+        for t, _, F in fits:
+            f.write("\t".join([t, "three-term"] + [f"{x:.4g}" for pair in zip(F["q"], F["err"]) for x in pair] + ["0", "0"]) + "\n")
+            f.write("\t".join([t, "two-term"] + [f"{x:.4g}" for pair in zip(F["q2"], F["err2"]) for x in pair] + ["", "", f"{F['chi2']:.4g}", str(F["dof2"])]) + "\n")
+        f.write("set\trun_type\tE_GeV\tres_cb_oos_pct\tres_cb_oos_se_pct\tgate\n")
+        for t, _, F in fits:
+            for rt, e, r, se, g in zip(list(H2) + [X17[0]], F["E"] + (F["x17"][0],), F["R"] + (F["x17"][1],), F["s"] + (F["x17"][2],), F["gate"] + (F["x17"][3],)):
+                f.write(f"{t}\t{rt}\t{e:.4g}\t{r:.4g}\t{se:.4g}\t{g}\n")
+    fig, ax = plt.subplots(figsize=(9, 7))
+    Eg = np.linspace(0.5, 3.8, 300)
+    lines = []
+    for k, (t, _, F) in enumerate(fits):
+        c, m = ("C0", "o") if k == 0 else ("C3", "s")
+        ax.plot(Eg, model2(Eg, *F["q2"]), color=c, ls="-" if k == 0 else "--", label=fr"{t}: $a\oplus b/\sqrt{{E}}$")
+        ax.errorbar(F["E"], F["R"], F["s"], color=c, marker=m, ms=6, ls="", capsize=4, elinewidth=1.5, label=f"{t}: hydrogen")
+        ax.errorbar(F["x17"][0] + 0.03 * k, F["x17"][1], F["x17"][2], color=c, marker="*", ms=12, mfc="none", ls="", capsize=4,
+                    label=f"{t}: 2.24 GeV X17, not fitted")
+        lines.append(f"{t}: a = ({F['q2'][0]:.2f} ± {F['err2'][0]:.2f}) %, b = ({F['q2'][1]:.2f} ± {F['err2'][1]:.2f}) % $\\sqrt{{\\mathrm{{GeV}}}}$, "
+                     f"$\\chi^2$/dof = {F['chi2']:.2f}/{F['dof2']}")
+    ax.text(0.97, 0.97, "two-term fits:\n" + "\n".join(lines), transform=ax.transAxes, ha="right", va="top", fontsize=11, bbox=dict(fc="white", ec="gray"))
+    ax.set_xlabel("beam energy (GeV)")
+    ax.set_ylabel(r"$\sigma_E/E$ (%)")
+    ax.set_ylim(0, 4.5)
+    ax.legend(loc="lower left", fontsize=11)
+    fig.tight_layout()
+    fig.savefig(out / f"{stem}.pdf")
+    fig.savefig(out / f"{stem}.png", dpi=100)
+    print(f"wrote {out / stem}.{{pdf,png,tsv}}")
+
+
 def main():
+    if any(x.startswith("--") for x in sys.argv[1:]):
+        return compare_main(sys.argv[1:])
     root = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).resolve().parent / "energy_resolution"
     E, R, s, gate = zip(*(point(root, rt, run) for rt, run in H2.items()))
     q, cov = curve_fit(model, E, R, p0=[1, 1, 1], sigma=s, absolute_sigma=True, bounds=(0, np.inf), maxfev=20000)

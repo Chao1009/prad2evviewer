@@ -195,10 +195,13 @@ def resolve_report_globals():
         erb.PC_EXTRA = erb.PC_EXTRA_BY_RT.get(RT, "")
     unsupported = dict(BELOW_THR=erb.BELOW_THR, PC_EXTRA=erb.PC_EXTRA, ASYM_WINDOW=erb.ASYM_WINDOW, SECONDARY_RULE=erb.SECONDARY_RULE,
                        TRAIN_REGIONS=erb.TRAIN_REGIONS, ENERGY_DEF=erb.ENERGY_DEF != "integral", TIME_DEF=erb.TIME_DEF != "mf",
-                       GAIN_MODE=erb.GAIN_MODE != "member", NONLINEAR=erb.NONLINEAR, MOLLER_REJECT=erb.MOLLER_REJECT)
+                       GAIN_MODE=erb.GAIN_MODE != "member", NONLINEAR=erb.NONLINEAR, MOLLER_REJECT=erb.MOLLER_REJECT,
+                       LMS_CORR=erb.LMS_CORR, GAIN_PERIODS=erb.GAIN_PERIODS, OOS_HALF=erb.OOS_HALF != "ordinal", CHAIN=erb.CHAIN not in ("v3", "v4"))
     bad = [k for k, v in unsupported.items() if v]
     if bad:
         sys.exit(f"[ERROR] --calib moller supports the control-v3 Ta settings only; set: {', '.join(bad)}")
+    if erb.CHAIN == "v4" and erb.nonlin_load(erb.NONLIN_TABLE) is None:      # CHAIN and NONLIN_TABLE are the two v4 names this path honours
+        sys.exit("[ERROR] --calib moller with CHAIN=v4 needs a readable NONLIN_TABLE (the v4 nonlinearity json)")
 
 
 def collect(scan_dir, gate, cache):
@@ -490,9 +493,15 @@ def cb_fit(x, T):
     return out | dict(mu=mu, sig=sig, res=100.0 * sig / mu, res_err=100.0 * math.sqrt(var) if var >= 0 else nan, p=p)
 
 
-def corrected(c, g, pc, geo):
-    """Corrected cluster energy sum g_i E_i / R(u, v) (gains, then the borrowed position correction)."""
-    return ecal(c, g) / erb.pc_eval(pc, c, geo)
+def corrected(c, g, pc, geo, T=None):
+    """Corrected cluster energy sum g_i E_i / R(u, v) (gains, then the borrowed position correction).  CHAIN v4 (Q2 arm): times
+    R_r(T) / R_r(E), anchored at the Moller sample's mean predicted energy T, where the Moller solve fixes the scale (evaluation only;
+    the solve sees ecal)."""
+    e = ecal(c, g) / erb.pc_eval(pc, c, geo)
+    if erb.CHAIN == "v4":
+        e = e * erb.nonlin_factor(e, erb.module_regions(geo)[c["seed"].astype(np.int64)], np.full(len(erb.REGION_NAMES), float(T)),
+                                  erb.nonlin_load(erb.NONLIN_TABLE))
+    return e
 
 
 def prod_width(prod):
@@ -564,8 +573,8 @@ def analyse(D, geo, sp, paths, gp, cl_min, r_iso, combine_runs, pc, parity, quic
             for h in (0, 1):
                 m = (gname == gn) & (c["par"] == h)
                 cm_ = sub(c, m)
-                e_in[m] = corrected(cm_, solves[f"{gn}:in"]["g"], pc, geo)
-                e_oos[m] = corrected(cm_, solves[f"{gn}:{1 - h}"]["g"], pc, geo)
+                e_in[m] = corrected(cm_, solves[f"{gn}:in"]["g"], pc, geo, T)
+                e_oos[m] = corrected(cm_, solves[f"{gn}:{1 - h}"]["g"], pc, geo, T)
         for prot, e in ((("out-of-sample", e_oos),) if quick else (("in-sample", e_in), ("out-of-sample", e_oos))):
             r = e / c["t"]
             res = {} if quick else {"cluster": results(r * T, T, c["key"], float(h2_curve(T)))}
