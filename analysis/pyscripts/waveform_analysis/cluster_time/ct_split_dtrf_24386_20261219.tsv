@@ -1,0 +1,111 @@
+# run 24386 RF check and state correlations (ct_split_dtrf.py, 20261219); state label = A-near residual vs the minimum of the smoothed pooled histogram
+section	name	value
+state	cut_ns	-0.17
+state	frac_high	0.54625
+phiA_near	n	66191
+phiA_near	k	2
+phiA_near	peaks	-0.768 0.565
+phiA_near	weights	0.454 0.546
+phiA_near	dbic	1.3035e+05
+phiA_near	sep_ns	1.3331
+phiA_near	sig0	0.088831
+phiA_near	sig1	0.088351
+phiA_near	robust	0.36939
+phiB_near	n	66191
+phiB_near	k	2
+phiB_near	peaks	-0.769 0.566
+phiB_near	weights	0.454 0.546
+phiB_near	dbic	1.2954e+05
+phiB_near	sep_ns	1.3345
+phiB_near	sig0	0.089295
+phiB_near	sig1	0.089112
+phiB_near	robust	0.37249
+phiA_next	n	66191
+phiA_next	k	2
+phiA_next	peaks	-0.768 0.566
+phiA_next	weights	0.454 0.546
+phiA_next	dbic	1.3037e+05
+phiA_next	sep_ns	1.3337
+phiA_next	sig0	0.088415
+phiA_next	sig1	0.088801
+phiA_next	robust	0.37008
+phiB_next	n	66191
+phiB_next	k	2
+phiB_next	peaks	-0.768 0.566
+phiB_next	weights	0.454 0.546
+phiB_next	dbic	1.2942e+05
+phiB_next	sep_ns	1.333
+phiB_next	sig0	0.089256
+phiB_next	sig1	0.089176
+phiB_next	robust	0.37199
+phiA_prev	n	54685
+phiA_prev	k	2
+phiA_prev	peaks	-0.758 0.576
+phiA_prev	weights	0.457 0.543
+phiA_prev	dbic	1.3204e+05
+phiA_prev	sep_ns	1.3338
+phiA_prev	sig0	0.089031
+phiA_prev	sig1	0.087869
+phiA_prev	robust	0.37503
+phiB_prev	n	55416
+phiB_prev	k	2
+phiB_prev	peaks	-0.779 0.554
+phiB_prev	weights	0.448 0.552
+phiB_prev	dbic	1.3102e+05
+phiB_prev	sep_ns	1.3336
+phiB_prev	sig0	0.089065
+phiB_prev	sig1	0.088666
+phiB_prev	robust	0.3508
+spA	state0_mean	128.25
+spA	state0_std	0.031627
+spA	state0_n	25357
+spA	state1_mean	128.25
+spA	state1_std	0.031502
+spA	state1_n	30047
+spA	median	128.24
+spB	state0_mean	128.25
+spB	state0_std	0.03854
+spB	state0_n	25052
+spB	state1_mean	128.25
+spB	state1_std	0.038753
+spB	state1_n	30889
+spB	median	128.24
+dAB	state0_mean	1.2787
+dAB	state0_std	0.026324
+dAB	state0_n	30034
+dAB	state1_mean	1.2722
+dAB	state1_std	0.046187
+dAB	state1_n	36157
+dAB	median	1.289
+corr_frac_high_vs	split_index_all_rho	-0.041002
+corr_frac_high_vs	split_index_all_p	0.90472
+corr_frac_high_vs	split_index_bimodal_rho	0.16667
+corr_frac_high_vs	split_index_bimodal_p	0.66823
+corr_frac_high_vs	n_ep_all_rho	0.36902
+corr_frac_high_vs	n_ep_all_p	0.26407
+corr_frac_high_vs	n_ep_bimodal_rho	-0.15
+corr_frac_high_vs	n_ep_bimodal_p	0.70009
+corr_frac_high_vs	event_rate_all_rho	0.33257
+corr_frac_high_vs	event_rate_all_p	0.31765
+corr_frac_high_vs	event_rate_bimodal_rho	-0.21667
+corr_frac_high_vs	event_rate_bimodal_p	0.57551
+corr_frac_high_vs	ep_rate_all_rho	0.40547
+corr_frac_high_vs	ep_rate_all_p	0.21602
+corr_frac_high_vs	ep_rate_bimodal_rho	-0.083333
+corr_frac_high_vs	ep_rate_bimodal_p	0.83121
+split_frac_high_cut	10	0.60485
+split_frac_high_cut	20	0.59765
+split_frac_high_cut	30	0.56793
+split_frac_high_cut	40	0.5354
+split_frac_high_cut	50	0.61863
+split_frac_high_cut	60	0.61568
+split_frac_high_cut	70	0
+split_frac_high_cut	80	0
+split_frac_high_cut	90	0.59451
+split_frac_high_cut	100	0.62422
+split_frac_high_cut	110	0.56932
+within_split	n_bimodal_splits_used	9
+within_split	frac_high_first_decile_mean	0.57485
+within_split	frac_high_last_decile_mean	0.57871
+within_split	lag1_same_state	0.55304
+within_split	lag1_same_state_expected_random	0.51932

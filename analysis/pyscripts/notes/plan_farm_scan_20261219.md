@@ -1,0 +1,303 @@
+# Plan: ifarm full-data scan of the e-p good runs (farm_scan) — 2026-12-19
+
+Date: 2026-12-19. Status: draft for user approval; no script is written before approval. Paths are relative to
+`/Users/L00338853/work/PRad/prad2evviewer/analysis/pyscripts` unless absolute. WA = `waveform_analysis`; PA =
+`WA/pileup_analysis`; EX = `PA/exotic_events`; PR = `PA/pileup_rates.py`; BM = `WA/energy_resolution_benchmark.py`; CT =
+`WA/cluster_time`; TS = `WA/timing_states`; FARM14 = `WA/snake_scan/farm` (P14 scripts, never run on ifarm); FS =
+`WA/farm_scan` (new, all scripts of this plan); ROOT = `/Users/L00338853/work/PRad/prad2evviewer`; DB = `ROOT/database`;
+DATA = `/Users/L00338853/work/PRad/data` (read-only). This plan supersedes the scan parts of
+`notes/plan_ifarm_scans_20261119.md` (IF0, IFA, IFD, IFS); IFB (snake-scan farm pass) and IFC (fetch 26263/26266, RCDB
+run_type) stay there. Its systematics list (IFS-1..13 minus 9) and the W335 watch-list item are carried over below.
+
+## Goal
+
+Purpose: scan every run on the user's e-p good-run lists (0.73, 2.24, 3.49 GeV H2) on the JLab ifarm and bring back
+compact per-run tables from which the Mac produces: (a) e-p energy resolution per module and the Table 21 number per run
+(`tab:calibres`: control v3, control gate, pool, out of sample, σ_E/E in %); (b) time resolution per module and per run
+(CT definition: seed time minus RF, folded, σ_core of the truncated Gaussian); (c) exotic-pulse rate per run and per
+module (f1–f5 exclusive, f4>f5>f1>f2>f3); (d) pile-up rate per module per run in the P12 energy slices; (e) cheap
+by-products (occupancy, pedestal and noise per module per run, saturation, k-distribution, dead/hot channels).
+
+Inputs: the good-run lists (D2), `/mss/clas12/rg-o/data/prad_0<run>/prad_0<run>.evio.<NNNNN>` (about 2.1 GB and 150–200
+k events per split), the local chain code (D5). Outputs: `FS/out/<tag>/<rt>/run_<run>/*.{tsv,npz}` on the Mac (D7),
+merged tables and PDFs from `FS/local/`. Non-goals: Ta runs (user brief, e-p only); changes to flag definitions,
+thresholds, the V3 gate, PR or BM defaults; lead glass; plots on the farm; evio transfer; git operations; deletions.
+Expected change size: about 1100 lines of new code under `FS/` (job 450, submit 250, local 400) plus `FS/README.md` (60
+lines); no edit to any existing script. Farm outputs 1–3 GB in total; local caches under `FS/local/cache/`.
+
+## Approach
+
+One farm job per good run over a fixed set of N_s splits (D1, D3): the job stages its splits from tape through swif2
+`-input` (D4), runs the two local scans on each split (PR `scan` with `PILEUP_EXOTIC=1`; BM `scan`), runs the control-v3
+`report` inside the job (per-run gain solve, position map, shape factor and even/odd cross-fit as locally; D13), runs
+the RF dump and the CT residuals, and writes only reductions: per-module histograms, counters and per-split fit rows
+(D6). Hit-level npz stay on `/volatile`. The Mac merges the per-run tables (sums over runs for per-module quantities,
+rows for per-run quantities), fits where needed (per-module Crystal Ball, σ_core cross-check), plots.
+
+Why per run: the energy chain is non-additive across splits (BM:1679 `solve_gains` over whole-run member lists; BM:1891
+`fit_pc`, BM:1978 `fit_extra`; parity halves by split ordinal), so a per-split job would need a second farm stage; a
+per-run job stages each split once for both scans. Why swif2 `-input`: swif2 fetches from tape itself, throttles,
+retries and reports per job; `jcache` + Slurm array is the fallback (D4).
+
+Rejected: every split in the first pass (about 40 k CPU-h, 200 TB of tape); a pure-Python evio reader (none exists);
+event lists as output.
+
+## Decisions
+
+- D1 Job granularity: one swif2 job per (run type, run) over N_s splits (D3); PR scan per split, BM scan and report once
+  per job. Products go to `<OUT>/<rt>/run_<run>/` as `.part`, renamed on success; a rerun skips finished PR splits and BM scan.
+- D2 Run lists are converted once, verbatim, to `FS/runlists/good_runs_<rt>_<YYYYMMDD>.txt` (`#` header: `source:` file,
+  `date:`, `rt:`, `sha256:`; one run per line, optional tag). Sources: `DATA/2.2GeV_Long_good_run_list.xls` (56 runs
+  25205–25367); `DATA/Good_run_lists_728MeV_combined.xls` (Type A base 23 H2 runs, strict 18, Type B empty-cell 6/5); no
+  3.49 GeV list exists (Q1). Every output carries `runlist_name` and `runlist_sha256`; mixed versions in one merge are an
+  error; 24937 is never on a list (user, 2026-11-18).
+- D3 Splits per run: N_s = 10, evenly spaced (`i * n_splits // N_s`), from `ls /mss/.../prad_0<run>/` at generation time
+  (the RCDB TSV has no split count). This matches the local Table 21 statistics per run (16/42/16 splits over 2/5/3
+  runs), gives about 1.5 M events per run, and costs about 800 CPU-h and 4 TB of tape (table under Work Packages).
+- D4 Submission: swif2 workflows, one per run type (`farm_scan_<rt>_<tag>`), each job with N_s `-input` lines naming the
+  `/mss` paths (`mss:` locator), `-ram 2500MB`, `-disk 30GB`, `-time 10h` (3.49 GeV: 12 h), account and partition from
+  Q4. Every swif2 option is confirmed against `swif2 add-job -help` in F0 (the P14 syntax,
+  `FARM14/submit_swif2.sh:24-33`, was never run). Fallback (`jcache_fallback.sh`, `farm_array.sbatch`): `jcache get` in
+  batches of 100 with `--check` polling (`FARM14/jcache.sh:13-31`), then a Slurm array reading `/cache` paths; same job
+  script, same outputs.
+- D5 Code reuse (binding): the job entry `FS/job/reduce_run.py` imports and calls, unchanged: `pileup_rates.scan(out,
+  [evio])` (PR:1170; `PILEUP_EXOTIC=1` set before import, PR:137) once per split; `energy_resolution_benchmark.scan(out,
+  evios)` (BM:886) once per run on the N_s splits; `energy_resolution_benchmark.report(scan_dir, gates, out_root)`
+  (BM:2808) at the control gates (BM:228, 20/16/16 ns) with `BM.THR_DUMP = True` (BM:132, :2550), whose
+  `thr_clusters.npz` (run, split, seed, e, e_oos, used, ref per pool cluster) feeds both reducers;
+  `exotic_p4_module_rates.flags_of` (EX:166), `exclusive_category` (EX:158, `CAT_ORDER=(4,5,1,2,3)`);
+  `exotic_p7_cluster_level.row_categories` (EX:87) and `exotic_p10_yield_impact.veto_masks` (EX:122, V3 = clipped seed
+  with `f_seed > 0.95`) for the V3-gate counts; `rf_time_dump.py` (pyscripts root; TDC pass per split),
+  `ts_common.period`, `ts_common.phi` (TS:96, :611), `ct_common.select_ep`, `ct_common.residuals`,
+  `ct_common.gauss_core` (CT:153, :242, :296). Nothing is reimplemented; no threshold, gate or cut is set in `FS/`. The
+  farm checkout is the same git commit as the Mac (hash in every header).
+- D6 Per-job output (all additive except the per-run rows): `energy_mod.npz` — per PbWO4 module (1152) the corrected
+  cluster-energy histogram of pool seeds in the `module_set` prefit range (BM:1537; bin 20·√kE MeV) and the pooled
+  spectrum in ref ± 800·kE MeV; `energy_run.tsv` — the report's per-split rows (res_cb, res_cb_oos, s_pi, tails, leak,
+  eff, yield) and the run's mean ± SE, plus per-module `mu_M, sigma_M, N` from `module_cb` (BM:1519); `time_mod.npz` —
+  per module the histogram of the RF residual r in ±2 ns at 10 ps bins, for all clusters and for the e-p selection, plus
+  Σsin, Σcos, N; `time_run.tsv` — σ_core, robust σ, FWHM/2.355, tail fraction per run (all and e-p), P_meas per split;
+  `pileup_mod.npz` — per module: n_kept, k = 0..6 counts, and per P12 energy slice (EX/exotic_p12:43 edges 10, 50, 100,
+  300, 500, 1000, 1500, 2500, 3500, 4000, ∞ MeV) counts of kept, k ≥ 2, cut pile-up (PR docstring `CUT_*`), f1..f5
+  exclusive, n_clip, n_trunc; `mod_b_ref`, `mod_sig_ref`, n_bad, n_digit; `events.tsv` — n_seen, n_trig, n_lms, n_pass,
+  V3-vetoed clusters, n_kept histogram, wall seconds per step; `candidates.npz` — the P4 loose candidate rows
+  (EX:68,101), all `ch_*` columns, about 1 MB per split. Every file carries a JSON header (run, rt, splits, runlist, git hash).
+- D7 Outputs live in `/volatile/<group>/jyzhou/farm_scan/<tag>/` (`work/` hit-level npz, `out/` reductions); only `out/`
+  is rsynced through the jump host to `FS/out/<tag>/` (never evio); `FS/out/`, `FS/local/cache/` are git-ignored.
+- D8 Every rate carries a Wilson 68 % interval (`exotic_p4_module_rates.wilson`, EX:246; convention 2026-11-18); rows
+  with fewer than 100 kept channels are marked `small_n` (EX/p12 `SMALL_N`).
+- D9 W335, W613, W307, W457, W398 are separate rows in every merged table; nothing is masked
+  (`ROOT/.supervisor/memory/facts/2026-11-19-w335-watch-list-module-for-ifarm-scans.md`).
+- D10 The user runs everything needing JLab credentials (ssh, build, `swif2`, rsync); agents work on ifarm only through
+  the Claude tunnel once open; no credential is stored or typed.
+- D11 Environment: a venv on `/w/hallb-scshelf2102/prad/jz/farm_scan_env` (home quota is full) from the system `python3`
+  (RHEL 9, 3.12; `-DPython_EXECUTABLE=$(which python3)` for cmake) with numpy, scipy, matplotlib (PR imports it at
+  module top); `prad2py` built with `-DBUILD_PYTHON=ON -DBUILD_ANALYSIS=OFF` (no ROOT). Jobs source `FS/job/farm_env.sh`
+  (pattern `FARM14/farm_env.sh.example`, `farm_job.sh:11-27`: no inherited environment, threads = 1, `MPLBACKEND=Agg`,
+  `PRAD2_DATABASE_DIR`). Mac reference: Python 3.13.13, numpy 2.4.6, scipy 1.18.0.
+- D12 Gate: before any full workflow, the smoke job on 24590 (10 splits, local copies 00010–00100) must reproduce the
+  Mac run of `reduce_run.py` on the same splits: identical counters and histograms, `res_cb` within 1e-6.
+- D13 Table 21 and the ring regions: the pool rows of a one-run `report` equal the multi-run chain by construction
+  (BM:237-238), so the in-job per-run res_cb_oos is the Table 21 quantity; the H/M ring calibration (BM:237, :2851-2854)
+  needs ≥ 2 runs and is skipped in-job. Stage 2: one swif2 job per rt (`farm_report_<rt>_<tag>`) after stage 1 runs
+  `BM.report` over the BM scan npz of all listed runs kept under `work/`, in chunks of about 5 runs, writing to
+  `out/<rt>/report_<chunk>/` (chunk column; `merge.py` keeps chunk rows, sums histograms): per-module histograms and
+  `mu_M, sigma_M, N` for every PbWO4 module plus the per-split rows (`energy_run.tsv`); in-job values are the cross-check.
+
+## Outline
+
+- `FS/runlists/`: `good_runs_<rt>_<date>.txt` (D2); `make_runlists.py` (reads the xls with openpyxl after a one-off
+  `soffice --convert-to xlsx` into `FS/runlists/src/`, or a plain text list; writes the three files and prints counts).
+- `FS/job/reduce_run.py`: `main(argv)`; `stage_inputs(run, splits, src_dir) -> list[Path]`; `scan_split(evio, workdir)
+  -> pr_npz`; `scan_run_bm(evios, workdir) -> bm_npz`; `energy_reduce(report_dir, bm_npz) -> (mod_hist, run_rows)`;
+  `time_reduce(bm_npz, rf_npz, report_dir) -> (mod_hist, run_rows)`; `pileup_reduce(pr_npzs, gains) -> (mod_counts,
+  events, candidates)`; `write_outputs(outdir, ...)` with `.part` rename. BM `scan` takes all evios of a run in one call
+  (names `prad_0<run>.evio.<split>`): the job calls it once with the N_s staged files. Per-cluster corrected energies
+  and seed modules come from the report's `thr_clusters.npz` (D5), the file `ct_common.select_ep` reads (CT:88, :194).
+  Gotchas: `scan` skips runs absent from `RUN_TYPE_OF` (PR:108-115, :1182), so the job sets `PR.RUN_TYPE_OF[run] = rt`
+  and `BM.RUN_TYPE_OF[run] = rt` (BM:65, :895-897) at runtime (no file edit); the trigger gate differs by run type
+  (PR:117-118); the noise reference is per file (PR `read_reference`), so per-split products match the local per-run
+  scan; BM:240 excludes 24937 too.
+- `FS/job/farm_job.sh`: `bash`, sources `farm_env.sh`, resolves inputs (swif2 cwd, or `/cache` path in fallback), calls
+  `reduce_run.py`, exits non-zero on any missing output (swif2 then marks the job failed). Pattern `FARM14/farm_job.sh`.
+- `FS/submit/make_workflow.py`: runlist + `ls /mss` → `jobs_<rt>_<tag>.tsv` (run, splits, mss paths) and
+  `swif2_<rt>_<tag>.sh` (create, add-job per run, run); options `--dry-run` (prints commands, stages nothing),
+  `--splits-per-run`, `--account`, `--partition`, `--tag`. `status.sh` (`swif2 status`, failed list, `retry-jobs`),
+  `missing.sh` (runs without `events.tsv`), `jcache_fallback.sh` + `farm_array.sbatch` (pattern
+  `FARM14/submit_sbatch.sh:22`, `farm_array.sbatch:6-8`), `fetch_outputs.sh` (rsync, D7).
+- `FS/local/`: `merge.py` (sum `*_mod.npz` over runs per rt, concatenate `*_run.tsv`, check list hash and git hash);
+  `fit_energy.py` (per-module Crystal Ball on merged histograms via BM `cb_single`/`module_cb`; Table 21 row per run
+  from `energy_run.tsv`); `fit_time.py` (binned `gauss_core` per module; per-run cross-check against the in-job value);
+  `rates.py` (exotic and pile-up rates with Wilson intervals per run, module, slice; watch-list rows); `systematics.py`;
+  `plots.py` (per rt: resolutions vs run, module maps via `WA/hycal_module_map.py`, rates vs run and current);
+  `fs_common.py` (headers, module list, Wilson wrapper, naming `<name>_<date>.{tsv,pdf}`).
+- `FS/README.md`: user steps (build, venv, dry run, submit, status, fetch, merge) and the output schema.
+
+## Slices
+
+1. Run lists and dry run (Mac only). Delivers `FS/runlists/*`, `make_runlists.py`, `make_workflow.py --dry-run` on a
+   fake `/mss` listing. Tests: `runlist_counts: 2.2 GeV xls -> 56 runs`; `runlist_073: base A -> 23 runs, strict 18,
+   type B tagged empty_cell`; `splits_for: n_splits=700, N_s=10 -> 10 indices, first 0, spacing 70`; `dry_run: 3 fake
+   runs -> 3 add-job lines with 10 -input each`. Checkpoint: `pytest FS/test_farm_scan.py -k runlist`.
+2. Job code on the Mac (F1). Delivers `reduce_run.py`, `farm_job.sh`, `farm_env.sh`. Tests: `pileup_reduce: run 24590
+   splits 00010,00020 -> per-module f1..f5 counts equal to flags_of + exclusive_category applied to the npz; k-counts
+   sum to n_kept`; `energy_reduce: 24590 10 local splits -> res_cb_oos mean within 1e-6 of a direct BM report run on the
+   same npz; per-module histogram sums equal n_pool`; `time_reduce: same -> σ_core per run within 0.1 ps of
+   ct_seed_resolution.py`; `idempotent: rerun -> no split rescanned, same outputs`. Checkpoint: `FS/job/farm_job.sh
+   24590 <10 local paths> <outdir>` finishes and `events.tsv` has wall seconds per step.
+3. Farm bring-up and smoke job (F0; user on ifarm). Delivers venv, `prad2py` build, `FARM14/check_build.sh` OK and
+   `check_golden.py` "OK: identical" on 23701/00000, swif2 syntax confirmed, one swif2 job on 24590. Tests: `golden:
+   identical`; `smoke: farm run_24590 output vs the slice-2 Mac output -> identical counters, histograms, candidate
+   rows; res_cb within 1e-6`. Checkpoint: `FS/local/compare_farm_local.py` prints PASS.
+4. Full workflows (F2). Delivers three stage-1 workflows (2.24 and 0.73 first; 3.49 after Q1), the stage-2 jobs (D13),
+   `status.sh`, `missing.sh`, fetched `FS/out/<tag>/`. Tests: `complete: missing.sh -> 0 runs`; `provenance: one list hash
+   and one git hash per rt`; `stage2: per run, stage-2 pool res_cb_oos within 1e-6 of in-job`. Checkpoint: `merge.py` runs per rt.
+5. Local merge, fits, rates, plots (F3). Delivers `FS/local/*`, `farm_scan_<rt>_<date>.{tsv,pdf}`. Tests: `wilson_rows:
+   lo <= rate <= hi`; `watchlist_rows: 5 modules per rt`; `table21: res_cb_oos ± SE per run; 24590/24603 within 2 SE of
+   3.160 ± 0.018`; `time_consistency: binned σ_core per run within 2 ps of the in-job value`. Checkpoint: PDFs build.
+6. Validation and systematics (F4, F5). Tests: `farm_vs_local: local runs on the lists -> identical counters on common
+   splits`; `syst_verdicts: one row per IFS id with output path and verdict`. Checkpoint: `farm_scan_syst_<date>.tsv`
+   full.
+
+## Verification
+
+Per run type: `missing.sh` lists no run; `merge.py` accepts the outputs (one list hash, one git hash); `fit_energy.py`
+gives a Table 21-style row per run and a per-module σ_M/μ_M map; `fit_time.py` gives σ_core per run and module;
+`rates.py` gives rates per run, module and slice with intervals and watch-list rows; F4 passes; every IFS row has a verdict.
+
+## Risks
+
+- swif2 `-input mss:` syntax, account, partition and cache quota are unverified (F0 confirms; fallback D4). ifarm ssh
+  login was broken on 2026-11-19, error never captured; the user captures it first
+  (`/Users/L00338853/work/setup_claude_ifarm.md:58-61,116-124`).
+- `prad2py` build needs cmake ≥ 3.14, C++17, python-devel, zlib and GitHub access for the pybind11 fetch
+  (`ROOT/python/CMakeLists.txt:13-17`).
+- A truncated evio segfaults the decoder (exit 139): split scans run in subprocesses; the split is recorded.
+- BM must be the 14 Nov tree that produced Table 21 (tex line 14); the git hash in every header and the `table21` test catch drift.
+- At N_s = 10 a module sees about 18 k kept channels per run (2.24 GeV), about 13 exotic flags at 0.07 %: per-module
+  rows are meaningful merged over runs; a larger N_s pass is the remedy (Q3).
+
+## Scope Notes
+
+In: the six packages, the systematics list, the run-list conversion. Out: Ta runs (user brief); changes to PR, BM, EX,
+CT, TS (`ROOT/.supervisor/memory/decisions/2026-11-18-exotic-waveforms-study-2026-11-17-18.md`); masking any module
+(D9); runs off the lists (convention `2026-11-19-ifarm-scans-use-good-run-lists-only.md`); lead glass (convention
+`2026-11-17-waveform-studies-look-at-pbwo4-only.md`); IFB, IFC of the 11/19 plan; plots on the farm.
+
+## Assumptions
+
+- Each good run has at least 10 splits on `/mss` (generator checks; shorter runs take all splits); farm CPU within a
+  factor 2 of the Mac (smoke-job wall seconds); swif2 stages 30 GB per job (F0, `add-job -help`).
+
+## Work Packages
+
+Cost basis (Mac, one core): PR exotic scan 811/1028/1166 s per split at 0.73/2.24/3.49 GeV (`output/pileup_rates/
+exotic_full/logs`), BM scan 330/450/275 s (`output/energy_resolution/scan` `wall_s`), report 43–231 s per run, RF dump
+about 60 s per split (estimate); stage 2 about 10 CPU-h per rt. Runs: 23 / 56 / about 114 (Q1).
+
+| rt | runs | splits (N_s=10) | CPU-h | wall per job | tape read | output |
+|---|---|---|---|---|---|---|
+| 0.73 GeV H2 | 23 | 230 | 77 | 3.3 h | 0.5 TB | 0.3 GB |
+| 2.24 GeV H2 | 56 | 560 | 240 | 4.3 h | 1.2 TB | 0.7 GB |
+| 3.49 GeV H2 | 114 | 1140 | 478 | 4.2 h | 2.4 TB | 1.4 GB |
+
+### F0: Environment and smoke test
+- Goal: venv, `prad2py` build, swif2 syntax confirmed, one swif2 job on 24590 identical to the Mac run; done when slice
+  3's checkpoint passes.
+- Owns: `/w/hallb-scshelf2102/prad/jz/farm_scan_env`, `FS/job/farm_env.sh`, `FS/README.md` (farm section).
+- Deps: F1 (job code to smoke-test); user: ssh login fixed (D10).
+- Stages: execute
+- Status: user-run (checklist ready)
+- Artifacts: ->
+- Acceptance: golden "OK: identical"; smoke output identical to Mac (D12); wall per split within 2× Mac. Cost: 3 CPU-h.
+
+### F1: Job code
+- Goal: `reduce_run.py` and `farm_job.sh` producing the D6 outputs from N_s splits of one run; done when slice 2 passes.
+- Owns: `FS/job/`, `FS/test_farm_scan.py`.
+- Deps: none
+- Stages: execute
+- Status: done
+- Artifacts: ->
+- Inputs: D5 functions, DB, `WA/pulse_templates/<rt>/`, `WA/energy_resolution/tables/{below_thr,phase_resid}`,
+  `DB/hycal_time_offsets/time_calib.json`. Acceptance: slice-2 tests; output per run under 15 MB; nothing written
+  outside `<outdir>`. Cost: 24590 on the Mac, about 30 min with 8 workers over splits.
+
+### F2: Submission
+- Goal: workflow generator, status, missing, fetch and fallback scripts; done when the three workflows ran and
+  `missing.sh` is empty.
+- Owns: `FS/submit/`, `FS/runlists/`, `FS/out/`.
+- Deps: F0; Q1 for 3.49 GeV; Q4 for account and partition.
+- Stages: execute
+- Status: done
+- Artifacts: ->
+- Acceptance: dry run prints one add-job line per run with N_s inputs; all jobs succeed after at most one `retry-jobs`
+  round; stage-2 jobs succeed; fetched volume under 3 GB. Cost: table above; wall time set by tape staging (1–2 days).
+
+### F3: Local merge, fits, plots
+- Goal: `FS/local/` producing the per-rt TSVs and PDFs; done when slice 5 passes.
+- Owns: `FS/local/`, `FS/farm_scan_<rt>_<date>.{tsv,pdf}`.
+- Deps: F2 (slice 5 is developed on the slice-2 Mac output of 24590 and 24603).
+- Stages: execute, write
+- Status: done
+- Artifacts: `FS/farm_scan_<rt>_<date>.{tsv,pdf}`; write-up section "Full-data scan" in
+  `WA/writeup/waveform_analysis_prad2_x17.tex` (opens with purpose, inputs, outputs; convention 2026-11-18).
+- Acceptance: slice-5 tests; Table 21 rows of the local runs within 2 SE; every rate has an interval. Cost: minutes.
+
+### F4: Farm-vs-local validation
+- Goal: farm numbers equal local numbers on the local runs that are on the lists (24590, 24603; 25228, 25257, 25260,
+  25299, 25320; 24698, 24911 if listed) on common splits; done when `compare_farm_local.py` passes for all.
+- Owns: `FS/local/compare_farm_local.py`, `FS/validation_<date>.tsv`.
+- Deps: F2
+- Stages: execute
+- Status: done (Mac part); farm part blocked: F0
+- Artifacts: `FS/validation_<date>.tsv`
+- Acceptance: identical counters on identical splits; res_cb per common split within 1e-6; σ_core within 0.1 ps; N_s =
+  10 run numbers vs the local all-split numbers within 2 combined SE (stride check). Cost: minutes.
+
+### F5: Systematics (carried over from the 11/19 plan)
+- Goal: every check below has an output and a verdict in `farm_scan_syst_<date>.tsv`.
+- Owns: `FS/local/systematics.py`, `FS/farm_scan_syst_<date>.{tsv,pdf}`.
+- Deps: F3
+- Stages: execute, write
+- Status: execute
+- Artifacts: `FS/farm_scan_syst_<date>.{tsv,pdf}`
+- Checks (ids as in `notes/plan_ifarm_scans_20261119.md:326-371`; period table there): IFS-1 run-by-run stability vs run
+  and beam current (χ²/ndf of a constant < 2); IFS-2 half-period split (within 2× combined interval); IFS-4 FADC-window
+  change 05-04 (before/after rows, or "not applicable" if no listed run precedes); IFS-5 noise reference per file vs per
+  run (one run per rt re-reduced; f1 change below its interval); IFS-6 threshold ±20 % from `candidates.npz` without a
+  re-scan; IFS-7 template choice (one run per rt re-scanned); IFS-8 `PED_NSAMPLES` 20/30/40 (one run per rt); IFS-10
+  module-class and ring splits (inner ring, watch-list, rest; marks where N_s must rise); IFS-11 consistency with the
+  local samples (= F4); IFS-12 V3-gate fake-cluster rate per 1000 events vs run (cost within 2× of 0.0044/0.0067 %);
+  IFS-13 f5 at full statistics (interval width below 0.02 % absolute, else "insufficient"). IFS-3 (Ta HV) dropped; IFS-9
+  stays removed. New: IFS-14 energy and time resolution vs run (χ²/ndf of a constant < 2; outliers listed, W335
+  separate). Cost: IFS-5/7/8 re-reductions, 3 runs × 3 variants, about 40 CPU-h (farm or Mac).
+
+## Questions
+
+- Q1 3.49 GeV good-run list: none exists; `DATA/PRad2_overview_024000_025100_3.5GeV_combined.xls` is a run overview (253
+  runs, all types, 3485.4/3488.4 MeV, no good/bad column). Recommended: you provide a one-column list, or the generator
+  applies "type A, plain H2, ≥ 10 min, not 24937" to the overview (about 114 runs; 24381 precedes the old window and is
+  flagged) for your check; 24386–24512 stay `3p49GeV_H2_old`.
+- Q2 0.73 GeV: Type A base (23 runs) or strict (18)? Type B empty-cell runs (6) as a separate rt? Recommended: base A;
+  Type B as `0p73GeV_Empty` in the rate tables only.
+- Q3 N_s = 10 splits per run (about 800 CPU-h, 4 TB tape) for the first pass; a larger N_s (50, about 4 k CPU-h, 20 TB)
+  only for the pile-up chain if IFS-10 asks. Recommended: yes.
+- Q4 swif2 account and partition (`-account hallb -partition production` is the unverified P14 guess), the `/volatile`
+  group (`hallb` inferred), and the cache quota for 30 GB per job. Recommended: read them from `swif2 add-job -help`,
+  `sacctmgr show assoc user=jyzhou` and `ls /volatile` on first login.
+- Q5 Keep `candidates.npz` (about 2 GB; enables IFS-6 and the V3 join)? Which free by-products: occupancy and f4/f5
+  saturation per module per slice, pedestal/σ_ref per module per run, k-distribution, dead/hot lists, n_kept per event,
+  V3-vetoed clusters, LMS events, P_meas and RF-state flag per run. Recommended: keep candidates; add all but RF state.
+
+## Log
+- 2026-12-19 decision: supervisor defaults pending the user: Q1 3.49 GeV list = rule "type A, plain H2, >= 10 min, not 24937" -> `FS/runlists/h2_3p49.txt` (112 runs: overview type A and RCDB target H2; 24690, 24815 dropped on RCDB target; runs <= 24512 tagged old_window, skipped); Q2 0.73 = base list A (23 runs; strict 18 tagged); Q3 N_s = 10 (`--nsplits`, `--all-splits`; user confirmed); Q4 swif2 account/partition, /volatile root, venv line = SET_ME in `FS/farm_config.sh`, submission refused while unset (`-account hallb` likely, not verified); Q5 candidates.npz stays in work/ on /volatile; by-products (occupancy, pedestal and sigma_ref sums, f4/f5, dead splits, k-distribution) in pileup_mod.npz. User 2026-12-19: empty-target run types empty_0p73 (6), empty_2p24 (0: the 2.2 GeV list marks none), empty_3p49 (31 after skip) ON; user runs everything on ifarm from a GitHub clone (F0 user-run).
+- 2026-12-19 F1, F2, F3: done (FS = waveform_analysis/farm_scan; job/, submit/, runlists/, local/, env/, smoke_test.sh, reference/, HOWTORUN.md, README.md; 45+ pytest). Mac runtime per split (one core, 16 jobs on 18 cores): PR 590/860/970 s, BM 370/420/350 s, RF 5 s at 0.73/2.24/3.49 GeV (unloaded 24590: PR 317, BM 163 s) = 0.80-0.86 of the plan basis, cost table kept (README: 730 CPU-h, 4.3 TB tape, 165 GB /volatile work for 205 runs incl. empty). deferred: V3-vetoed cluster count (needs BM clusters; flagged-row keys kept in candidates.npz for a local join); F3 write-up section (out of scope).
+- 2026-12-19 F4 (Mac part): done; FS/validation_20261219.tsv: 24603 (6 splits) identical in every energy split row (res_cb, res_cb_oos, mu_ep, yield; diff 0), exotic f1-f5 per module and candidates, pile-up cut/big/k counts per module vs the Nov-11 scan (n_cut 20165), sigma_core 146.052 vs 146.05 ps (e-p 129.467 vs 129.47); 25257 and 24911: exotic, pile-up (n_cut 11391 / 7520) identical, sigma_core all within 0.001 ps, e-p within 0.03 ps; energy per-run in-job rows 1.774 vs 1.744 % (25257) and 1.492 vs 1.466 % (24911): D13 deviation, the one-run report skips the ring calibration at 2.24/3.49; stage 2 over the local runs reproduces Table 21 split rows exactly (max diff 0; 2.24: 5 runs, 3.49: 2 runs, 0.73: 2 runs, rt 3.160 +- 0.018). 24590 N_s = 2 stride: time and exotic within 2 SE, res_cb_oos 3.253 vs 3.176 (fails 2 SE: module set depends on N_s). deferred: farm part (F0).
+## Todo
+
+- [x] F2: slice 1 (run lists, `make_runlists.py`, generator dry run)
+- [x] F1: slice 2 (`reduce_run.py`, `farm_job.sh`, `farm_env.sh`, tests on 24590)
+- [ ] F0: slice 3 (login fixed, venv, build, golden, swif2 syntax, smoke job, `compare_farm_local.py` PASS)
+- [ ] F2: slice 4 (2.24 and 0.73 workflows; 3.49 after Q1; `missing.sh` empty; outputs fetched)
+- [ ] F3: slice 5 (`FS/local/*`, TSVs, PDFs, write-up section)
+- [ ] F4, F5: slice 6 (`validation_<date>.tsv`, `farm_scan_syst_<date>.{tsv,pdf}`)
