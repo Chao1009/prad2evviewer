@@ -397,6 +397,7 @@ int main(int argc, char *argv[])
         expected_peak = analysis::PhysicsTools::ExpectedEnergy(theta_deg, gRunConfig.Ebeam, "ep");
 
         auto fit_result = physics.fitPeak(h, expected_peak, false, use_crystal_ball);
+        if(InHyCalRing(mod->x, mod->y, 0.0, 4.)) fit_result = physics.fitPeak(h, expected_peak, false, true);
         float peak = static_cast<float>(fit_result[0]);
         float sigma = static_cast<float>(fit_result[1]);
         float chi2 = static_cast<float>(fit_result[2]);
