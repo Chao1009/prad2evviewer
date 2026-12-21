@@ -652,7 +652,7 @@ bool ProcessRawFiles (const std::string &input_raw, const RunConfig &run_cfg,
 
         float theta = std::atan2(std::sqrt(hits[0].x*hits[0].x + hits[0].y*hits[0].y), run_cfg.hycal_z) * 180.0f / M_PI;
 
-        if (run_cfg.Ebeam < 1000.f && theta < 1.4f && Veto_Moller(hits[0].x, hits[0].y, veto_results)) continue;
+        if (run_cfg.Ebeam < 1000.f && theta < 1.3f && Veto_Moller(hits[0].x, hits[0].y, veto_results)) continue;
 
         // require hit to be in central 3x3 of a 5x5 grid in single central module (|xd|,|yd| < 0.3)
         const auto [xd, yd] = mod->cell_offset<float>(hits[0].x, hits[0].y);

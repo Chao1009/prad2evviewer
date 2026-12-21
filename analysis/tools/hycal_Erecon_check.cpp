@@ -664,7 +664,7 @@ static bool processRootFile(const std::string &input_file, const RunConfig &run_
                 * 180.0f / M_PI;
             const int theta_bin = result->h1_yield_theta->GetXaxis()->FindBin(theta);
 
-            if (run_config.Ebeam < 1000.f && theta < 1.4f && Veto_Moller(hc_hit.x, hc_hit.y, veto_results)) continue;
+            if (run_config.Ebeam < 1000.f && theta < 1.3f && Veto_Moller(hc_hit.x, hc_hit.y, veto_results)) continue;
 
             if (theta_bin >= 1 && theta_bin <= Nbins) {
                 result->h1_yield_theta->Fill(
@@ -740,7 +740,7 @@ static bool processRootFile(const std::string &input_file, const RunConfig &run_
                 const double expect_energy = analysis::PhysicsTools::ExpectedEnergy(
                     theta, run_config.Ebeam, "ee");
 
-                if (run_config.Ebeam < 1000.f && theta < 1.4f && !Veto_Moller(hc_hit.x, hc_hit.y, veto_results)) continue;
+                if (run_config.Ebeam < 1000.f && theta < 1.3f && !Veto_Moller(hc_hit.x, hc_hit.y, veto_results)) continue;
 
                 float theta_mod = std::atan2(std::sqrt(mod->x*mod->x + mod->y*mod->y), run_config.hycal_z) * 180.f / M_PI;
                 double expect_energy_mod = analysis::PhysicsTools::ExpectedEnergy(

@@ -596,6 +596,17 @@ static bool processRootFile(const std::string &input_file, const RunConfig &run_
 
             if (!InHyCalRing(hc_hit.x, hc_hit.y, 2.0, 16.)) continue;
 
+            VetoHits veto_results[4];
+            if (run_config.Ebeam < 1000.f){
+                FillVetoResult(event, event.cl_time[0], veto_results);
+            }
+
+            const float theta = std::atan2(
+                std::sqrt(hc_hit.x * hc_hit.x + hc_hit.y * hc_hit.y), hc_hit.z)
+                * 180.0f / M_PI;
+
+            if (run_config.Ebeam < 1000.f && theta < 1.3f && Veto_Moller(hc_hit.x, hc_hit.y, veto_results)) continue;
+
             const auto *mod = hycal.module_by_id(event.cl_center[0]);
             if (!mod) continue;
             const auto [xd_hycal, yd_hycal] =
@@ -628,10 +639,8 @@ static bool processRootFile(const std::string &input_file, const RunConfig &run_
             for (int j = 0; j < event.n_clusters; ++j) {
                 if (event.cl_nblocks[j] < 3) continue;
                 if (event.matchFlag[j] == 0) continue;
-                if (event.cl_energy[j] >
-                    run_config.Ebeam -
-                    3.0f * 0.03f / std::sqrt(run_config.Ebeam / 1000.f) *
-                    run_config.Ebeam)
+                if (run_config.Ebeam > 1000.f && event.cl_energy[j] > run_config.Ebeam -
+                    3.0f * 0.03f / std::sqrt(run_config.Ebeam / 1000.f) * run_config.Ebeam)
                     continue;
 
                 HCHit hc_hit;
@@ -641,6 +650,17 @@ static bool processRootFile(const std::string &input_file, const RunConfig &run_
                 hc_hit.z = event.cl_z[j];
                 hc_hit.energy = event.cl_energy[j];
                 if (!InHyCalRing(hc_hit.x, hc_hit.y, 2.0, 16.)) continue;
+
+                VetoHits veto_results[4];
+                if (run_config.Ebeam < 1000.f){
+                    FillVetoResult(event, event.cl_time[0], veto_results);
+                }
+
+                float theta = std::atan2(
+                    std::sqrt(hc_hit.x * hc_hit.x + hc_hit.y * hc_hit.y), hc_hit.z)
+                    * 180.0f / M_PI;
+
+                if (run_config.Ebeam < 1000.f && theta < 1.3f && !Veto_Moller(hc_hit.x, hc_hit.y, veto_results)) continue;
 
                 bool has_gem_hit = false;
                 for (int did = 3; did >= 0; --did) {
@@ -665,7 +685,7 @@ static bool processRootFile(const std::string &input_file, const RunConfig &run_
 
                 // scaled to the expected energy at the modules center to uncorrlate
                 // the beam center offset dependence
-                const float theta = std::atan2(
+                theta = std::atan2(
                     std::sqrt(gem_hit.x * gem_hit.x + gem_hit.y * gem_hit.y), gem_hit.z) * 180.0f / M_PI;
                 const double expect_energy = analysis::PhysicsTools::ExpectedEnergy(
                     theta, run_config.Ebeam, "ee");
