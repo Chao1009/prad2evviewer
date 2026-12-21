@@ -253,7 +253,8 @@ int main(int argc, char *argv[])
                         Form("h1_energy_grid_W%d_%d_%d", module_number, i, j))));
                 grid->SetTitle(Form("Energy Grid W%d;E_{recon} [MeV];Counts", module_number));
                 const bool use_crystal_ball =
-                    InHyCalRing(module->x, module->y, 0.0, 4.);
+                    gRunConfig.Ebeam < 1000.f
+                    && InHyCalRing(module->x, module->y, 0.0, 4.);
                 auto fit = analysis::PhysicsTools::fitPeak(
                     grid.get(), static_cast<float>(expected_energy), true,
                     use_crystal_ball);
@@ -315,7 +316,8 @@ int main(int argc, char *argv[])
                 if (merged->h1_energy_grid_allModule[m][i][j]->GetEntries() < 1000)
                     merged->h1_energy_grid_allModule[m][i][j]->Rebin(2);
                 const bool use_crystal_ball =
-                    InHyCalRing(module->x, module->y, 0.0, 4.);
+                    gRunConfig.Ebeam < 1000.f
+                    && InHyCalRing(module->x, module->y, 0.0, 4.);
                 auto fit = analysis::PhysicsTools::fitPeak(
                     merged->h1_energy_grid_allModule[m][i][j].get(),
                     static_cast<float>(expected_energy), true,

@@ -215,7 +215,9 @@ int main(int argc, char *argv[])
         expected_energy = analysis::PhysicsTools::ExpectedEnergy(
             theta, gRunConfig.Ebeam, mode == EnergyMode::Ep ? "ep" : "ee");
         auto fit_result = physics.fitPeak(energy_histogram, expected_energy, true, false);
-        if(InHyCalRing(mod->x, mod->y, 0.0, 4.)) fit_result = physics.fitPeak(energy_histogram, expected_energy, true, true);
+        if (gRunConfig.Ebeam < 1000.f
+                && InHyCalRing(mod->x, mod->y, 0.0, 4.))
+            fit_result = physics.fitPeak(energy_histogram, expected_energy, true, true);
         const float peak = static_cast<float>(fit_result[0]);
         const float sigma = static_cast<float>(fit_result[1]);
         const float chi2 = static_cast<float>(fit_result[2]);
@@ -261,7 +263,8 @@ int main(int argc, char *argv[])
         for (int k = 0; k < 3; ++k) {
             if (hists[k]->GetEntries() < 200) continue;
             auto fit = physics.fitPeak(hists[k], static_cast<float>(expected_energy), true, false);
-            if (angle < 0.8) fit = physics.fitPeak(hists[k], static_cast<float>(expected_energy), true, true);
+            if (gRunConfig.Ebeam < 1000.f && angle < 0.8)
+                fit = physics.fitPeak(hists[k], static_cast<float>(expected_energy), true, true);
             if (fit[0] <= 0. || fit[1] <= 0.) continue;
             FitSeries &s = series[k];
             s.angle.push_back(angle);
