@@ -70,6 +70,9 @@ struct HistResult {
     std::vector<std::unique_ptr<TH1F>> h1_Erecon_theta_center;
     std::vector<std::unique_ptr<TH1F>> h1_Erecon_theta_edge;
     std::vector<std::unique_ptr<TH1F>> h1_E_modules;
+    std::array<std::unique_ptr<TH1F>, 4> h1_veto_delta_time;
+    std::array<std::unique_ptr<TH1F>, 4> h1_veto_integral;
+    std::array<std::unique_ptr<TH1F>, 4> h1_veto_height;
     HistList all;
     long long events_processed = 0;
 };
@@ -211,7 +214,7 @@ int main(int argc, char *argv[])
             gRunConfig.hycal_z + fdec::shower_depth(mod->id, expected_energy)) * 180.0f / M_PI;
         expected_energy = analysis::PhysicsTools::ExpectedEnergy(
             theta, gRunConfig.Ebeam, mode == EnergyMode::Ep ? "ep" : "ee");
-        auto fit_result = physics.fitPeak(energy_histogram, expected_energy, true);
+        auto fit_result = physics.fitPeak(energy_histogram, expected_energy, true, true);
         const float peak = static_cast<float>(fit_result[0]);
         const float sigma = static_cast<float>(fit_result[1]);
         const float chi2 = static_cast<float>(fit_result[2]);
@@ -256,7 +259,7 @@ int main(int argc, char *argv[])
         bool has_fit = false;
         for (int k = 0; k < 3; ++k) {
             if (hists[k]->GetEntries() < 200) continue;
-            const auto fit = physics.fitPeak(hists[k], static_cast<float>(expected_energy), true);
+            const auto fit = physics.fitPeak(hists[k], static_cast<float>(expected_energy), true, true);
             if (fit[0] <= 0. || fit[1] <= 0.) continue;
             FitSeries &s = series[k];
             s.angle.push_back(angle);
@@ -351,53 +354,84 @@ int main(int argc, char *argv[])
         {20, kBlue + 1, "All", "ep"},
         {21, kGreen + 2, "Center", "p"},
         {22, kOrange + 1, "Edge", "p"}};
-    // The first graph carries the frame, so it is drawn with the axes.
-    const auto draw_series = [&](TGraphErrors *graphs) {
+    const auto draw_series = [&](TGraphErrors *graphs, const char *title,
+                                 double y_min, double y_max, bool upper) {
+        int frame_index = -1;
         for (int k = 0; k < 3; ++k) {
             graphs[k].SetMarkerStyle(series_style[k].marker);
             graphs[k].SetMarkerColor(series_style[k].color);
             graphs[k].SetLineColor(series_style[k].color);
-            graphs[k].Draw(k == 0 ? "AP" : "P SAME");
+            if (frame_index < 0 && graphs[k].GetN() > 0)
+                frame_index = k;
         }
+
+        TH1 *hist_frame = nullptr;
+        if (frame_index >= 0) {
+            TGraphErrors &frame = graphs[frame_index];
+            frame.SetTitle(title);
+            frame.GetXaxis()->SetLimits(binEdge[0], binEdge[Nbins]);
+            frame.SetMinimum(y_min);
+            frame.SetMaximum(y_max);
+            frame.Draw("AP");
+        } else {
+            hist_frame = gPad->DrawFrame(
+                binEdge[0], y_min, binEdge[Nbins], y_max, title);
+            hist_frame->GetXaxis()->SetLimits(binEdge[0], binEdge[Nbins]);
+        }
+
+        for (int k = 0; k < 3; ++k) {
+            if (k != frame_index && graphs[k].GetN() > 0)
+                graphs[k].Draw("P SAME");
+        }
+
+        TAxis *x_axis = frame_index >= 0
+            ? graphs[frame_index].GetXaxis() : hist_frame->GetXaxis();
+        TAxis *y_axis = frame_index >= 0
+            ? graphs[frame_index].GetYaxis() : hist_frame->GetYaxis();
+        if (upper) {
+            x_axis->SetLabelSize(0.0);
+            x_axis->SetTitleSize(0.0);
+            y_axis->SetLabelSize(0.045);
+            y_axis->SetTitleSize(0.045);
+            y_axis->SetTitleOffset(0.81);
+        } else {
+            x_axis->SetLabelSize(0.060);
+            x_axis->SetTitleSize(0.070);
+            x_axis->SetTitleOffset(1.05);
+            y_axis->SetLabelSize(0.08);
+            y_axis->SetTitleSize(0.08);
+            y_axis->SetTitleOffset(0.58);
+        }
+        y_axis->CenterTitle();
     };
 
     upper_pad.cd();
-    TGraphErrors &gErecon_frame = gErecon_vs_theta[0];
-    gErecon_frame.SetTitle("Reconstructed energy vs angle; ;E_{recon} [MeV]");
-    gErecon_frame.GetXaxis()->SetLimits(binEdge[0], binEdge[Nbins]);
-    gErecon_frame.GetXaxis()->SetLabelSize(0.0);
-    gErecon_frame.GetXaxis()->SetTitleSize(0.0);
-    gErecon_frame.GetYaxis()->SetLabelSize(0.045);
-    gErecon_frame.GetYaxis()->SetTitleSize(0.045);
-    gErecon_frame.GetYaxis()->SetTitleOffset(0.81);
-    gErecon_frame.GetYaxis()->CenterTitle();
-    gErecon_frame.SetMinimum(energy_min_value);
-    gErecon_frame.SetMaximum(energy_max_value);
-    draw_series(gErecon_vs_theta);
+    draw_series(gErecon_vs_theta,
+                "Reconstructed energy vs angle; ;E_{recon} [MeV]",
+                energy_min_value, energy_max_value, true);
     gExpectedE_vs_theta.SetLineColor(kRed + 1);
     gExpectedE_vs_theta.SetLineWidth(2);
-    gExpectedE_vs_theta.Draw("L SAME");
+    if (gExpectedE_vs_theta.GetN() > 0)
+        gExpectedE_vs_theta.Draw("L SAME");
     TLegend energy_legend(0.62, 0.78, 0.93, 0.92);
-    for (int k = 0; k < 3; ++k)
+    bool has_energy_legend_entries = false;
+    for (int k = 0; k < 3; ++k) {
+        if (gErecon_vs_theta[k].GetN() == 0) continue;
         energy_legend.AddEntry(&gErecon_vs_theta[k], series_style[k].label,
                                series_style[k].legend_option);
-    energy_legend.AddEntry(&gExpectedE_vs_theta, "Expected E", "l");
-    energy_legend.Draw();
+        has_energy_legend_entries = true;
+    }
+    if (gExpectedE_vs_theta.GetN() > 0) {
+        energy_legend.AddEntry(&gExpectedE_vs_theta, "Expected E", "l");
+        has_energy_legend_entries = true;
+    }
+    if (has_energy_legend_entries)
+        energy_legend.Draw();
 
     lower_pad.cd();
-    TGraphErrors &gResolution_frame = gResolution_vs_theta[0];
-    gResolution_frame.SetTitle("Energy resolution vs angle;Scattering angle [deg];#sigma / E * #sqrt{E[GeV]} [%]");
-    gResolution_frame.GetXaxis()->SetLimits(binEdge[0], binEdge[Nbins]);
-    gResolution_frame.GetXaxis()->SetLabelSize(0.060);
-    gResolution_frame.GetXaxis()->SetTitleSize(0.070);
-    gResolution_frame.GetXaxis()->SetTitleOffset(1.05);
-    gResolution_frame.GetYaxis()->SetLabelSize(0.08);
-    gResolution_frame.GetYaxis()->SetTitleSize(0.08);
-    gResolution_frame.GetYaxis()->SetTitleOffset(0.58);
-    gResolution_frame.GetYaxis()->CenterTitle();
-    gResolution_frame.SetMinimum(resolution_min_value);
-    gResolution_frame.SetMaximum(resolution_max_value);
-    draw_series(gResolution_vs_theta);
+    draw_series(gResolution_vs_theta,
+                "Energy resolution vs angle;Scattering angle [deg];#sigma / E * #sqrt{E[GeV]} [%]",
+                resolution_min_value, resolution_max_value, false);
     c_reconE.Update();
 
     std::array<TGraphErrors, 3> gRelativeEnergy_vs_theta;
@@ -429,26 +463,22 @@ int main(int argc, char *argv[])
     TCanvas c_relative_energy(
         "c_relative_energy", "Relative reconstructed energy difference vs angle", 900, 600);
     c_relative_energy.SetGrid();
-    TGraphErrors &gRelativeEnergy_frame = gRelativeEnergy_vs_theta[0];
-    gRelativeEnergy_frame.SetTitle(
-        "Relative reconstructed energy difference vs angle;"
-        "Scattering angle [deg];(E_{recon}-E_{expect})/E_{expect}");
-    gRelativeEnergy_frame.GetXaxis()->SetLimits(binEdge[0], binEdge[Nbins]);
-    gRelativeEnergy_frame.GetYaxis()->SetTitleOffset(1.15);
-    gRelativeEnergy_frame.GetYaxis()->CenterTitle();
-    gRelativeEnergy_frame.SetMinimum(relative_energy_min);
-    gRelativeEnergy_frame.SetMaximum(relative_energy_max);
-    draw_series(gRelativeEnergy_vs_theta.data());
+    draw_series(gRelativeEnergy_vs_theta.data(),
+                "Relative reconstructed energy difference vs angle;"
+                "Scattering angle [deg];(E_{recon}-E_{expect})/E_{expect}",
+                relative_energy_min, relative_energy_max, false);
     TLine expected_energy_line(binEdge[0], 0.0, binEdge[Nbins], 0.0);
     expected_energy_line.SetLineColor(kRed + 1);
     expected_energy_line.SetLineStyle(2);
     expected_energy_line.SetLineWidth(2);
     expected_energy_line.Draw("SAME");
     TLegend relative_energy_legend(0.72, 0.78, 0.93, 0.92);
-    for (int k = 0; k < 3; ++k)
+    for (int k = 0; k < 3; ++k) {
+        if (gRelativeEnergy_vs_theta[k].GetN() == 0) continue;
         relative_energy_legend.AddEntry(&gRelativeEnergy_vs_theta[k],
                                         series_style[k].label,
                                         series_style[k].legend_option);
+    }
     relative_energy_legend.AddEntry(&expected_energy_line, "Zero difference", "l");
     relative_energy_legend.Draw();
     c_relative_energy.Update();
@@ -484,6 +514,14 @@ int main(int argc, char *argv[])
     output_file.cd("E_modules");
     for (int i = 0; i < 1156; ++i) {
         merged->h1_E_modules[i]->Write();
+    }
+    output_file.cd();
+    output_file.mkdir("Veto");
+    output_file.cd("Veto");
+    for (int veto = 0; veto < 4; ++veto) {
+        merged->h1_veto_delta_time[veto]->Write();
+        merged->h1_veto_integral[veto]->Write();
+        merged->h1_veto_height[veto]->Write();
     }
     output_file.cd();
     output_file.Close();
@@ -541,6 +579,20 @@ static std::unique_ptr<HistResult> makeHistResult(const std::string &suffix)
             Form("Module W%d cluster energy;E (MeV);Counts", mod_id - 1000),
             energy_bins, energy_min, energy_max));
     }
+    for (int veto = 0; veto < 4; ++veto) {
+        result->h1_veto_delta_time[veto] = Book<TH1F>(result->all,
+            Form("h1_veto%d_delta_time%s", veto + 1, name_suffix.c_str()),
+            Form("Veto %d cluster-veto time difference;#Delta t [ns];Counts", veto + 1),
+            400, -100, 100);
+        result->h1_veto_integral[veto] = Book<TH1F>(result->all,
+            Form("h1_veto%d_integral%s", veto + 1, name_suffix.c_str()),
+            Form("Veto %d peak integral;Integral;Counts", veto + 1),
+            1000, 0, 100000);
+        result->h1_veto_height[veto] = Book<TH1F>(result->all,
+            Form("h1_veto%d_height%s", veto + 1, name_suffix.c_str()),
+            Form("Veto %d peak ADC height;ADC height;Counts", veto + 1),
+            1000, 0, 5000);
+    }
     return result;
 }
 
@@ -582,6 +634,18 @@ static bool processRootFile(const std::string &input_file, const RunConfig &run_
             hc_hit.z = event.cl_z[0];
             hc_hit.energy = event.cl_energy[0];
 
+            VetoHits veto_results[4];
+            if (run_config.Ebeam < 1000.f){
+                FillVetoResult(event, event.cl_time[0], veto_results);
+                for (int veto = 0; veto < 4; ++veto) {
+                    const VetoHits &hit = veto_results[veto];
+                    if (!hit.hit) continue;
+                    result->h1_veto_delta_time[veto]->Fill(event.cl_time[0] - hit.time);
+                    result->h1_veto_integral[veto]->Fill(hit.integral);
+                    result->h1_veto_height[veto]->Fill(hit.height);
+                }
+            }
+
             // Move back to HyCal center coordinates
             // Get the raw reconstructed position before shower depth and beam center correction
             GetProjection(hc_hit, hc_hit.z + fdec::shower_depth(event.cl_center[0], event.cl_energy[0]));
@@ -599,6 +663,9 @@ static bool processRootFile(const std::string &input_file, const RunConfig &run_
                 std::sqrt(hc_hit.x * hc_hit.x + hc_hit.y * hc_hit.y), hc_hit.z)
                 * 180.0f / M_PI;
             const int theta_bin = result->h1_yield_theta->GetXaxis()->FindBin(theta);
+
+            if (run_config.Ebeam < 1000.f && theta < 1.4f && Veto_Moller(hc_hit.x, hc_hit.y, veto_results)) continue;
+
             if (theta_bin >= 1 && theta_bin <= Nbins) {
                 result->h1_yield_theta->Fill(
                     theta, 1.0 / result->h1_yield_theta->GetXaxis()->GetBinWidth(theta_bin));
@@ -636,7 +703,7 @@ static bool processRootFile(const std::string &input_file, const RunConfig &run_
                 hc_hit.z = event.cl_z[j];
                 hc_hit.energy = event.cl_energy[j];
 
-                if (hc_hit.energy > run_config.Ebeam - 3.0f * 0.03 / std::sqrt(run_config.Ebeam / 1000.f) * run_config.Ebeam)
+                if ( run_config.Ebeam > 1000.0f && hc_hit.energy > run_config.Ebeam - 3.0f * 0.03 / std::sqrt(run_config.Ebeam / 1000.f) * run_config.Ebeam)
                     continue;
 
                 GEMHit gem_hit;
@@ -651,6 +718,18 @@ static bool processRootFile(const std::string &input_file, const RunConfig &run_
                 // Project to HyCal surface
                 GetProjection(gem_hit, hc_hit.z);
 
+                VetoHits veto_results[4];
+                if (run_config.Ebeam < 1000.f){
+                    FillVetoResult(event, event.cl_time[0], veto_results);
+                    for (int veto = 0; veto < 4; ++veto) {
+                        const VetoHits &hit = veto_results[veto];
+                        if (!hit.hit) continue;
+                        result->h1_veto_delta_time[veto]->Fill(event.cl_time[0] - hit.time);
+                        result->h1_veto_integral[veto]->Fill(hit.integral);
+                        result->h1_veto_height[veto]->Fill(hit.height);
+                    }
+                }
+
                 const auto *mod = hycal.module_by_id(event.cl_center[j]);
                 if (!mod) continue;
                 const int module_index = mod->id - 1001;
@@ -660,6 +739,8 @@ static bool processRootFile(const std::string &input_file, const RunConfig &run_
                     std::sqrt(gem_hit.x * gem_hit.x + gem_hit.y * gem_hit.y), gem_hit.z) * 180.0f / M_PI;
                 const double expect_energy = analysis::PhysicsTools::ExpectedEnergy(
                     theta, run_config.Ebeam, "ee");
+
+                if (run_config.Ebeam < 1000.f && theta < 1.4f && !Veto_Moller(hc_hit.x, hc_hit.y, veto_results)) continue;
 
                 float theta_mod = std::atan2(std::sqrt(mod->x*mod->x + mod->y*mod->y), run_config.hycal_z) * 180.f / M_PI;
                 double expect_energy_mod = analysis::PhysicsTools::ExpectedEnergy(

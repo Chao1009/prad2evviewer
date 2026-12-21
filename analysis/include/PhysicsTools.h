@@ -8,11 +8,14 @@
 //=============================================================================
 
 #include "HyCalSystem.h"
+#include "EventData.h"
 #include <TH1F.h>
 #include <TH2F.h>
+#include <algorithm>
 #include <array>
 #include <cmath>
 #include <string>
+#include <type_traits>
 #include <vector>
 #include <memory>
 
@@ -64,6 +67,91 @@ inline bool InHyCalRing(double x, double y, double inner, double outer,
 {
     return (std::fabs(x) > pitch_x * inner || std::fabs(y) > pitch_y * inner)
         && (std::fabs(x) < pitch_x * outer && std::fabs(y) < pitch_y * outer);
+}
+
+//data structure for storing the veto hits used for analysis (passing time cut and integral/ADC cut)
+struct VetoHits
+{
+    int id;
+    bool hit;
+    float time;
+    float integral;
+    float height;
+
+    VetoHits() : id(0), hit(false), time(0.f), integral(0.f), height(0.f) {}
+    VetoHits(int id_, bool hit_, float time_, float integral_, float height_)
+        : id(id_), hit(hit_), time(time_), integral(integral_), height(height_) {}
+};
+
+template <typename Event>
+inline void FillVetoResult(const Event &ev, float cl_time, VetoHits (&results)[4],
+                           float integral_min = 2000.f, float height_min = 500.f,
+                           float dt_1 = 35.0f, float dt_2 = 35.0f,
+                           float dt_3 = 33.5f, float dt_4 = 32.8f,
+                           float time_window = 2.0f)
+{
+    static_assert(std::is_same_v<Event, prad2::ReconEventData>
+                  || std::is_same_v<Event, prad2::RawEventData>,
+                  "FillVetoResult requires RawEventData or ReconEventData");
+
+    for (int i = 0; i < 4; ++i)
+        results[i] = VetoHits(i + 1, false, 0.f, 0.f, 0.f);
+
+    const std::array<float, 4> time_offsets = {dt_1, dt_2, dt_3, dt_4};
+    int channel_count;
+    if constexpr (std::is_same_v<Event, prad2::ReconEventData>)
+        channel_count = std::min(ev.veto_nch, 4);
+    else
+        channel_count = std::min(ev.nch, prad2::kMaxChannels);
+
+    for (int channel = 0; channel < channel_count; ++channel) {
+        int id;
+        int peak_count;
+        const float *peak_times;
+        const float *peak_integrals;
+        const float *peak_heights;
+        if constexpr (std::is_same_v<Event, prad2::ReconEventData>) {
+            id = ev.veto_id[channel];
+            peak_count = ev.veto_npeaks[channel];
+            peak_times = ev.veto_peak_time[channel];
+            peak_integrals = ev.veto_peak_integral[channel];
+            peak_heights = ev.veto_peak_height[channel];
+        } else {
+            if (ev.module_type[channel] != prad2::MOD_VETO) continue;
+            id = static_cast<int>(ev.module_id[channel]) - prad2::kVetoIdBase;
+            peak_count = ev.npeaks[channel];
+            peak_times = ev.peak_time[channel];
+            peak_integrals = ev.peak_integral[channel];
+            peak_heights = ev.peak_height[channel];
+        }
+        if (id < 1 || id > 4) continue;
+
+        peak_count = std::min(peak_count, fdec::MAX_PEAKS);
+        VetoHits &result = results[id - 1];
+        for (int peak = 0; peak < peak_count; ++peak) {
+            const float time = peak_times[peak];
+            const float integral = peak_integrals[peak];
+            const float height = peak_heights[peak];
+            if (!std::isfinite(time) || !std::isfinite(integral) || !std::isfinite(height))
+                continue;
+            if (std::abs(cl_time - time - time_offsets[id - 1]) > time_window
+                || integral < integral_min || height < height_min)
+                continue;
+
+            if (!result.hit || integral > result.integral)
+                result = VetoHits(id, true, time, integral, height);
+        }
+    }
+}
+
+inline bool Veto_Moller(double x, double y, const VetoHits (&veto_result)[4])
+{
+    // Returns true if either veto counter bordering the Moller quadrant fired.
+    if (x < 0 && y < 0) return veto_result[0].hit || veto_result[1].hit;
+    if (x < 0 && y > 0) return veto_result[0].hit || veto_result[3].hit;
+    if (x > 0 && y < 0) return veto_result[1].hit || veto_result[2].hit;
+    if (x > 0 && y > 0) return veto_result[2].hit || veto_result[3].hit;
+    return false;
 }
 
 class PhysicsTools

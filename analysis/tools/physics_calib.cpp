@@ -644,6 +644,15 @@ bool ProcessRawFiles (const std::string &input_raw, const RunConfig &run_cfg,
         if (fdec::test_bit(hits[0].flag, fdec::kDeadModule)) continue;
         //if (fdec::test_bit(hits[0].flag, fdec::kSplit)) continue;
 
+        VetoHits veto_results[4];
+        if (run_cfg.Ebeam < 1000.f){
+            FillVetoResult(*in, hits[0].time, veto_results);
+        }
+
+        float theta = std::atan2(std::sqrt(hits[0].x*hits[0].x + hits[0].y*hits[0].y), run_cfg.hycal_z) * 180.0f / M_PI;
+
+        if (run_cfg.Ebeam < 1000.f && theta < 1.4f && Veto_Moller(hits[0].x, hits[0].y, veto_results)) continue;
+
         // require hit to be in central 3x3 of a 5x5 grid in single central module (|xd|,|yd| < 0.3)
         const auto [xd, yd] = mod->cell_offset<float>(hits[0].x, hits[0].y);
         if ((std::abs(xd) >= 0.3f || std::abs(yd) >= 0.3f) && central_region
@@ -670,7 +679,6 @@ bool ProcessRawFiles (const std::string &input_raw, const RunConfig &run_cfg,
 
         res->h1_E_modules[mod->id-1001]->Fill(hits[0].energy_square);
         res->h1_E_modules_island[mod->id-1001]->Fill(hits[0].energy);
-        float theta = std::atan2(std::sqrt(hits[0].x*hits[0].x + hits[0].y*hits[0].y), run_cfg.hycal_z) * 180.0f / M_PI;
         res->h2_energy_theta->Fill(theta, hits[0].energy_square);
         res->hit_pos->Fill(hits[0].x, hits[0].y);
         res->h_E_1cl->Fill(hits[0].energy_square);

@@ -423,7 +423,7 @@ std::array<double, 5> PhysicsTools::fitCrystalBall(TH1F *h, float expectPeak,
                                                   float alpha, float n, bool withError)
 {
     PeakWindow w;
-    if (!findPeakWindow(h, expectPeak, 0.7, 1.3, 0.05, 6.0, w)) return {0., 0., 0., 0., 0.};
+    if (!findPeakWindow(h, expectPeak, 0.7, 1.3, 0.4, 6.0, w)) return {0., 0., 0., 0., 0.};
 
     TF1 cb("_fcb_", crystalBallFunc, w.lo, w.hi, 5);
     cb.SetParName(0, "amp");
