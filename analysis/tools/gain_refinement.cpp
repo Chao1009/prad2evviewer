@@ -56,7 +56,7 @@ namespace {
 
 constexpr int kModuleIdFirst = 1001;
 constexpr int kModuleCount = 1156;
-constexpr double kMinimumEntries = 1000.0;
+constexpr double kMinimumEntries = 500.0;
 
 struct InputRun {
     std::string path;
@@ -581,8 +581,11 @@ int main(int argc, char *argv[])
                 start = end + 1;
                 continue;
             }
+            const bool use_crystal_ball =
+                runs[start].config.Ebeam < 1000.f
+                && analysis::InHyCalRing(module->x, module->y, 0.0, 4.);
             const auto fit = analysis::PhysicsTools::fitPeak(
-                merged.get(), expected, true);
+                merged.get(), expected, true, use_crystal_ball);
             if (!(fit[0] > 0.0) || !std::isfinite(fit[0])) {
                 failed_fit_count += end - start + 1;
                 start = end + 1;
