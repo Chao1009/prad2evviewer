@@ -68,7 +68,7 @@
             "from_run":    24550,
             "beam_energy": 728.9,
             "calibration": {"file": "calibration/PRad2_0p7_round1_1-1.json"},
-            "gain_factor": {"data_dir": "", "ref_run":  24583, "ref_PMT": 12, "refine":""}
+            "gain_factor": {"data_dir": "", "ref_run":  24583, "ref_PMT": 12, "refine":"gain_ref_PRad2_0pt7.json"}
             
         },
         {
@@ -76,13 +76,13 @@
             "from_run":    24579,
             "beam_energy": 728.9,
             "calibration": {"file": "calibration/PRad2_0p7_round1_1-2.json"},
-            "gain_factor": {"data_dir": "", "ref_run":  24583, "ref_PMT": 12, "refine":""}
+            "gain_factor": {"data_dir": "", "ref_run":  24583, "ref_PMT": 12, "refine":"gain_ref_PRad2_0pt7.json"}
         },
         {
             "// calibration period 2 of 0.7GeV": "",
             "from_run":    24626,
             "calibration": {"file": "calibration/PRad2_0p7_round1_2.json"},
-            "gain_factor": {"data_dir": "", "ref_run":  24635, "ref_PMT": 23, "refine":""}
+            "gain_factor": {"data_dir": "", "ref_run":  24635, "ref_PMT": 23, "refine":"gain_ref_PRad2_0pt7.json"}
         },
         {   
             "// calibration period 1 of 3.5GeV": "",
