@@ -252,8 +252,12 @@ int main(int argc, char *argv[])
                     merged->h1_energy_grid_allModule[module_number - 1][i][j]->Clone(
                         Form("h1_energy_grid_W%d_%d_%d", module_number, i, j))));
                 grid->SetTitle(Form("Energy Grid W%d;E_{recon} [MeV];Counts", module_number));
+                const bool use_crystal_ball =
+                    InHyCalRing(module->x, module->y, 0.0, 4.);
                 auto fit = analysis::PhysicsTools::fitPeak(
-                    grid.get(), static_cast<float>(expected_energy), true);
+                    grid.get(), static_cast<float>(expected_energy), true,
+                    use_crystal_ball);
+                
                 // Use the histogram mean when the fit failed or there are too few entries.
                 if (grid->GetEntries() < 200) fit[0] = 0;
                 const double energy = fit[0] != 0 ? fit[0] : grid->GetMean();
@@ -310,9 +314,12 @@ int main(int argc, char *argv[])
                     gRunConfig.hycal_z);
                 if (merged->h1_energy_grid_allModule[m][i][j]->GetEntries() < 1000)
                     merged->h1_energy_grid_allModule[m][i][j]->Rebin(2);
+                const bool use_crystal_ball =
+                    InHyCalRing(module->x, module->y, 0.0, 4.);
                 auto fit = analysis::PhysicsTools::fitPeak(
                     merged->h1_energy_grid_allModule[m][i][j].get(),
-                    static_cast<float>(expected_energy), true);
+                    static_cast<float>(expected_energy), true,
+                    use_crystal_ball);
                 if (merged->h1_energy_grid_allModule[m][i][j]->GetEntries() < 400) fit[0] = 0;
                 const double energy = fit[0] != 0
                     ? (fit_count++, fit[0]) : (mean_count++, merged->h1_energy_grid_allModule[m][i][j]->GetMean());

@@ -261,7 +261,7 @@ int main(int argc, char *argv[])
         for (int k = 0; k < 3; ++k) {
             if (hists[k]->GetEntries() < 200) continue;
             auto fit = physics.fitPeak(hists[k], static_cast<float>(expected_energy), true, false);
-            if (angle > 0.8) fit = physics.fitPeak(hists[k], static_cast<float>(expected_energy), true, true);
+            if (angle < 0.8) fit = physics.fitPeak(hists[k], static_cast<float>(expected_energy), true, true);
             if (fit[0] <= 0. || fit[1] <= 0.) continue;
             FitSeries &s = series[k];
             s.angle.push_back(angle);
