@@ -74,14 +74,6 @@ struct BeamSet {
 };
 constexpr int kNBeams = 3;
 
-bool Vetoed(float cl_time, float sci_time, float sci_int){
-    // Simple veto logic: if the cluster time is within a certain window of the scintillator time, and the scintillator signal is above a threshold, we consider it a vetoed event.
-    const float time_shift = 35.f; // ns
-    const float time_window = 7.f; // ns
-    const float int_threshold = 2000.f; // arbitrary units
-    return (fabs(cl_time - sci_time - time_shift) < time_window) && (sci_int > int_threshold);
-}
-
 int main(int argc, char *argv[]){
     analysis::InitRootThreading();
 
@@ -699,9 +691,22 @@ long long process_event(TTree *tree, const EventVars_Recon &ev, const fdec::HyCa
                     theta, run_config.Ebeam, "ee");
             
             bool is_ep = false;
-            if (energy > run_config.Ebeam - 3.0f * 0.03 / std::sqrt(run_config.Ebeam / 1000.f) * run_config.Ebeam)
+            if (run_config.Ebeam > 1000.f &&
+                energy > run_config.Ebeam - 3.0f * 0.03 / std::sqrt(run_config.Ebeam / 1000.f) * run_config.Ebeam)
                 is_ep = true;
             
+            if (!is_ep && Ebeam < 1000.f) {
+                VetoHits veto_results[4];
+                FillVetoResult(ev, ev.cl_time[0], veto_results);
+
+                const float veto_theta = std::atan2(
+                    std::sqrt(hc_hit.x * hc_hit.x + hc_hit.y * hc_hit.y),
+                    hc_hit.z) * 180.f / M_PI;
+                if (veto_theta < 1.3f
+                    && !Veto_Moller(hc_hit.x, hc_hit.y, veto_results))
+                    continue;
+            }
+
             if (!is_ep){
                 float theta_mod = std::atan2(std::sqrt(mod->x*mod->x + mod->y*mod->y), run_config.hycal_z) * 180.f / M_PI;
                 double expect_energy_mod = analysis::PhysicsTools::ExpectedEnergy(
@@ -721,25 +726,6 @@ long long process_event(TTree *tree, const EventVars_Recon &ev, const fdec::HyCa
             hc_hit.y -= ev.hycal_center_y;
             gem_hit.x -= ev.hycal_center_x;
             gem_hit.y -= ev.hycal_center_y;
-
-            // require the hit near the seed module centre (|xd|,|yd| < 0.15 module sizes)
-            //const auto [xd, yd] = mod->cell_offset<float>(gem_hit.x, gem_hit.y);
-            //if ( std::abs(xd) >= 0.15f || std::abs(yd) >= 0.15f )  continue;
-
-            bool veto = false;
-            float sci_time, sci_int;
-            for(int k = 0; k < ev.veto_nch; k++){
-                for(int p = 0; p < ev.veto_npeaks[k]; p++){
-                    sci_time = ev.veto_peak_time[k][p];
-                    sci_int = ev.veto_peak_integral[k][p];
-                    veto = Vetoed(ev.cl_time[j], sci_time, sci_int);
-                    if(veto) break;
-                }
-                if(veto) break;
-            }
-            if(theta > 1.1) veto = false;
-
-            if(veto && energy > 600. && Ebeam < 1000.f) continue;
 
             energy_hists[mod_id]->Fill(energy);
             energy_vs_theta->Fill(theta, energy);
