@@ -1344,7 +1344,8 @@ bool Replay::Process_LMSgainFactor(const std::string &input_evio, const std::str
         TTree *tree = new TTree("lms_gain", "LMS gain factor calculation");
         prad2::SetLMSWriteBranches(tree, *ev);
 
-        prad2::RawEventData raw;
+        auto raw_storage = std::make_unique<prad2::RawEventData>();
+        auto &raw = *raw_storage;
         const prad2::RawReadStatus raw_status = prad2::SetRawReadBranches(tree_in, raw);
         prad2::RawVectorBindings raw_vecs;
         prad2::BindRawVectorBranches(tree_in, raw, raw_vecs);

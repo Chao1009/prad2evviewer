@@ -588,7 +588,7 @@ static std::unique_ptr<HistResult> makeHistResult(const std::string &suffix)
         result->h1_veto_delta_time[veto] = Book<TH1F>(result->all,
             Form("h1_veto%d_delta_time%s", veto + 1, name_suffix.c_str()),
             Form("Veto %d cluster-veto time difference;#Delta t [ns];Counts", veto + 1),
-            400, -100, 100);
+            400*3, -100, 100);
         result->h1_veto_integral[veto] = Book<TH1F>(result->all,
             Form("h1_veto%d_integral%s", veto + 1, name_suffix.c_str()),
             Form("Veto %d peak integral;Integral;Counts", veto + 1),
