@@ -710,6 +710,33 @@ combines it multiplicatively with the seed for each valid grid cell:
 retain the seed value. A seed grid size is used automatically unless `-g`
 is also supplied; when both are present, they must match.
 
+### hycal_Erecon_check_runs
+
+Reads per-run ROOT files written by `hycal_Erecon_check`, fits the peak in
+each angular-bin energy histogram, and writes one canvas per angle to a
+ROOT file, plus a 3D canvas with angle, run number, and ratio on X, Y, and Z.
+The 3D plot has a centered title, enlarged axis titles and labels, and points
+colored by ratio with a color scale and angle-bin and fitted-ratio errors.
+Each per-angle canvas contains
+the graph of fitted peak divided by expected energy calculated using
+that run's beam-energy configuration, with unity and mean fitted-resolution
+guide lines. Its legend reports the standard deviation of ratios relative to
+unity and maximum absolute deviation from unity, in percent. The ratio axis is
+fixed to 0.978–1.022. Select the matching energy hypothesis with `-m ep` or
+`-m ee`:
+
+For both `ep` and `ee`, each ratio is the fitted peak divided by the expected
+energy at the angular-bin center, calculated with that run's beam energy.
+The `ee` ratios are not normalized by their mean across runs.
+
+```bash
+prad2ana_hycal_Erecon_check_runs 'check_24966*.root' -o run_by_run_check.root -m ep
+```
+
+An input directory may be supplied instead of a filename pattern; its
+`check_*.root` files are processed. The default output is
+`run_by_run_check.root` and the default mode is `ep`.
+
 ## Adding a tool
 
 Create `tools/my_tool.cpp`, then add `my_tool` to the `ANA_TOOLS` list
