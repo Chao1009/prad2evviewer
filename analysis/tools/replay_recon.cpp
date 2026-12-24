@@ -231,9 +231,38 @@ int main(int argc, char *argv[])
     gRunConfig = LoadRunConfig(db_dir + "/runinfo/general.json", run_num);
 
     const auto output_for = [&](const std::string &in) { return output_dir + "/" + makeOutputFile(in); };
-    std::vector<char> output_ok;
+    std::vector<std::string> pending_inputs;
+    std::vector<std::size_t> pending_indices;
+    std::vector<char> output_ok(inputs.size(), 0);
+    for (std::size_t i = 0; i < inputs.size(); ++i) {
+        const std::string output = output_for(inputs[i]);
+        std::error_code ec;
+        const bool is_file = std::filesystem::is_regular_file(output, ec);
+        if (ec) {
+            std::cerr << "Failed to inspect output " << output << ": "
+                      << ec.message() << "\n";
+            return 1;
+        }
+        if (is_file) {
+            const auto size = std::filesystem::file_size(output, ec);
+            if (ec) {
+                std::cerr << "Failed to inspect output " << output << ": "
+                          << ec.message() << "\n";
+                return 1;
+            }
+            if (size > 0) {
+                std::cout << "Skipping existing segment recon: " << output << "\n";
+                output_ok[i] = 1;
+                continue;
+            }
+        }
+        pending_inputs.push_back(inputs[i]);
+        pending_indices.push_back(i);
+    }
+
     std::cerr << "Using HyCal map: " << daq_map << "\n";
-    std::atomic<int> errors{RunReplayPool(inputs, num_threads, daq_config, daq_map, output_for,
+    std::vector<char> replay_ok;
+    std::atomic<int> errors{RunReplayPool(pending_inputs, num_threads, daq_config, daq_map, output_for,
         [&](Replay &replay, const std::string &in, const std::string &out) {
             return isRawReplayFile(in)
                 ? replay.ProcessRaw2Recon(in, out, gRunConfig, db_dir, recon_config,
@@ -241,7 +270,9 @@ int main(int argc, char *argv[])
                 : replay.ProcessWithRecon(in, out, gRunConfig, db_dir, recon_config,
                                           daq_config, gem_ped_file, zerosup_override,
                                           prad1, x17, x17_blind, random, gem_hit, shower_depth_corr);
-        }, &output_ok)};
+        }, &replay_ok)};
+    for (std::size_t i = 0; i < pending_indices.size(); ++i)
+        output_ok[pending_indices[i]] = replay_ok[i];
 
     std::cout << "Done: " << num_files << " files"
               << (errors > 0 ? ", " + std::to_string(errors.load()) + " errors" : "")
