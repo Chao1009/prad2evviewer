@@ -717,6 +717,17 @@ each angular-bin energy histogram, and writes one canvas per angle to a
 ROOT file, plus a 3D canvas with angle, run number, and ratio on X, Y, and Z.
 The 3D plot has a centered title, enlarged axis titles and labels, and points
 colored by ratio with a color scale and angle-bin and fitted-ratio errors.
+It also writes a run-by-run ratio canvas for each module with valid fits,
+using the module energy histograms under `E_modules/`. Module expected
+energies use each run's beam energy and the shower-depth-corrected module
+angle. A summary canvas contains 1D distributions of each module's maximum
+absolute deviation and RMS deviation from the expected energy across runs.
+Two `TH2Poly` HyCal maps show these module-wise statistics as Z values and
+overlay the W module number on each populated PbWO4 crystal; both maps use a
+fixed Z-axis range of 0–1. The maps and their canvases are stored at the ROOT
+file's top level. The output ROOT file keeps the summary canvas and maps at
+the top level, the per-angle and 3D angle canvases in `Erecon_theta/`, and
+module canvases in `E_modules/`.
 Each per-angle canvas contains
 the graph of fitted peak divided by expected energy calculated using
 that run's beam-energy configuration, with unity and mean fitted-resolution
