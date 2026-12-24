@@ -238,6 +238,8 @@ int main(int argc, char *argv[])
         const std::string output = output_for(inputs[i]);
         std::error_code ec;
         const bool is_file = std::filesystem::is_regular_file(output, ec);
+        if (ec == std::errc::no_such_file_or_directory)
+            ec.clear();
         if (ec) {
             std::cerr << "Failed to inspect output " << output << ": "
                       << ec.message() << "\n";
