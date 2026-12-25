@@ -301,3 +301,4 @@ about 60 s per split (estimate); stage 2 about 10 CPU-h per rt. Runs: 23 / 56 / 
 - [ ] F2: slice 4 (2.24 and 0.73 workflows; 3.49 after Q1; `missing.sh` empty; outputs fetched)
 - [ ] F3: slice 5 (`FS/local/*`, TSVs, PDFs, write-up section)
 - [ ] F4, F5: slice 6 (`validation_<date>.tsv`, `farm_scan_syst_<date>.{tsv,pdf}`)
+- 2026-12-26 executor: ifarm smoke FAIL explained (3 fit histograms with equal totals, L1 2/8/216 = bin migration; 6 sigma_M cells <= 6.4e-5 rel, Mac rerun matches reference) and `reference --check --platform` added (exact counters, fit hists L1 <= max(4, 1e-3 total), float fit cells 1e-3; smoke_test.sh auto off Darwin); ifarm tree PASS (platform) / FAIL strict, Mac strict PASS, tests 50 passed 6 skipped; deferred: fit_hists.npz in the committed reference (user's call, L1 tier inactive until reference --make is rerun); F0 smoke tick left to user

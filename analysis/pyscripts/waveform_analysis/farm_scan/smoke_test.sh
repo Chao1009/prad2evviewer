@@ -6,6 +6,9 @@
 #   --root DIR      scratch root for out/ and work/ (default $FS_VOLATILE/smoke; FS_VOLATILE must be set in farm_config.sh)
 # Run as `bash smoke_test.sh` (tcsh login shell: never source it).  About 10-15 min on one core (--workers 1, one split: PR peak 2.75 GB); on a busy login node prefer
 #   srun --account=<FS_ACCOUNT> --partition=<FS_PARTITION> --mem=5G --time=1:00:00 --pty bash smoke_test.sh
+# Platform: the reference is from the Mac (arm64, Accelerate).  FS_REF_PLATFORM=1 (default when `uname -s` is not Darwin; 0 forces strict) adds
+#   --platform to the reference check: integer arrays and counters stay bit-exact, fit-derived histograms and float fit columns get a tolerance
+#   (FIT_HISTS, PLAT_* in local/compare_farm_local.py).  Expected last line on ifarm: `PASS (platform)`.
 # Exit 0 = PASS.  A rerun with the same --root reuses finished steps (delete <root> for a clean run).
 set -euo pipefail
 FSD="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -33,4 +36,5 @@ export FS_OUT_ROOT="$ROOT/out" FS_WORK_ROOT="$ROOT/work" FS_TAG=smoke
 t0=$(date +%s)
 bash "$FSD/job/farm_job.sh" --rt "$RT" --run "$RUN" --splits "$SPLIT" --evio-dir "$EVIO_DIR" --n-s 1 --workers 1
 echo "[smoke] job wall $(( $(date +%s) - t0 )) s (Mac reference: about 520 s for this split at --workers 1)"
-"$PYTHON" "$FSD/local/compare_farm_local.py" reference --check "$FS_OUT_ROOT" "$RT" "$RUN" --ref-dir "$FSD/reference/${RT}_run${RUN}_s10"
+PLAT=""; if [ "${FS_REF_PLATFORM:-$([ "$(uname -s)" = Darwin ] && echo 0 || echo 1)}" = 1 ]; then PLAT="--platform"; fi
+"$PYTHON" "$FSD/local/compare_farm_local.py" reference --check "$FS_OUT_ROOT" "$RT" "$RUN" --ref-dir "$FSD/reference/${RT}_run${RUN}_s10" $PLAT

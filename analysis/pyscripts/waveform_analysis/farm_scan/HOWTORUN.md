@@ -91,8 +91,9 @@ One split (run 24590, split 00010) through the whole job, then checked against t
 bash smoke_test.sh                    # fetches the split with jcache; or: bash smoke_test.sh --evio-dir <dir holding the file>
 ```
 
-Pass = the last line reads `PASS`, the exit code is 0: integer histograms and counters identical, res_cb within 1e-6,
-sigma_core within 0.1 ps. On the Mac the job took 15 min for this split (PR scan 533 s, BM scan 341 s, report 32 s, reductions 14 s).
+Pass on ifarm = the last line reads `PASS (platform)` (the script adds `--platform` off the Mac; `FS_REF_PLATFORM=0|1` overrides), exit code 0: integer
+counters and arrays identical, fit-derived histograms with the same total and L1 <= max(4, 1e-3 total), float fit cells within 1e-3 (rule and measured numbers:
+`CHANGES_20261225.md`, "ifarm smoke 2026-12-26").  Same-platform job-to-job checks stay strict (last line `PASS`). On the Mac the job took 15 min for this split (PR scan 533 s, BM scan 341 s, report 32 s, reductions 14 s).
 A FAIL lists the differing items; do not submit before it passes (see the troubleshooting table).
 
 Then, once, check that the per-split BM scan merged by the job equals the serial BM scan on the farm (verified on the Mac only; `CHANGES_20261225.md`).
@@ -223,5 +224,5 @@ bash submit/jcache_fallback.sh submit 2p24GeV_H2                    # Slurm arra
 | `merge.py` refuses: git hash differs | jobs ran from different commits | rerun the odd runs from the pass commit (finished scans are reused; only reductions rerun) |
 | swif2 rejects an option | option names unverified | `swif2 add-job -help`, edit `stage1_script` in `submit/make_workflow.py` |
 | job killed for memory or time | limits too low | raise `FS_MB_PR_WORKER` / `FS_MB_BM_WORKER` / `FS_MB_REDUCE` / `FS_MB_HEADROOM` (RAM = `fs_ram_mb`) or `FS_TIME_<rt>` in `farm_config.sh` (or lower `FS_CORES`), `resubmit.sh retry` |
-| smoke test FAIL on float items only | different numpy/scipy build | check `env/requirements.txt` versions in the venv |
+| smoke test FAIL on float items only | different numpy/scipy build | check `env/requirements.txt` versions in the venv; a platform-mode FAIL line names its tier (`[platform:exact]` = a real difference) |
 | /volatile quota | about 0.8 GB per run in `work/` | the hit-level `work/` files may be removed after the outputs are fetched and checked |

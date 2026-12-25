@@ -579,6 +579,28 @@ def run_v4(a) -> int:
 # ------------------------------------------------------------------------------------------------------------- reference mode
 REF_TSVS = ("energy_run.tsv", "time_run.tsv", "events.tsv")
 DIGEST_COLS = ("file", "key", "dtype", "shape", "sum", "min", "max", "sha1")
+# --platform mode (smoke test on another CPU / BLAS than the reference, 2026-12-26): two tiers.
+#   exact tier : every integer array NOT listed below, every TSV cell that is an integer or a string (sha1 + shape, as in strict mode).
+#   fit tier   : (a) histograms / axis counts of fitted quantities, FIT_HISTS: same shape and same total, and, when the reference holds
+#                fit_hists.npz (written by --make), L1 distance <= max(4, 1e-3 * total);
+#                (b) float TSV cells (fit parameters): passes the strict rule or |a - b| <= 1e-3 * max(|a|, |b|).
+#   energy_mod.npz  hist_mod, hist_mod_oos, hist_pool, hist_pool_oos, under_mod, over_mod, under_mod_oos, over_mod_oos
+#                   (E - E' histograms: E' and the axes come from least-squares fits)
+#   pileup_mod.npz  core_h_db, core_h_tail, core_h_w50, core_h_chi2 (P4 core-fit histograms: fitted db, tail, width, chi2)
+# Float npz arrays keep the strict-mode sum rule (rel 1e-6) in both modes.  Measured ifarm (Linux x86, OpenBLAS) vs Mac (arm64, Accelerate),
+# run 24590 split 10: CHANGES_20261225.md "ifarm smoke 2026-12-26".
+FIT_HISTS = {"energy_mod.npz": ("hist_mod", "hist_mod_oos", "hist_pool", "hist_pool_oos", "under_mod", "over_mod", "under_mod_oos", "over_mod_oos"),
+             "pileup_mod.npz": ("core_h_db", "core_h_tail", "core_h_w50", "core_h_chi2")}
+PLAT_REL, PLAT_L1_MIN, PLAT_L1_REL = 1e-3, 4, 1e-3     # L1 rel 1e-3: measured worst case 1.7e-4 (core_h_chi2), margin 5.9
+FIT_HIST_NPZ = "fit_hists.npz"
+
+
+def is_fit_hist(fname: str, key: str) -> bool:
+    return key in FIT_HISTS.get(fname, ())
+
+
+def l1_limit(total: float) -> float:
+    return max(PLAT_L1_MIN, PLAT_L1_REL * abs(total))
 
 
 def digest_rows(d: Path) -> list[dict]:
@@ -601,7 +623,7 @@ def digest_rows(d: Path) -> list[dict]:
     return out
 
 
-def _cell_ok(col: str, x: str, y: str) -> tuple[bool, str]:
+def _cell_ok(col: str, x: str, y: str, platform: bool = False) -> tuple[bool, str]:
     if x == y:
         return True, ""
     fx, fy = _f(x), _f(y)
@@ -612,7 +634,12 @@ def _cell_ok(col: str, x: str, y: str) -> tuple[bool, str]:
         return False, f"{x} vs {y}"                      # counters: identical
     tol = TOL_TIME_PS if col.endswith("_ps") else TOL_ENERGY * max(1.0, abs(fx), abs(fy)) if col.startswith(("res_", "mu_", "eprime")) else \
         1e-6 * max(1.0, abs(fx), abs(fy))
-    return abs(fx - fy) <= tol, f"{x} vs {y} (tol {tol:g})"
+    if abs(fx - fy) <= tol:
+        return True, ""
+    if platform:
+        rel = abs(fx - fy) / max(abs(fx), abs(fy), 1e-300)
+        return rel <= PLAT_REL, f"{x} vs {y} (rel {rel:.2e}, platform tol {PLAT_REL:g})"
+    return False, f"{x} vs {y} (tol {tol:g})"
 
 
 def run_reference(a) -> int:
@@ -626,45 +653,71 @@ def run_reference(a) -> int:
         for n in REF_TSVS:
             (ref / n).write_bytes((d / n).read_bytes())
         fs_io.write_tsv(ref / "mod_digest.tsv", fs_io.read_header(d / "energy_run.tsv"), dig, list(DIGEST_COLS))
+        fh = {f"{fn}:{k}": v for fn, ks in FIT_HISTS.items() for k, v in fs_io.load_npz(d / fn)[1].items() if k in ks}
+        np.savez_compressed(ref / FIT_HIST_NPZ, **fh)       # for the L1 tier of --platform checks
         print(f"wrote reference {ref}: {len(dig)} digest rows, {sum(f.stat().st_size for f in ref.iterdir())} bytes")
         return 0
+    plat = bool(getattr(a, "platform", False))
+    mode = "platform" if plat else "strict"
+    lab = (lambda t: f"platform:{t}") if plat else (lambda t: "strict")     # tier label of a FAIL line
     bad = 0
+    tol_n = 0
+    fh = {}
+    if plat and (ref / FIT_HIST_NPZ).exists():
+        with np.load(ref / FIT_HIST_NPZ) as z:
+            fh = {k: z[k] for k in z.files}
     refd = {(r["file"], r["key"]): r for r in fs_io.read_tsv(ref / "mod_digest.tsv")[1]}
     for r in dig:
         e = refd.pop((r["file"], r["key"]), None)
+        tier = "exact"
         if e is None:
             ok, msg = False, "key not in the reference"
+        elif plat and is_fit_hist(r["file"], r["key"]):
+            tier = "fit-hist"
+            ok, msg = r["shape"] == e["shape"] and r["sum"] == e["sum"], f"shape {r['shape']} vs {e['shape']}, total {r['sum']} vs {e['sum']}"
+            ref_arr = fh.get(f"{r['file']}:{r['key']}")
+            if ok and ref_arr is not None:
+                cur = fs_io.load_npz(d / r["file"])[1][r["key"]]
+                l1 = float(np.abs(cur.astype(np.int64) - ref_arr.astype(np.int64)).sum())
+                lim = l1_limit(float(ref_arr.sum()))
+                ok, msg = l1 <= lim, f"L1 {l1:g} > limit {lim:g}" if l1 > lim else f"L1 {l1:g} <= {lim:g}"
+                tol_n += ok and l1 > 0
+            elif ok and r["sha1"] != e["sha1"]:
+                tol_n += 1
+                print(f"  note {r['file']}:{r['key']}: sha1 differs, shape and total equal; reference has no {FIT_HIST_NPZ}: L1 not checked")
         elif r["dtype"].startswith(("int", "uint", "bool")) or r["dtype"].startswith("<U"):
             ok, msg = (r["sha1"] == e["sha1"] and r["shape"] == e["shape"]), "sha1/shape differ"
         else:
+            tier = "float-sum"
             sa, sb = _f(r["sum"]), _f(e["sum"])
             ok = r["shape"] == e["shape"] and (sa == sb or abs(sa - sb) <= 1e-6 * max(abs(sb), 1e-300))
             msg = f"sum {r['sum']} vs {e['sum']}"
         if not ok:
             bad += 1
-            print(f"  FAIL {r['file']}:{r['key']}: {msg}")
+            print(f"  FAIL [{lab(tier)}] {r['file']}:{r['key']}: {msg}")
     for (f, k) in refd:
         bad += 1
-        print(f"  FAIL {f}:{k}: missing in the tree")
-    print(f"{'PASS' if not bad else 'FAIL'}: digest {len(dig)} arrays")
+        print(f"  FAIL [{lab('exact')}] {f}:{k}: missing in the tree")
+    print(f"{'PASS' if not bad else 'FAIL'}: digest {len(dig)} arrays" + (f" ({tol_n} fit histograms differ within the platform bound)" if plat else ""))
     for n in REF_TSVS:
         _, xa = fs_io.read_tsv(d / n)
         _, xb = fs_io.read_tsv(ref / n)
         nb = 0
         if len(xa) != len(xb):
             nb += 1
-            print(f"  FAIL {n}: {len(xa)} rows vs {len(xb)}")
+            print(f"  FAIL [{lab('exact')}] {n}: {len(xa)} rows vs {len(xb)}")
         for i, (ra, rb) in enumerate(zip(xa, xb)):
             for c in ra:
                 if "wall" in c:
                     continue
-                ok, msg = _cell_ok(c, ra[c], rb.get(c, ""))
+                ok, msg = _cell_ok(c, ra[c], rb.get(c, ""), plat)
                 if not ok:
                     nb += 1
-                    print(f"  FAIL {n} row {i} {c}: {msg}")
+                    both_int = ra[c].lstrip("-").isdigit() and rb.get(c, "").lstrip("-").isdigit()
+                    print(f"  FAIL [{lab('exact' if both_int or math.isnan(_f(ra[c])) else 'fit-float')}] {n} row {i} {c}: {msg}")
         print(f"{'PASS' if not nb else 'FAIL'}: {n} ({len(xa)} rows)")
         bad += nb
-    print(f"{'PASS' if not bad else 'FAIL'}: reference check {a.rt} run {a.run}")
+    print(f"{'PASS' if not bad else 'FAIL'}{' (platform)' if plat and not bad else ''}: reference check {a.rt} run {a.run}")
     return 0 if not bad else 1
 
 
@@ -698,6 +751,8 @@ def main(argv=None) -> int:
     p.add_argument("rt")
     p.add_argument("run", type=int)
     p.add_argument("--ref-dir", type=Path, required=True)
+    p.add_argument("--platform", action="store_true", help="--check across CPU/BLAS platforms: exact for counters and integer arrays, tolerance for "
+                   "fit-derived histograms and float TSV cells (FIT_HISTS, PLAT_*); default: strict")
     a = ap.parse_args(argv)
     return {"local": run_local, "v4": run_v4, "farm": run_farm, "reference": run_reference}[a.mode](a)
 

@@ -116,3 +116,14 @@ def test_reference_make_check_and_perturbed(tmp_path):
     a["n_cut"][5] += 1
     fs_io.save_npz(d / "pileup_mod.npz", h, **a)
     assert K.main(["reference", "--check", str(tmp_path / "tree"), RT, str(RUN), "--ref-dir", str(ref)]) == 1
+    assert K.main(["reference", "--check", str(tmp_path / "tree"), RT, str(RUN), "--ref-dir", str(ref), "--platform"]) == 1   # counters stay exact
+
+
+def test_platform_tolerance_rule():
+    assert K.is_fit_hist("energy_mod.npz", "hist_mod") and K.is_fit_hist("pileup_mod.npz", "core_h_chi2")
+    assert not K.is_fit_hist("pileup_mod.npz", "n_cut") and not K.is_fit_hist("time_mod.npz", "hist_all")
+    assert K.l1_limit(100) == 4 and abs(K.l1_limit(1e6) - 1000) < 1e-9
+    assert not K._cell_ok("sigma_M", "24.3094", "24.3078")[0]                      # strict: rel 6.4e-5 > 1e-6
+    assert K._cell_ok("sigma_M", "24.3094", "24.3078", platform=True)[0]           # platform: rel 6.4e-5 <= 1e-3
+    assert not K._cell_ok("sigma_M", "24.3094", "24.4", platform=True)[0]          # rel 3.7e-3
+    assert not K._cell_ok("n_pool", "100", "101", platform=True)[0]                # integer cells stay exact
