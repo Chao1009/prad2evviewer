@@ -750,7 +750,8 @@ def occ_page(pdf, plt, C):
         fits.append(dict(table="occ_fit", dataset=lab, n=n, a=a, b=b, sa=sa, sb=sb, chi2=chi2, dof=dof, elasticity=el, elasticity_err=sel))
     L += ["", f"{'run':<8}{'type':<18}{'current nA':>11}  {'source':<36}{'splits':>7}{'mean kept ch/ev':>17}{'f1 inner rows':>14}{'rate % [68 % CI]':>30}"]
     for r in cur_rows:
-        L.append(f"{r['run']:<8}{RT_LABEL[r['rt']]:<18}{r['current']:>11g}  {r['source']:<36}{r['n_splits']:>7}{r['mean_nk']:>17.2f}{r['f1_in']:>14}{f'{100 * r['rate']:.4f} [{100 * r['lo']:.4f}, {100 * r['hi']:.4f}]':>30}")
+        rate_ci = f"{100 * r['rate']:.4f} [{100 * r['lo']:.4f}, {100 * r['hi']:.4f}]"
+        L.append(f"{r['run']:<8}{RT_LABEL[r['rt']]:<18}{r['current']:>11g}  {r['source']:<36}{r['n_splits']:>7}{r['mean_nk']:>17.2f}{r['f1_in']:>14}{rate_ci:>30}")
     t25, t26 = [r for r in cur_rows if r["run"] == 25800][0], [r for r in cur_rows if r["run"] == 26230][0]
     L += ["", f"Ta current: RCDB gives 3.5 nA for 26138 and 26230 and is blank for 25800 (elog: 3.0 nA at 07-12).  Only two current levels exist, so no slope against current is fitted:",
           f"26230 / 25800: rate ratio {ratio_s(t26['rate'], t26['lo'], t26['hi'], t25['rate'], t25['lo'], t25['hi'], 3)}, current ratio {t26['current'] / t25['current']:.3f}, mean kept channels ratio {t26['mean_nk'] / t25['mean_nk']:.3f}.",

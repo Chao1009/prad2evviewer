@@ -941,7 +941,8 @@ def main():
                 f, n = NT[rt][v][kk]
                 p, lo_, hi_ = c4.wilson(f * n, n) if n < 1e8 else (f, 0, 0)
                 tsv.add("noise_tails", rt, v, "tail_fraction", kk, kk, int(n) if n < 1e8 else 0, f, 0.5 * (lo_ + hi_), "fraction of pedestal-region samples with |x - ped| > k sigma_module")
-        log(f"[S7a] {rt}: noise tails > 3/4/5 sigma: all {[f'{NT[rt]['all'][k][0]:.2e}' for k in (3, 4, 5)]}, clean {[f'{NT[rt]['clean'][k][0]:.2e}' for k in (3, 4, 5)]}, stitched {[f'{NT[rt]['stitched'][k][0]:.2e}' for k in (3, 4, 5)]}, Gauss {[f'{NT[rt]['gauss'][k][0]:.1e}' for k in (3, 4, 5)]}; unclean segments {100 * NT[rt]['frac_unclean']:.2f} %")
+        tl = {v: [NT[rt][v][k][0] for k in (3, 4, 5)] for v in ("all", "clean", "stitched", "gauss")}
+        log(f"[S7a] {rt}: noise tails > 3/4/5 sigma: all {[f'{x:.2e}' for x in tl['all']]}, clean {[f'{x:.2e}' for x in tl['clean']]}, stitched {[f'{x:.2e}' for x in tl['stitched']]}, Gauss {[f'{x:.1e}' for x in tl['gauss']]}; unclean segments {100 * NT[rt]['frac_unclean']:.2f} %")
 
     # ---- PDF
     with PdfPages(a.out + ".pdf") as pdf:

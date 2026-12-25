@@ -90,8 +90,7 @@ event lists as output.
   (`ROOT/.supervisor/memory/facts/2026-11-19-w335-watch-list-module-for-ifarm-scans.md`).
 - D10 The user runs everything needing JLab credentials (ssh, build, `swif2`, rsync); agents work on ifarm only through
   the Claude tunnel once open; no credential is stored or typed.
-- D11 Environment: a venv on `/w/hallb-scshelf2102/prad/jz/farm_scan_env` (home quota is full) from the system `python3`
-  (RHEL 9, 3.12; `-DPython_EXECUTABLE=$(which python3)` for cmake) with numpy, scipy, matplotlib (PR imports it at
+- D11 Environment: a venv on `/w/hallb-scshelf2102/prad/jz/farm_scan_env` (home quota is full), conda 3.13 env (py313) seeded venv, with numpy, scipy, matplotlib (PR imports it at
   module top); `prad2py` built with `-DBUILD_PYTHON=ON -DBUILD_ANALYSIS=OFF` (no ROOT). Jobs source `FS/job/farm_env.sh`
   (pattern `FARM14/farm_env.sh.example`, `farm_job.sh:11-27`: no inherited environment, threads = 1, `MPLBACKEND=Agg`,
   `PRAD2_DATABASE_DIR`). Mac reference: Python 3.13.13, numpy 2.4.6, scipy 1.18.0.

@@ -483,8 +483,9 @@ def clip_recommendation(cs):
     chg = {nm: sum(cs[rt][nm]["chg"] for rt in big) for nm in ("cs8", "cs20")}
     k1 = {nm: sum(cs[rt][nm]["k1"] - cs[rt][nm]["k1_def"] for rt in big) for nm in ("cs8", "cs20")}
     n = sum(cs[rt]["n"] for rt in big)
+    dcl = np.concatenate([cs[rt]["d"] for rt in big])
     return (f"Recommended CLIP_SINGLE margin: keep 8 ns.  On the 2.24 + 3.49 GeV H2 clip populations ({n} channels) 8 ns changes k in {chg['cs8']} (+{k1['cs8']} new k = 1), 20 ns in {chg['cs20']} "
-            f"(+{k1['cs20']} new k = 1); dclip has no gap ({', '.join(f'{100 * np.mean(np.concatenate([cs[rt]['d'] for rt in big]) <= M):.0f}% <= {M} ns' for M in (8, 20, 40))}), "
+            f"(+{k1['cs20']} new k = 1); dclip has no gap ({', '.join(f'{100 * np.mean(dcl <= M):.0f}% <= {M} ns' for M in (8, 20, 40))}), "
             f"so a wider margin removes more plausibly real secondaries, and neither margin lowers k on 4a / 4b.")
 
 

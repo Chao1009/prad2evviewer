@@ -53,7 +53,7 @@ def test_splits_for():
 
 def test_check_config_refuses():
     p = subprocess.run(["bash", "-c", f'source {FS}/farm_config.sh; fs_check_config'], capture_output=True, text=True)
-    assert p.returncode != 0 and "FS_ACCOUNT" in p.stderr and "FS_PY_SETUP" in p.stderr
+    assert p.returncode != 0 and "FS_VOLATILE" in p.stderr and "FS_ACCOUNT" not in p.stderr and "FS_PY_SETUP" not in p.stderr
     assert mw.main(["--rt", "2p24GeV_H2", "--out-dir", "/nonexistent/never"]) == 2
 
 

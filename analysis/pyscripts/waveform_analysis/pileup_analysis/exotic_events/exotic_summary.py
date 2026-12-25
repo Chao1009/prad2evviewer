@@ -541,7 +541,8 @@ def page_p7(P):
     L += ["", "Fake-cluster candidates (seed flagged): rate per 1000 events [Poisson / Wilson 68 %], all clusters", f"{'dataset':<24}{'events':>10}" + "".join(f"{c:>26}" for c in ["any", "f4 clipped-multi", "f5 saturated single", "f1 tail-baseline", "f2 wide", "f3 smooth-wide"])]
     for ds, lab in dss:
         r0 = g(ds, "all", "seed")
-        L.append(f"{lab:<24}{int(r0.n_events):>10d}" + "".join(f"{f'{g(ds, 'all', 'seed', c).per_kevent:.3f} [{g(ds, 'all', 'seed', c).rate_lo68:.3f}, {g(ds, 'all', 'seed', c).rate_hi68:.3f}]':>26}" for c in cats))
+        cres = [g(ds, "all", "seed", c) for c in cats]
+        L.append(f"{lab:<24}{int(r0.n_events):>10d}" + "".join(f"{f'{rc.per_kevent:.3f} [{rc.rate_lo68:.3f}, {rc.rate_hi68:.3f}]':>26}" for rc in cres))
     sat = F_sat = t[t.table == "sat"]
     L += ["", "Saturated seeds (f4 or f5) in the ep elastic window: n / n elastic-window clusters = % [Wilson 68 %] (table sat; list on pages 10-11, recomputed from the P7 cache)"]
     for ds, lab in dss:

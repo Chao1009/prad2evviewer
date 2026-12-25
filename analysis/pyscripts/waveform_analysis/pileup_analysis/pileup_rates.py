@@ -2039,6 +2039,7 @@ def report(scan_dir, out):
                              chi2dof_med_k1_a1000=chi_med, n_single_veto=nveto, n_cut_single_veto=ncutveto, n_ev_array_veto=d["n_ev_arr"], n_array_veto=narr, n_cut_array_veto=ncutarr, thr_mev=thr, median_gain=gmed, n_nocal_modules=n_nocal_mod, n_nocal_channels=n_nocal, n_emain=nemain, n_cut=ncut, rate_ch_cut=r_cut, err_ch_cut=e_cut,
                              n_dead_modules=int(dead.sum()), rate_cl_cut=cr["cut"][0], err_cl_cut=cr["cut"][1], rate_cl_cutin=cr["cutin"][0], err_cl_cutin=cr["cutin"][1],
                              n_cl_seed_emain=ncl5, **ext))
+            bad_wf = d["bad"]
             lines += [f"[{rt}] runs {sorted(d['runs'])}, {d['splits']} splits, {d['n_seen']} events seen, "
                       f"{d['n_lms']} LMS-vetoed, {d['n_pass']} after trigger + LMS",
                       f"  channel level, PRIMARY (cut): {ncut}/{nemain} = {100 * r_cut:.3f} +- {100 * e_cut:.3f} % (N(kept, E_main >= {thr:.1f} MeV) = {nemain})",
@@ -2058,7 +2059,7 @@ def report(scan_dir, out):
                       f"(PbWO4 only: {npu_pw}/{int(pw.sum())} = {100 * r_pw:.3f} +- {100 * e_pw:.3f} %)",
                       f"  k distribution (k = 1 ... {KMAX}): {kd} -> k = 1 fraction {kd[0] / max(n, 1):.4f}; k = {KMAX} channels: {kd[-1]}",
                       f"  bad waveforms: {int(d['bad'].sum())} of {int(d['digit'].sum())} digitised channels ({100 * d['bad'].sum() / max(d['digit'].sum(), 1):.3f} %); "
-                      f"modules with the most: {', '.join(f'{names[i]} {int(d['bad'][i])}' for i in np.argsort(-d['bad'], kind='stable')[:3])}",
+                      f"modules with the most: {', '.join(f'{names[i]} {int(bad_wf[i])}' for i in np.argsort(-bad_wf, kind='stable')[:3])}",
                       *[f"  {lab}: {int(d[q].sum())} of {int(d['n_pre'])} kept channels before the exclusion ({100 * d[q].sum() / max(d['n_pre'], 1):.3f} %); "
                         f"modules with the most: {', '.join(f'{names[i]} {int(d[q][i])}' for i in np.argsort(-d[q], kind='stable')[:3])}"
                         for lab, q in ((f"saturated (nclip >= {SAT_NCLIP})", "sat"), (f"bad fit (chi2/dof > {CHI2_MAX:g})", "bfit"))],

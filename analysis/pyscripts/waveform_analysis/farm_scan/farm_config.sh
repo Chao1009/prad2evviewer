@@ -3,8 +3,8 @@
 # KEY=VALUE lines plus two helper functions.  Edit values here; no code change is needed.  No secrets belong in this file.
 #
 # Keys that must be set before anything is submitted ("SET_ME" until then; `fs_check_config` refuses while any is SET_ME):
-#   FS_ACCOUNT    swif2 -account / sbatch --account (the Slurm project; likely "hallb" -- a guess, not verified).  Find: `swif2 add-job -help` (option name), `sacctmgr show assoc user=$USER format=account,partition`.
-#   FS_PARTITION  swif2 -partition / sbatch --partition.  Find: same sacctmgr call, or `sinfo -s`.
+#   FS_ACCOUNT    swif2 -account / sbatch --account (the Slurm project; "hallb" verified 2026-12-25, "clas12" also allowed).  Find: `swif2 add-job -help` (option name), `sacctmgr show assoc user=$USER format=account,partition`.
+#   FS_PARTITION  swif2 -partition / sbatch --partition ("production" verified 2026-12-25).  Find: same sacctmgr call, or `sinfo -s`.
 #   FS_VOLATILE   farm root for products: <FS_VOLATILE>/<FS_TAG>/{out,work}.  Find: `ls /volatile` (group directory), then <group>/<user>/farm_scan.
 #   FS_CHECKOUT   derived: the analysis/pyscripts directory of this clone (jobs run the code of the clone they are submitted from).
 #   FS_PY_SETUP   one line that activates the python venv on the farm (e.g. `source /w/<...>/farm_scan_env/bin/activate`).
@@ -15,11 +15,11 @@
 
 FS_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
-FS_ACCOUNT="SET_ME"
-FS_PARTITION="SET_ME"
+FS_ACCOUNT="hallb"
+FS_PARTITION="production"
 FS_VOLATILE="SET_ME"
 FS_CHECKOUT="$(cd "$FS_DIR/../.." && pwd)"   # derived from this file's location; no edit needed
-FS_PY_SETUP="SET_ME"
+FS_PY_SETUP="source /w/hallb-scshelf2102/prad/jz/farm_scan_env/bin/activate"   # venv created by env/setup_ifarm.sh
 FS_FETCH_HOST="jyzhou@ifarm"
 FS_SSH_JUMP="jyzhou@login.jlab.org"             # ssh -J jump host of fetch_outputs.sh; "" = none
 FS_FETCH_DEST="$FS_DIR/out/pass1_20261219"      # Mac copy of out/; must equal $FS_DIR/out/$FS_TAG for missing.sh

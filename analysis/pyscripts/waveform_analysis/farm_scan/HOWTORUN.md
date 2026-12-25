@@ -38,6 +38,20 @@ rsync -avR 0p73GeV_H2/templates_0p73GeV_H2.npz 2p24GeV_H2/templates_2p24GeV_H2.n
   <user>@<ifarm host>:/w/hallb-scshelf2102/prad/jz/prad2evviewer/analysis/pyscripts/waveform_analysis/pulse_templates/
 ```
 
+ifarm's system `python3` is 3.9.25, the shared `/work/hallb/prad/prad2_software/venv` is 3.9 without scipy, and no python modulefile is on cvmfs, so the pins (numpy 2.4 needs >= 3.11) and the 3.13 validation need your own Python 3.13 from miniforge. Install it once:
+
+```tcsh
+cd /w/hallb-scshelf2102/prad/jz
+curl -L -o Miniforge3.sh https://github.com/conda-forge/miniforge/releases/latest/download/Miniforge3-Linux-x86_64.sh
+bash Miniforge3.sh -b -p /w/hallb-scshelf2102/prad/jz/miniforge3
+/w/hallb-scshelf2102/prad/jz/miniforge3/bin/conda create -y -p /w/hallb-scshelf2102/prad/jz/py313 python=3.13
+/w/hallb-scshelf2102/prad/jz/py313/bin/python3 --version   # expect 3.13.x; matches the Mac validation (3.13.13)
+```
+
+The miniforge base python is 3.14 (3.14.11), which our pins and pybind11 are not validated on, so the venv is built from the py313 env, not from the base; the base line above only runs the conda install.
+
+`setup_ifarm.sh` picks the py313 env up on its own (`PY=` overrides it).
+
 Then on ifarm build the venv and the decoder bindings (about 10 min); the last line prints the `FS_PY_SETUP` value:
 
 ```tcsh
@@ -45,13 +59,18 @@ cd /w/hallb-scshelf2102/prad/jz/prad2evviewer/analysis/pyscripts/waveform_analys
 bash env/setup_ifarm.sh               # venv /w/hallb-scshelf2102/prad/jz/farm_scan_env, prad2py in <clone>/build/python
 ```
 
-Edit `FS/farm_config.sh`; only these keys, everything else has a default:
+Verified on ifarm 2026-12-25:
+- `FS_ACCOUNT` = `hallb` (`clas12` is also allowed); `FS_PARTITION` = `production`.
+- Tape root `/mss/clas12/rg-o/data`: run directories `prad_0<run>/` holding files `prad_0<run>.evio.NNNNN` (about 119 per run).
+- The login shell is tcsh: run scripts as `bash <script>`, and at the prompt pipe stderr with `|&`, not `2>&1`.
+
+Edit `FS/farm_config.sh`: the only key you must set is `FS_VOLATILE` (`mkdir -p /volatile/hallb/prad/jyzhou/farm_scan` and use that path); `FS_ACCOUNT`, `FS_PARTITION`, `FS_PY_SETUP` and `FS_MSS_ROOT` already carry verified defaults, so leave them:
 
 | key | example | how to find it |
 |---|---|---|
-| `FS_ACCOUNT` | `hallb` (likely; not verified) | `sacctmgr show assoc user=$USER format=account,partition` |
-| `FS_PARTITION` | `production` (guess) | same command, or `sinfo -s` |
-| `FS_VOLATILE` | `/volatile/hallb/jyzhou/farm_scan` | `ls /volatile` for the group directory |
+| `FS_ACCOUNT` | `hallb` (verified; `clas12` also allowed) | `sacctmgr show assoc user=$USER format=account,partition` |
+| `FS_PARTITION` | `production` (verified) | same command, or `sinfo -s` |
+| `FS_VOLATILE` | `/volatile/hallb/prad/jyzhou/farm_scan` | `ls /volatile` for the group directory |
 | `FS_PY_SETUP` | `source /w/hallb-scshelf2102/prad/jz/farm_scan_env/bin/activate` | printed by `setup_ifarm.sh` |
 | `FS_FETCH_HOST` | `jyzhou@ifarm` (default) | only `submit/fetch_outputs.sh` uses it; `FS_SSH_JUMP` (default `jyzhou@login.jlab.org`) is its ssh jump host |
 
