@@ -8,7 +8,9 @@
 #   FS_VOLATILE   farm root for products: <FS_VOLATILE>/<FS_TAG>/{out,work}.  Find: `ls /volatile` (group directory), then <group>/<user>/farm_scan.
 #   FS_CHECKOUT   derived: the analysis/pyscripts directory of this clone (jobs run the code of the clone they are submitted from).
 #   FS_PY_SETUP   one line that activates the python venv on the farm (e.g. `source /w/<...>/farm_scan_env/bin/activate`).
-#   FS_FETCH_HOST user@host of the machine rsync reads from (jump host handled in ~/.ssh/config, ProxyJump).  Only fetch_outputs.sh needs it.
+#   FS_FETCH_HOST user@host of the machine rsync reads from (default jyzhou@ifarm).  Only fetch_outputs.sh needs it.
+#   FS_SSH_JUMP   ssh -J jump host for fetch_outputs.sh (default jyzhou@login.jlab.org; "" = no jump host).
+# FS_CORES, FS_MB_PR_WORKER, FS_MB_BM_WORKER, FS_MB_REDUCE, FS_MB_HEADROOM, FS_MAX_CONCURRENT: stage-1 resources (fs_ram_mb below; CHANGES_20261225.md)
 # Every swif2 option name and unit below is unverified until F0: confirm with `swif2 add-job -help` (F0).
 
 FS_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -18,7 +20,8 @@ FS_PARTITION="SET_ME"
 FS_VOLATILE="SET_ME"
 FS_CHECKOUT="$(cd "$FS_DIR/../.." && pwd)"   # derived from this file's location; no edit needed
 FS_PY_SETUP="SET_ME"
-FS_FETCH_HOST="SET_ME"
+FS_FETCH_HOST="jyzhou@ifarm"
+FS_SSH_JUMP="jyzhou@login.jlab.org"             # ssh -J jump host of fetch_outputs.sh; "" = none
 FS_FETCH_DEST="$FS_DIR/out/pass1_20261219"      # Mac copy of out/; must equal $FS_DIR/out/$FS_TAG for missing.sh
 
 FS_TAG="${FS_TAG:-pass1_20261219}"                        # names workflows, farm directories, generated/<tag>/
@@ -35,12 +38,30 @@ FS_RUNLIST_empty_0p73="$FS_DIR/runlists/empty_0p73.txt"
 FS_RUNLIST_empty_2p24="$FS_DIR/runlists/empty_2p24.txt"
 FS_RUNLIST_empty_3p49="$FS_DIR/runlists/empty_3p49.txt"
 
-# per run type: RAM, disk, wall time of one stage-1 job (D4; 3.49 GeV gets 12 h)
+# stage-1 resources: the phases run one after another (N parallel PR scans + RF dumps, N parallel BM scans, report, reducers), so the peak is the largest phase
+FS_CORES=4                                       # cores per stage-1 job = reduce_run --workers (parallel per-split PR scans, RF dumps, BM scans; report pool)
+FS_MB_PR_WORKER=2800                             # PR scan peak RSS per split process: 2.75 GB measured (run 25257 split 100, macOS time -l)
+FS_MB_BM_WORKER=2400                             # BM scan peak RSS per split process: 2.39 GB measured (run 25257 split 100, macOS time -l)
+FS_MB_REDUCE=8700                                # red_time (parent, after the scans): 6.08 GB at 7 splits (25257, 2.24 GeV) = 0.87 GB per split, x 10 (inference)
+FS_MB_HEADROOM=1800                              # python parent, Linux-vs-macOS RSS uncertainty; confirm with sacct MaxRSS on F0
+FS_MAX_CONCURRENT=40                             # swif2 run -max-concurrent of stage 1 (bounds active jobs and /cache pins); flag name unverified: `swif2 run -help` on ifarm; "" omits it
+
+# fs_ram_mb [N]: MB of one stage-1 job at N workers (default FS_CORES): max(max(FS_MB_PR_WORKER, FS_MB_BM_WORKER) * N, FS_MB_REDUCE) + FS_MB_HEADROOM
+#   (N=1: 10500, N=4: 13000)
+fs_ram_mb() {
+    local n="${1:-$FS_CORES}" w="$FS_MB_PR_WORKER"
+    [ "$FS_MB_BM_WORKER" -gt "$w" ] && w="$FS_MB_BM_WORKER"
+    w=$(( w * n ))
+    [ "$FS_MB_REDUCE" -gt "$w" ] && w="$FS_MB_REDUCE"
+    echo $(( w + FS_MB_HEADROOM ))
+}
+
+# per run type: RAM, disk, wall time of one stage-1 job (D4).  Disk: 10 swif2 -input files of about 2.15 GB = 21.5 GB if staged inputs count toward -disk
+# (secondhand: check `swif2 add-job -help`); products go to /volatile, so 30GB covers inputs plus logs and tmp.  Time: estimated job wall about 1-1.5 h
+# at 4 cores on the farm, 5h = margin (placeholder until F0's sacct elapsed; Slurm default 4h, max 24h).
 for _rt in $FS_RUN_TYPES; do
-    declare "FS_RAM_$_rt=2500MB"; declare "FS_DISK_$_rt=30GB"; declare "FS_TIME_$_rt=10h"
+    declare "FS_RAM_$_rt=$(fs_ram_mb)MB"; declare "FS_DISK_$_rt=30GB"; declare "FS_TIME_$_rt=5h"
 done
-FS_TIME_3p49GeV_H2=12h
-FS_TIME_empty_3p49=12h
 unset _rt
 
 # stage 2 (D13): one job per chunk of FS_STAGE2_CHUNK runs; resources are estimates (no input files are staged)

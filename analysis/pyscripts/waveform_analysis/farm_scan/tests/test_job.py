@@ -89,7 +89,8 @@ def test_reentrancy(tmp_path, fakes, capsys):
     assert (tmp_path / "w" / "empty_0p73" / "run_24590" / "bm" / "0p73GeV_H2" / "run_24590.npz").exists()
     assert (tmp_path / "w" / "empty_0p73" / "run_24590" / "pr" / "run_24590_s10.npz").exists()
     n = len(fakes)
-    assert n == 2 + 2 + 1 + 1                           # 2 PR, 2 RF, BM scan, report
+    assert n == 2 + 2 + 2 + 1                           # 2 PR, 2 RF, 2 BM split scans (merged), report
+    assert not list((tmp_path / "w" / "empty_0p73" / "run_24590" / "bm_parts").rglob("*.npz"))   # split files removed after the merge
     # manifest present: complete, nothing runs
     assert rr.main(args(tmp_path)) == 0 and len(fakes) == n and "complete" in capsys.readouterr().out
     # manifest removed: finished steps are skipped, reducers rerun
@@ -101,7 +102,7 @@ def test_reentrancy(tmp_path, fakes, capsys):
     (out / "manifest.json").unlink()
     assert rr.main(a) == 0
     assert [c for c in fakes[n:] if c[0] in ("pr", "rf")] == [("pr", "run_24590_s30.npz"), ("rf", "prad_024590.evio.00030")]
-    assert ("bm", "run_24590.npz") in fakes[n:]
+    assert sorted(c for c in fakes[n:] if c[0] == "bm") == [("bm", f"run_24590_s{s}.npz") for s in (10, 30, 60)]
     assert ("report", "0p73GeV_H2") in fakes[n:]         # a new BM scan invalidates the report
 
 
@@ -119,3 +120,31 @@ def test_failed_split_no_manifest(tmp_path, fakes, monkeypatch):
     monkeypatch.setattr(rr, "run_child", lambda *a, **k: (False, 0.1))
     assert rr.main(args(tmp_path)) == 1
     assert not (tmp_path / "o" / "empty_0p73" / "run_24590" / "manifest.json").exists()
+
+
+def test_bm_merge(tmp_path):
+    """Per-split BM scan files -> the serial layout: sums, concatenation in split order, h_ev offset by the earlier splits' n_pass."""
+    def part(split, n_pass, h_ev, e):
+        p = tmp_path / f"run_1_s{split}.npz"
+        np.savez(p, run=1, splits=np.array([split]), n_pass=n_pass, n_seen=n_pass + 1, wall_s=2.0, mod_n_bad=np.array([1, 0]),
+                 mod_name=np.array(["W1", "W2"]), ev_number=np.arange(n_pass, dtype=np.int64), h_ev=np.array(h_ev, np.int32), h_e=np.array(e, np.float32))
+        return p
+    out = tmp_path / "bm" / "run_1.npz"
+    rr.bm_merge([part(10, 3, [0, 2], [5.0, 6.0]), part(20, 2, [0, 1, 1], [7.0, 9.0, 8.0])], out, tmp_path / "tmp")
+    with np.load(out) as z:
+        assert z["splits"].tolist() == [10, 20] and int(z["n_pass"]) == 5 and int(z["n_seen"]) == 7 and float(z["wall_s"]) == 4.0
+        assert z["h_ev"].tolist() == [0, 2, 3, 4, 4] and z["h_ev"].dtype == np.int32 and z["mod_n_bad"].tolist() == [2, 0]
+        assert z["ev_number"].tolist() == [0, 1, 2, 0, 1] and z["mod_name"].tolist() == ["W1", "W2"] and int(z["run"]) == 1
+    def hits(split, h_ev, extra):                       # a split without hits stores h_extra = [False] (energy_resolution_benchmark.scan)
+        p = tmp_path / f"run_2_s{split}.npz"
+        np.savez(p, splits=np.array([split]), n_pass=4, h_ev=np.array(h_ev, np.int32), h_extra=np.array(extra))
+        return p
+    rr.bm_merge([hits(1, [0, 0], [False, True]), hits(2, [], [False]), hits(3, [1], [False])], out, tmp_path / "tmp")
+    with np.load(out) as z:
+        assert z["h_ev"].tolist() == [0, 0, 9] and z["h_extra"].tolist() == [False, True, False]
+    rr.bm_merge([hits(4, [], [False]), hits(5, [], [False])], out, tmp_path / "tmp")
+    with np.load(out) as z:
+        assert z["h_ev"].size == 0 and z["h_extra"].tolist() == [False]
+    np.savez(tmp_path / "bad.npz", run=1, splits=np.array([30]), n_pass=1, other=np.zeros(1))
+    with pytest.raises(KeyError):
+        rr.bm_merge([tmp_path / "bad.npz"], out, tmp_path / "tmp")

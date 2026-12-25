@@ -73,3 +73,49 @@ def test_stage2_dry_run(tmp_path, capsys):
     assert mw.main(["--dry-run", "--stage", "2", "--rt", "2p24GeV_H2", "--out-dir", str(tmp_path)]) == 0
     jobs = [ln for ln in capsys.readouterr().out.splitlines() if ln.startswith("swif2 add-job")]
     assert len(jobs) == 12 and "farm_stage2.sh --rt 2p24GeV_H2 --chunk 0 --runs 25205" in jobs[0]
+
+
+def _fake_listing(tmp_path, runs=(25205, 25211, 25213)):
+    rl = tmp_path / "rl.txt"
+    rl.write_text("# fake\n" + "".join(f"{r}\n" for r in runs))
+    lst = tmp_path / "listing.txt"
+    lst.write_text("".join(f"prad_0{r}.evio.{i:05d}\n" for r in runs for i in range(200)))
+    return rl, lst
+
+
+def test_workers_pass_through(tmp_path, capsys):
+    rl, lst = _fake_listing(tmp_path)
+    assert mw.main(["--dry-run", "--rt", "2p24GeV_H2", "--runlist", str(rl), "--listing-file", str(lst), "--out-dir", str(tmp_path / "g")]) == 0
+    lines = capsys.readouterr().out.splitlines()
+    jobs = [ln for ln in lines if ln.startswith("swif2 add-job")]
+    assert len(jobs) == 3 and all(" -cores 4 " in ln and ln.endswith("--workers 4") for ln in jobs)
+    assert f"swif2 run -workflow farm_scan_2p24GeV_H2_{CFG['FS_TAG']} -max-concurrent 40" in lines
+    assert mw.main(["--dry-run", "--stage", "2", "--rt", "2p24GeV_H2", "--out-dir", str(tmp_path / "g2")]) == 0
+    jobs2 = [ln for ln in capsys.readouterr().out.splitlines() if ln.startswith("swif2 add-job")]
+    assert jobs2 and all(" -cores 1 " in ln for ln in jobs2)
+    cfg = dict(CFG, FS_CORES="2", FS_MAX_CONCURRENT="")
+    script = mw.stage1_script(cfg, "2p24GeV_H2", [(25205, [0, 20])], "rl.txt", "")
+    add = [ln for ln in script.splitlines() if ln.startswith("swif2 add-job")][0]
+    assert " -cores 2 " in add and add.endswith("--workers 2")
+    assert script.splitlines()[-1] == f"swif2 run -workflow farm_scan_2p24GeV_H2_{CFG['FS_TAG']}"
+
+
+def test_resource_derivation():
+    p = subprocess.run(["bash", "-c", f'source {FS}/farm_config.sh; fs_ram_mb 1; fs_ram_mb 4; echo $FS_RAM_2p24GeV_H2 $FS_TIME_3p49GeV_H2 $FS_DISK_0p73GeV_H2'],
+                       capture_output=True, text=True, check=True)
+    assert p.stdout.split("\n")[:3] == ["10500", "13000", "13000MB 5h 30GB"]
+    ram = int(subprocess.run(["bash", "-c", f'source {FS}/farm_config.sh; fs_ram_mb'], capture_output=True, text=True, check=True).stdout)
+    for rt in CFG["FS_RUN_TYPES"].split():
+        assert CFG[f"FS_RAM_{rt}"] == f"{ram}MB"
+
+
+def test_fetch_outputs(tmp_path):
+    (tmp_path / "submit").mkdir()
+    shutil.copy(FS / "submit/fetch_outputs.sh", tmp_path / "submit/fetch_outputs.sh")
+    cfg = (FS / "farm_config.sh").read_text().replace('FS_VOLATILE="SET_ME"', 'FS_VOLATILE="/volatile/x"')
+    (tmp_path / "farm_config.sh").write_text(cfg)
+    p = subprocess.run(["bash", str(tmp_path / "submit/fetch_outputs.sh")], capture_output=True, text=True, check=True)
+    lines = p.stdout.splitlines()
+    assert len(lines) == 2 and lines[0].startswith("rsync -avPn ")
+    assert lines[1] == (f"rsync -avP --exclude='*.part' -e \"ssh -J jyzhou@login.jlab.org\" jyzhou@ifarm:/volatile/x/{CFG['FS_TAG']}/out/ "
+                        f"{tmp_path}/out/{CFG['FS_TAG']}/")

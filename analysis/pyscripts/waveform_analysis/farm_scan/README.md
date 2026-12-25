@@ -8,7 +8,7 @@ Step-by-step instructions: **[HOWTORUN.md](HOWTORUN.md)**.
 
 | where | what | code |
 |---|---|---|
-| ifarm, per run | PR exotic scan per split, BM scan + control-v3 report, RF dump, reductions -> `out/<rt>/run_<run>/` | `job/farm_job.sh` -> `job/reduce_run.py`, `job/red_{pileup,energy,time}.py` |
+| ifarm, per run | PR exotic scan, RF dump and BM scan per split (`FS_CORES` = 4 in parallel; BM merged per run), control-v3 report, reductions -> `out/<rt>/run_<run>/` | `job/farm_job.sh` -> `job/reduce_run.py`, `job/red_{pileup,energy,time}.py` |
 | ifarm, per run type | stage-2 energy report over all runs in chunks of 5 (D13) | `job/farm_stage2.sh` -> `job/stage2_report.py` |
 | ifarm, by hand | setup, smoke test, generate/submit/monitor | `env/setup_ifarm.sh`, `smoke_test.sh`, `submit/*` |
 | Mac | fetch `out/`, merge, fits, rates, plots, farm-vs-local checks | `submit/fetch_outputs.sh`, `local/*.py` |
@@ -44,6 +44,9 @@ about 2.1 GB of tape each. Estimate for N_s = 10 (runs after the `old_window` sk
 | total | 205 | 730 | | 4.3 TB | 165 GB | 62 MB |
 
 The empty-target rows assume the H2 cost per split (same split size). Stage 2 adds about 10 min per chunk of 5 runs.
+The wall per job above is the 2026-12-19 one-core layout. Since 2026-12-25 a stage-1 job requests `-cores 4 -ram 13000MB -disk 30GB -time 5h`
+and runs 4 splits at a time in every scan step, the BM scan included (bit-identical outputs; CPU-h unchanged up to the hot-loop gain):
+`CHANGES_20261225.md` has the per-change timings, the resource derivation and what to confirm on ifarm.
 
 v4 energy chain: the jobs stay on the v3 default. `stage2_report.py --chain v4` and `local/fit_energy.py --chain v4` apply the v4 calibration
 (`energy_resolution/v4`: per-ring nonlinearity, LMS correction at 2.24 GeV H2) to the stage-2 energy rows only, written as `report_<K>_v4` and `*_v4` tables so

@@ -76,8 +76,8 @@ def pick_splits(avail: list[int], n_s: int) -> list[int]:
     return [avail[i] for i in splits_for(len(avail), n_s)]
 
 
-def common_opts(cfg: dict, name: str, ram: str, disk: str, time: str, logs: str) -> str:
-    return (f"-account {cfg['FS_ACCOUNT']} -partition {cfg['FS_PARTITION']} -cores 1 -ram {ram} -disk {disk} -time {time} "
+def common_opts(cfg: dict, name: str, ram: str, disk: str, time: str, logs: str, cores: int | str = 1) -> str:
+    return (f"-account {cfg['FS_ACCOUNT']} -partition {cfg['FS_PARTITION']} -cores {cores} -ram {ram} -disk {disk} -time {time} "
             f"-name {name} -stdout {logs}/{name}.out -stderr {logs}/{name}.err")
 
 
@@ -92,9 +92,11 @@ def stage1_script(cfg: dict, rt: str, jobs: list[tuple[int, list[int]]], runlist
         name = f"fs_{rt}_{run}{suffix}"
         inputs = " ".join(f"-input prad_0{run}.evio.{s:05d} mss:{mss_path(cfg, run, s)}" for s in spl)
         cmd = (f"bash {farm_dir}/job/farm_job.sh --rt {rt} --run {run} --splits {','.join(str(s) for s in spl)} "
-               f"--runlist {farm_dir}/runlists/{runlist_name} --n-s {cfg['FS_NS']}")
-        L.append(f"swif2 add-job -workflow {wf} {common_opts(cfg, name, ram, disk, time, logs)} {inputs} {cmd}")
-    L.append(f"swif2 run -workflow {wf}")
+               f"--runlist {farm_dir}/runlists/{runlist_name} --n-s {cfg['FS_NS']} "
+               f"--workers {cfg['FS_CORES']}")
+        L.append(f"swif2 add-job -workflow {wf} {common_opts(cfg, name, ram, disk, time, logs, cfg['FS_CORES'])} {inputs} {cmd}")
+    mc = cfg.get("FS_MAX_CONCURRENT", "")
+    L.append(f"swif2 run -workflow {wf}" + (f" -max-concurrent {mc}" if mc else ""))
     return "\n".join(L) + "\n"
 
 

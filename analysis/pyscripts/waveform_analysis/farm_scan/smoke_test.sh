@@ -4,8 +4,8 @@
 # (compare_farm_local.py reference --check: integer arrays identical, res_cb within 1e-6, sigma_core within 0.1 ps).
 #   --evio-dir DIR  directory that already holds prad_024590.evio.00010 (default: fetched to /cache with jcache, then polled)
 #   --root DIR      scratch root for out/ and work/ (default $FS_VOLATILE/smoke; FS_VOLATILE must be set in farm_config.sh)
-# Run as `bash smoke_test.sh` (tcsh login shell: never source it).  About 10-15 min on one core; on a busy login node prefer
-#   srun --account=<FS_ACCOUNT> --partition=<FS_PARTITION> --mem=3G --time=1:00:00 --pty bash smoke_test.sh
+# Run as `bash smoke_test.sh` (tcsh login shell: never source it).  About 10-15 min on one core (--workers 1, one split: PR peak 2.75 GB); on a busy login node prefer
+#   srun --account=<FS_ACCOUNT> --partition=<FS_PARTITION> --mem=5G --time=1:00:00 --pty bash smoke_test.sh
 # Exit 0 = PASS.  A rerun with the same --root reuses finished steps (delete <root> for a clean run).
 set -euo pipefail
 FSD="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"

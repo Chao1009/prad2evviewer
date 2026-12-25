@@ -53,10 +53,19 @@ Edit `FS/farm_config.sh`; only these keys, everything else has a default:
 | `FS_PARTITION` | `production` (guess) | same command, or `sinfo -s` |
 | `FS_VOLATILE` | `/volatile/hallb/jyzhou/farm_scan` | `ls /volatile` for the group directory |
 | `FS_PY_SETUP` | `source /w/hallb-scshelf2102/prad/jz/farm_scan_env/bin/activate` | printed by `setup_ifarm.sh` |
-| `FS_FETCH_HOST` | `jyzhou@ifarm2401` | only `submit/fetch_outputs.sh` uses it |
+| `FS_FETCH_HOST` | `jyzhou@ifarm` (default) | only `submit/fetch_outputs.sh` uses it; `FS_SSH_JUMP` (default `jyzhou@login.jlab.org`) is its ssh jump host |
 
 Also confirm the swif2 option names once: `swif2 add-job -help` (the generator uses `-account -partition -cores -ram -disk -time -name
--stdout -stderr -input <name> mss:<path>`). Until all keys are set, the generator and the submit scripts refuse to submit.
+-stdout -stderr -input <name> mss:<path>`) and `swif2 run -help` (the stage-1 run line adds `-max-concurrent 40`; if the flag is named
+differently, set `FS_MAX_CONCURRENT=""` in `farm_config.sh` to omit it, or fix the name in `stage1_script` of `submit/make_workflow.py`).
+In the `add-job` help, check whether staged `-input` files count toward `-disk` (assumed: 10 x 2.15 GB of the 30GB request).
+Until all keys are set, the generator and the submit scripts refuse to submit.
+
+Resources of one stage-1 job (`farm_config.sh`, `CHANGES_20261225.md`): `-cores 4` with `--workers 4` (`FS_CORES`), `-ram 13000MB`
+(`fs_ram_mb`: max(2800 MB per PR / 2400 MB per BM split process x 4 workers, 8700 MB of the reducers at 10 splits) + 1800 MB headroom; 10500MB at `FS_CORES=1`), `-disk 30GB`, `-time 5h` (placeholder).
+After the smoke job, read the real numbers and adjust `FS_MB_*` / `FS_TIME_<rt>`:
+`sacct -j <slurm id> --format=JobID,Elapsed,TotalCPU,UserCPU,SystemCPU,MaxRSS,ReqMem,AllocCPUS` (MaxRSS of the batch step; user vs system CPU
+tells whether the decoder's per-event allocation shows up on Linux as it does on the Mac).
 
 ## 2. Smoke test (farm, untested)
 
@@ -69,6 +78,21 @@ bash smoke_test.sh                    # fetches the split with jcache; or: bash 
 Pass = the last line reads `PASS`, the exit code is 0: integer histograms and counters identical, res_cb within 1e-6,
 sigma_core within 0.1 ps. On the Mac the job took 15 min for this split (PR scan 533 s, BM scan 341 s, report 32 s, reductions 14 s).
 A FAIL lists the differing items; do not submit before it passes (see the troubleshooting table).
+
+Then, once, check that the per-split BM scan merged by the job equals the serial BM scan on the farm (verified on the Mac only; `CHANGES_20261225.md`).
+With two splits of run 24590 in `<dir>` (jcache or /cache) and an absolute scratch directory `<R>`, in bash (`bash` first; the login shell is tcsh):
+
+```bash
+bash
+export FS_OUT_ROOT=<R>/out FS_WORK_ROOT=<R>/work
+bash job/farm_job.sh --rt 0p73GeV_H2 --run 24590 --splits 10,60 --evio-dir <dir> --n-s 2 --workers 2
+source job/job_env.sh                 # venv, PRAD2_DATABASE_DIR, prad2py on PYTHONPATH (bash)
+python3 job/reduce_run.py --child bm 24590 0p73GeV_H2 <R>/serial_24590.npz <dir>/prad_024590.evio.00010 <dir>/prad_024590.evio.00060
+python3 -c "import numpy as np, sys; a, b = (np.load(f) for f in sys.argv[1:]); bad = [k for k in a.files if k != 'wall_s' and (a[k].dtype, a[k].shape, a[k].tobytes()) != (b[k].dtype, b[k].shape, b[k].tobytes())]; print('PASS' if not bad and set(a.files) == set(b.files) else f'FAIL {bad}')" \
+    <R>/serial_24590.npz <R>/work/0p73GeV_H2/run_24590/bm/0p73GeV_H2/run_24590.npz
+```
+
+FAIL: do not submit; report it (the job then needs the serial BM step back).
 
 ## 3. Dry run for one energy
 
@@ -129,7 +153,7 @@ Only `out/` comes back (about 0.3 MB per run); evio and `work/` (about 0.8 GB pe
 
 ```bash
 bash submit/fetch_outputs.sh       # on the Mac: prints the two rsync commands (dry run -n first), you run them
-# rsync -av --partial --exclude='*.part' <FS_FETCH_HOST>:<FS_VOLATILE>/pass1_20261219/out/ FS/out/pass1_20261219/
+# rsync -avP --exclude='*.part' -e "ssh -J jyzhou@login.jlab.org" jyzhou@ifarm:<FS_VOLATILE>/pass1_20261219/out/ FS/out/pass1_20261219/
 bash submit/missing.sh 2p24GeV_H2 FS/out/pass1_20261219            # on the Mac copy
 ```
 
@@ -182,6 +206,6 @@ bash submit/jcache_fallback.sh submit 2p24GeV_H2                    # Slurm arra
 | job exit 1, `no manifest.json`, a split marked failed | truncated evio (decoder segfault, exit 139) or tape error | `resubmit.sh retry`; if it repeats, note the split from the job log and report it (no automatic split substitution) |
 | `merge.py` refuses: git hash differs | jobs ran from different commits | rerun the odd runs from the pass commit (finished scans are reused; only reductions rerun) |
 | swif2 rejects an option | option names unverified | `swif2 add-job -help`, edit `stage1_script` in `submit/make_workflow.py` |
-| job killed for memory or time | limits too low | raise `FS_RAM_<rt>` / `FS_TIME_<rt>` in `farm_config.sh`, `resubmit.sh retry` |
+| job killed for memory or time | limits too low | raise `FS_MB_PR_WORKER` / `FS_MB_BM_WORKER` / `FS_MB_REDUCE` / `FS_MB_HEADROOM` (RAM = `fs_ram_mb`) or `FS_TIME_<rt>` in `farm_config.sh` (or lower `FS_CORES`), `resubmit.sh retry` |
 | smoke test FAIL on float items only | different numpy/scipy build | check `env/requirements.txt` versions in the venv |
 | /volatile quota | about 0.8 GB per run in `work/` | the hit-level `work/` files may be removed after the outputs are fetched and checked |

@@ -10,4 +10,4 @@ LINE=$(sed -n "$((SLURM_ARRAY_TASK_ID + 1))p" "${FS_JOBS:?FS_JOBS not exported}"
 RUN=$(cut -f1 <<< "$LINE"); SPLITS=$(cut -f3 <<< "$LINE")
 RL="FS_RUNLIST_$RT"
 exec bash "$FS_CHECKOUT/waveform_analysis/farm_scan/job/farm_job.sh" --rt "$RT" --run "$RUN" --splits "$SPLITS" \
-     --evio-dir "$FS_CACHE_ROOT/prad_0$RUN" --runlist "$FS_CHECKOUT/waveform_analysis/farm_scan/runlists/$(basename "${!RL}")" --n-s "$FS_NS"
+     --evio-dir "$FS_CACHE_ROOT/prad_0$RUN" --runlist "$FS_CHECKOUT/waveform_analysis/farm_scan/runlists/$(basename "${!RL}")" --n-s "$FS_NS" --workers "$FS_CORES"

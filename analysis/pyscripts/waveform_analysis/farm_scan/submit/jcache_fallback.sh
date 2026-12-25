@@ -33,10 +33,10 @@ case "$MODE" in
     fs_check_config
     count_missing || { echo "files still missing on /cache: not submitting" >&2; exit 1; }
     n=$(($(wc -l < "$JOBS") - 1))
-    RAMV="FS_RAM_$RT"; TIMEV="FS_TIME_$RT"; MEM="${!RAMV}"; MEM="${MEM%B}"       # 2500MB -> 2500M (sbatch suffix)
-    TL="${!TIMEV}"; TL="${TL%h}:00:00"                                            # 10h -> 10:00:00
+    RAMV="FS_RAM_$RT"; TIMEV="FS_TIME_$RT"; MEM="${!RAMV}"; MEM="${MEM%B}"       # 13000MB -> 13000M (sbatch suffix)
+    TL="${!TIMEV}"; TL="${TL%h}:00:00"                                            # 5h -> 5:00:00
     LOGS="$(fs_work_root)/logs"; mkdir -p "$LOGS"
-    sbatch --account="$FS_ACCOUNT" --partition="$FS_PARTITION" --job-name="fs_${RT}" --array="1-$n%$FS_CONC" --cpus-per-task=1 \
+    sbatch --account="$FS_ACCOUNT" --partition="$FS_PARTITION" --job-name="fs_${RT}" --array="1-$n%$FS_CONC" --cpus-per-task="$FS_CORES" \
            --mem="$MEM" --time="$TL" --output="$LOGS/fs_${RT}_%A_%a.out" \
            --export=ALL,FS_DIR="$FSD",FS_JOBS="$JOBS" "$FSD/submit/farm_array.sbatch" "$RT";;
   *) echo "usage: jcache_fallback.sh get|check|submit RT [--wait]" >&2; exit 2;;

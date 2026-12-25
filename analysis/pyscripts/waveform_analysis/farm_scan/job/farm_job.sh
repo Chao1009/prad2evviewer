@@ -2,6 +2,7 @@
 # farm_job.sh --rt RT --run RUN --splits S1,S2,... [--evio-dir DIR] [--runlist FILE] [--n-s N] [--workers N]
 # One farm_scan job: reduce_run.py on the listed splits of one run.  Evio = DIR/prad_0<run>.evio.<NNNNN> (default DIR = cwd, where swif2
 # stages its -input files); a split missing there is taken from /cache (FS_MSS_ROOT with /mss -> /cache).  Exit 0 only if manifest.json exists.
+# --workers N (default 1; make_workflow.py passes FS_CORES) = reduce_run parallel per-split scans.
 # tcsh users: run as `bash farm_job.sh ...`; do not source.  Settings: farm_config.sh, farm_env.sh (see job_env.sh).
 set -euo pipefail
 source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/job_env.sh"
@@ -33,7 +34,7 @@ for s in "${SP[@]}"; do
 done
 ARGS=(--rt "$RT" --run "$RUN" --evio "${EVIOS[@]}" --out-root "$FS_OUT_ROOT" --work-root "$FS_WORK_ROOT" --n-s "$NS" --tag "$FS_TAG" --workers "$WORKERS")
 [ -n "$RUNLIST" ] && ARGS+=(--runlist "$RUNLIST")
-echo "[farm_job] $(date) host $(hostname) rt $RT run $RUN splits $SPLITS python $($PYTHON --version 2>&1)"
+echo "[farm_job] $(date) host $(hostname) rt $RT run $RUN splits $SPLITS workers $WORKERS python $($PYTHON --version 2>&1)"
 rc=0; "$PYTHON" "$FS_JOB_DIR/reduce_run.py" "${ARGS[@]}" || rc=$?
 [ "$rc" -eq 0 ] || { echo "[farm_job] ERROR: reduce_run.py exit $rc" >&2; exit "$rc"; }
 [ -e "$FS_OUT_ROOT/$RT/run_$RUN/manifest.json" ] || { echo "[farm_job] ERROR: no manifest.json" >&2; exit 1; }

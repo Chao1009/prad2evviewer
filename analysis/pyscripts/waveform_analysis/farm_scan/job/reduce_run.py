@@ -4,7 +4,7 @@
 Inputs   evio splits prad_0<run>.evio.<NNNNN> of one run (--evio), run type --rt (0p73GeV_H2 | 2p24GeV_H2 | 3p49GeV_H2 | empty_0p73 |
          empty_2p24 | empty_3p49 | 3p49GeV_H2_old), PRAD2_DATABASE_DIR and prad2py on the path (job_env.sh).
 Steps    1 PR scan per split (pileup_rates.scan, PILEUP_EXOTIC=1), one subprocess per split   -> WORK/pr/run_<run>_s<split>.npz
-         2 BM scan of the run (energy_resolution_benchmark.scan, subprocess)                   -> WORK/bm/<bm_rt>/run_<run>.npz
+         2 BM scan per split (energy_resolution_benchmark.scan, subprocess), merged            -> WORK/bm/<bm_rt>/run_<run>.npz
          3 BM report at the control gate with THR_DUMP (energy_resolution_benchmark.report)    -> WORK/report/<bm_rt>/
          4 RF dump per split (rf_time_dump.py, subprocess)                                     -> WORK/rf/<run:06d>_<split:05d>.npz
          5 reducers red_pileup / red_energy / red_time                                         -> OUT/*_mod.npz, *_run.tsv, events.tsv
@@ -120,6 +120,49 @@ def bm_scan_current(bm_npz: Path, splits) -> bool:
         return False
 
 
+# BM scan file keys (energy_resolution_benchmark.scan): equal in every split file / summed / concatenated in split order; h_ev also offset
+BM_SAME = ("run", "run_type", "beam_mev", "calib", "dead_modules", "bank", "bank_sha1", "mod_name", "mod_pwo4", "overrides")
+BM_SUM = ("n_seen", "n_pass", "n_clip_fallback", "mod_n_base_ref", "mod_n_bad", "mod_n_trunc", "wall_s")
+BM_CAT = ("splits", "ev_number", "ev_split", "h_mod", "h_t", "h_e", "h_a", "h_k", "h_apk_raw", "h_apk_par", "h_apk_par0", "h_tcfd")
+
+
+def bm_merge(parts, out_final: Path, tmp: Path) -> None:
+    """The BM scan file of the run from per-split scan files (split order): the arrays of the serial scan over all splits.  Event indices h_ev
+    continue across splits (offset by the n_pass of the earlier splits); the serial scan's hit order (event, module, -energy) holds because each
+    split's events follow the earlier ones; h_extra is False at a split boundary either way (a split without hits stores h_extra = [False] for
+    its 0 hits: cut to its h_ev length; no hit at all: [False], as the serial scan).  wall_s is the sum.  A key without a rule fails."""
+    zs = []
+    for p in parts:
+        with np.load(p, allow_pickle=False) as z:
+            zs.append({k: z[k] for k in z.files})
+    out = {}
+    for k in zs[0]:
+        if any(k not in z for z in zs):
+            raise KeyError(f"BM split files differ in key {k}")
+        if k in BM_SAME:
+            if not all(np.array_equal(z[k], zs[0][k]) for z in zs):
+                raise ValueError(f"BM split files differ in {k}")
+            out[k] = zs[0][k]
+        elif k in BM_SUM:
+            out[k] = np.asarray(sum((z[k] for z in zs[1:]), zs[0][k]), dtype=zs[0][k].dtype)
+        elif k in BM_CAT:
+            out[k] = np.concatenate([z[k] for z in zs])
+        elif k == "h_extra":
+            out[k] = np.concatenate([z[k][:z["h_ev"].size] for z in zs])
+            if out[k].size == 0:
+                out[k] = np.zeros(1, dtype=zs[0][k].dtype)
+        elif k == "h_ev":
+            off = np.cumsum([0] + [int(z["n_pass"]) for z in zs[:-1]])
+            out[k] = np.concatenate([(z[k].astype(np.int64) + o).astype(z[k].dtype) for z, o in zip(zs, off)])
+        else:
+            raise KeyError(f"no merge rule for BM key {k}")
+    tmp.mkdir(parents=True, exist_ok=True)
+    part = tmp / (out_final.stem + ".part.npz")
+    np.savez_compressed(part, **out)
+    out_final.parent.mkdir(parents=True, exist_ok=True)
+    os.replace(part, out_final)
+
+
 def bm_report(bm_dir: Path, report_root: Path, bm_rt: str, procs: int, log) -> bool:
     """BM.report at the control gate (gates = [] -> CONTROL_GATE[rt], as the CLI) with THR_DUMP; False (logged) if it fails on sparse data."""
     to_wa_paths()
@@ -195,7 +238,7 @@ def main(argv=None) -> int:
     ap.add_argument("--n-s", type=int, default=10)
     ap.add_argument("--tag", default="")
     ap.add_argument("--scan-only", action="store_true", help="stop after the scan steps (no reducers, no manifest)")
-    ap.add_argument("--workers", type=int, default=1, help="parallel PR scans / RF dumps over splits (1 = farm)")
+    ap.add_argument("--workers", type=int, default=1, help="parallel per-split PR scans, RF dumps and BM scans; BM report processes")
     a = ap.parse_args(argv)
 
     if a.run in EXCLUDED_RUNS:
@@ -222,6 +265,7 @@ def main(argv=None) -> int:
     pr_file = lambda s: pr_dir / f"run_{a.run}_s{s}.npz"                       # noqa: E731
     rf_file = lambda s: rf_dir / f"{a.run:06d}_{s:05d}.npz"                    # noqa: E731
     bm_npz = bm_dir / f"run_{a.run}.npz"
+    bm_part = lambda s: work / "bm_parts" / bm_rt / f"run_{a.run}_s{s}.npz"   # noqa: E731  per-split BM scans (outside bm_dir: the report reads every *.npz there)
     failed = []
 
     def per_split(step, todo_fn, work_fn):
@@ -248,14 +292,21 @@ def main(argv=None) -> int:
 
     if bm_scan_current(bm_npz, splits):
         log(f"[bm] scan present: {bm_npz}")
-    else:
-        ok, w = run_child("bm", a.run, bm_rt, bm_npz, evios, tmp, logs / "bm_scan.log")
-        log(f"[bm] scan {'ok' if ok else 'FAILED'} {w:.0f} s")
-        if not ok:
+    else:                                                           # one BM scan per split (--workers in parallel), merged into the run file
+        (report_root / bm_rt / ".report_done").unlink(missing_ok=True)   # a new BM scan invalidates the report
+        t0 = time.monotonic()
+        per_split("bm_split", lambda s: bm_part(s).exists(),
+                  lambda s, f: run_child("bm", a.run, bm_rt, bm_part(s), [f], tmp, logs / f"bm_{s:05d}.log"))
+        if failed:
+            log(f"[reduce_run] FAILED splits {failed}: no manifest")
             return 1
+        bm_merge([bm_part(s) for s in splits], bm_npz, tmp)
+        for s in splits:
+            bm_part(s).unlink(missing_ok=True)                      # merged: the split files are not read again
+        w = time.monotonic() - t0
+        log(f"[bm] scan ok {w:.0f} s ({len(splits)} splits merged)")
         timing.setdefault("bm", {})["run"] = w
         save_timing(tpath, timing)
-        (report_root / bm_rt / ".report_done").unlink(missing_ok=True)   # a new BM scan invalidates the report
 
     # the parent's report and time reducer call BM.clusterers, which reads RUN_TYPE_OF (log weight per run type): patch it as the scan child does
     to_wa_paths()

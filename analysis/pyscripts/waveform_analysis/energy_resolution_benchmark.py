@@ -332,9 +332,11 @@ class Bank:
         x = t * dtype(1.0 / LUT_DT)
         i = np.clip(np.floor(x), 0, self.n - 2)
         f = x - i
+        g = 1 - f
         b = np.asarray(m, dtype=np.int64) * self.n + i.astype(np.int64)
         ins = (t > 0) & (t < self.T_end)
-        out = [np.where(ins, tab[b].astype(dtype) * (1 - f) + tab[b + 1].astype(dtype) * f, dtype(0))
+        # tab[1:][b] == tab[b + 1]; astype(copy=False): no copy when the table already has dtype (run time only, same values)
+        out = [np.where(ins, tab[b].astype(dtype, copy=False) * g + tab[1:][b].astype(dtype, copy=False) * f, dtype(0))
                for tab in ((self.slut,) if sigma else (self.lut, self.dlut) if slope else (self.lut,))]
         return out if slope else out[0]
 
@@ -371,8 +373,14 @@ class MF:
         over the valid pulses (shape_sigma is measured at a_band_m; the variance grows in proportion to a_k)."""
         xt = DT * np.arange(ns, dtype=F32)[None, :]
         ab = self.b.aband[m][:, None]
-        ss = sum(np.where(valid[:, k, None], a[:, k, None] * self.b.shape(m[:, None], xt - t0[:, k, None], sigma=True)
-                          * np.sqrt(ab / np.maximum(a[:, k, None], A_MIN_SCALE)), 0.0) for k in range(t0.shape[1]))
+        ss = 0
+        for k in range(t0.shape[1]):                   # term of pulse k on its valid rows only, 0 elsewhere (elementwise: same values as on all rows)
+            r = np.nonzero(valid[:, k])[0]
+            ak = a[r, k, None]
+            term = ak * self.b.shape(m[r, None], xt - t0[r, k, None], sigma=True) * np.sqrt(ab[r] / np.maximum(ak, A_MIN_SCALE))
+            full = np.zeros((valid.shape[0], ns), term.dtype)
+            full[r] = term
+            ss = ss + full
         return sig[:, None] ** 2 + ss ** 2
 
     def corr(self, r, Kb):
