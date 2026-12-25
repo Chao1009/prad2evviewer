@@ -9,6 +9,7 @@
 #include <cmath>
 #include <filesystem>
 #include <fstream>
+#include <limits>
 #include <string>
 
 namespace fs = std::filesystem;
@@ -43,6 +44,87 @@ void write_fixture(const fs::path &path, float center, float upper_left,
         root["grid_size"] = grid_size;
     std::ofstream output(path);
     output << root.dump(2) << '\n';
+}
+
+void test_spatial_interpolation(const fdec::Module &module)
+{
+    using Bias = fdec::HyCalEnergyBias;
+    const auto value = [](float col, float row) {
+        return 0.01f + 0.002f * col + 0.003f * row + 0.001f * col * row;
+    };
+    for (const int size : {5, 8, 10}) {
+        Bias::Grid grid{};
+        for (int row = 0; row < size; ++row)
+            for (int col = 0; col < size; ++col)
+                grid[row * size + col] = value(col, row);
+        const auto sample = [&](float col, float row, bool interpolate = true) {
+            const float x = module.x + ((col + 0.5f) / size - 0.5f) * module.size_x;
+            const float y = module.y + ((row + 0.5f) / size - 0.5f) * module.size_y;
+            return Bias::grid_bias(grid, module, x, y, size, interpolate);
+        };
+        for (int row = 0; row < size; ++row)
+            for (int col = 0; col < size; ++col)
+                check(close_to(sample(col, row), value(col, row)),
+                      "interpolation reproduces every cell centre for grid " + std::to_string(size));
+        check(close_to(sample(1.25f, 2.75f), value(1.25f, 2.75f)),
+              "bilinear interpolation uses unequal weights on both axes");
+        check(close_to(sample(1.5f, 2.5f),
+                       (value(1, 2) + value(2, 2) + value(1, 3) + value(2, 3)) / 4.f),
+              "four-centre midpoint averages four biases");
+        check(close_to(sample(1.25f, 2.75f, false), value(1, 3)),
+              "disabled interpolation retains containing-cell lookup");
+        check(close_to(sample(-2.f, 1.25f), value(0, 1.25f)) &&
+              close_to(sample(size + 1.f, 1.25f), value(size - 1, 1.25f)) &&
+              close_to(sample(1.25f, -2.f), value(1.25f, 0)) &&
+              close_to(sample(1.25f, size + 1.f), value(1.25f, size - 1)),
+              "module edges clamp one axis while interpolating the other");
+        for (const float col : {-2.f, size + 1.f})
+            for (const float row : {-2.f, size + 1.f})
+                check(close_to(sample(col, row),
+                               value(col < 0 ? 0 : size - 1, row < 0 ? 0 : size - 1)),
+                      "all module corners clamp without wrapping or extrapolation");
+        check(close_to(sample(1.5f - 1.e-4f, 2.25f), sample(1.5f + 1.e-4f, 2.25f), 1.e-5f) &&
+              close_to(sample(1.25f, 2.5f - 1.e-4f), sample(1.25f, 2.5f + 1.e-4f), 1.e-5f),
+              "interpolated bias is continuous across cell boundaries");
+        check(Bias::grid_bias(grid, module, std::numeric_limits<float>::quiet_NaN(),
+                             module.y, size, true) == 0.f,
+              "invalid coordinates use zero bias");
+    }
+
+    // Different ee/ep resolutions must represent the same physical surface.
+    Bias mixed;
+    const int count = module.index + 1;
+    mixed.ee.resize(count);
+    mixed.ep.resize(count);
+    mixed.ee_expected.assign(count, 500.f);
+    mixed.ep_expected.assign(count, 2000.f);
+    mixed.ee_grid_size = 5;
+    mixed.ep_grid_size = 10;
+    const auto surface = [](float x, float y) {
+        return 0.03f + 0.02f * x + 0.04f * y + 0.08f * x * y;
+    };
+    for (bool ep : {false, true}) {
+        const int size = ep ? mixed.ep_grid_size : mixed.ee_grid_size;
+        auto &grid = (ep ? mixed.ep : mixed.ee)[module.index];
+        for (int row = 0; row < size; ++row)
+            for (int col = 0; col < size; ++col)
+                grid[row * size + col] = surface((col + 0.5f) / size - 0.5f,
+                                                 (row + 0.5f) / size - 0.5f)
+                                         + (ep ? 0.1f : 0.f);
+    }
+    const float x = module.x + 0.07f * module.size_x;
+    const float y = module.y - 0.11f * module.size_y;
+    const float expected = surface(0.07f, -0.11f);
+    check(close_to(mixed.bias(module, x, y, 300.f, true), expected) &&
+          close_to(mixed.bias(module, x, y, 2300.f, true), expected + 0.1f),
+          "ee and ep interpolate using their own grid resolutions");
+    const float blend_energy = (500.f + 3.f * Bias::energy_sigma(500.f)
+                             + 2000.f - 3.f * Bias::energy_sigma(2000.f)) / 2.f;
+    check(close_to(mixed.bias(module, x, y, blend_energy, true), expected + 0.05f),
+          "spatial interpolation composes with existing ee/ep energy interpolation");
+    check(close_to(mixed.correction_factor(module, x, y, blend_energy, true),
+                   1.f / (1.f + expected + 0.05f)),
+          "interpolate bias before taking the reciprocal correction factor");
 }
 
 } // namespace
@@ -112,12 +194,15 @@ int main()
     check(close_to(bias->bias(*w1, static_cast<float>(w1->x),
                               static_cast<float>(w1->y), ep_energy), -0.20f),
           "center ep cell lookup near the ep centre");
-    check(close_to(bias->bias(*w1, static_cast<float>(w1->x),
-                              static_cast<float>(w1->y), midpoint - 1.f), 0.10f),
-          "below the midpoint uses pure ee");
-    check(close_to(bias->bias(*w1, static_cast<float>(w1->x),
-                              static_cast<float>(w1->y), midpoint + 1.f), -0.20f),
-          "above the midpoint uses pure ep");
+    const float ee_band = ee_centre + 3.f * fdec::HyCalEnergyBias::energy_sigma(ee_centre);
+    const float ep_band = ep_centre - 3.f * fdec::HyCalEnergyBias::energy_sigma(ep_centre);
+    for (float energy : {midpoint - 1.f, midpoint + 1.f}) {
+        const float ep_weight = (energy - ee_band) / (ep_band - ee_band);
+        check(close_to(bias->bias(*w1, static_cast<float>(w1->x),
+                                  static_cast<float>(w1->y), energy),
+                       0.10f * (1.f - ep_weight) - 0.20f * ep_weight),
+              "energies around the midpoint blend ee and ep biases");
+    }
     check(close_to(bias->correction_factor(*g1, static_cast<float>(g1->x),
                                            static_cast<float>(g1->y), 2100.f), 1.f),
           "PbGlass uses identity correction");
@@ -185,6 +270,8 @@ int main()
           "select nearest 3.5 GeV parameter set");
 
     fdec::ClusterConfig config;
+    check(!config.bias_corr_interpolation, "spatial interpolation defaults to disabled");
+    test_spatial_interpolation(*w1);
     config.min_module_energy = 0.f;
     config.min_center_energy = 10.f;
     config.min_cluster_energy = 50.f;
@@ -208,6 +295,21 @@ int main()
               "cluster applies energy-bias correction before output");
     }
 
+    // At a 10x10 module centre four cells meet; only one has a nonzero bias.
+    config.energy_bias = bias10;
+    for (bool interpolate : {false, true}) {
+        config.bias_corr_interpolation = interpolate;
+        clusterer.SetConfig(config);
+        clusterer.Clear();
+        clusterer.AddHit(w1->index, 2100.f, 0.f);
+        clusterer.FormClusters();
+        clusterer.ReconstructHits(hits);
+        const float expected_factor = 1.f / (1.f - 0.21f * (interpolate ? 0.25f : 1.f));
+        check(hits.size() == 1 && close_to(hits[0].bias_corr, expected_factor) &&
+              close_to(hits[0].energy, 2100.f * expected_factor, 0.02f),
+              "cluster reconstruction forwards the spatial interpolation switch");
+    }
+
     config.energy_bias_correction = false;
     clusterer.SetConfig(config);
     clusterer.Clear();
@@ -218,13 +320,16 @@ int main()
             close_to(hits[0].energy, 2100.f),
           "disabled correction preserves cluster energy");
 
-        const fs::path recon_path = fixture_dir / "reconstruction_config.json";
+    const fs::path recon_path = fixture_dir / "reconstruction_config.json";
+    for (int setting : {-1, 0, 1}) {
         {
-          std::ofstream output(recon_path);
-          output << json({
-            {"runinfo", "runinfo/general.json"},
-            {"hycal", {{"energy_bias_correction", true}}}
-          }).dump(2) << '\n';
+            std::ofstream output(recon_path);
+            json recon = {
+                {"runinfo", "runinfo/general.json"},
+                {"hycal", {{"energy_bias_correction", true}}}
+            };
+            if (setting >= 0) recon["hycal"]["bias_corr_interpolation"] = setting == 1;
+            output << recon.dump(2) << '\n';
         }
         auto pipeline = prad2::PipelineBuilder()
           .set_database_dir(DATABASE_DIR)
@@ -242,11 +347,14 @@ int main()
             "PipelineBuilder loads both ee and ep tables");
         check(pipeline.hycal_cluster_cfg.energy_bias == pipeline.hycal_energy_bias,
             "PipelineBuilder propagates table into ClusterConfig");
+        check(pipeline.hycal_cluster_cfg.bias_corr_interpolation == (setting == 1),
+            "PipelineBuilder handles missing/false/true spatial interpolation settings");
         check(pipeline.hycal_energy_bias_ee_path.find("0p7GeV_ee.json") !=
               std::string::npos &&
             pipeline.hycal_energy_bias_ep_path.find("0p7GeV_ep.json") !=
               std::string::npos,
             "PipelineBuilder exposes resolved ee and ep paths");
+    }
 
     fs::remove_all(fixture_dir);
     return finish("energy-bias", "HyCal energy-bias");

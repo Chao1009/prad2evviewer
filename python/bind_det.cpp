@@ -824,6 +824,8 @@ static void bind_hycal(py::module_ &m)
         .def_readwrite("non_linear_corr",    &fdec::ClusterConfig::non_linear_corr)
         .def_readwrite("energy_bias_correction",
                &fdec::ClusterConfig::energy_bias_correction)
+        .def_readwrite("bias_corr_interpolation",
+               &fdec::ClusterConfig::bias_corr_interpolation)
         .def_readwrite("leakage_correction", &fdec::ClusterConfig::leakage_correction)
         .def_readwrite("leakage_iterations", &fdec::ClusterConfig::leakage_iterations)
         .def_readwrite("least_leakage_fraction",

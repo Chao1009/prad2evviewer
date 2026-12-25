@@ -50,6 +50,7 @@ struct ClusterConfig {
     // energy correction
     bool  non_linear_corr    = true;      // apply per-module energy non-linearity correction
     bool  energy_bias_correction = false; // apply position-dependent energy bias
+    bool  bias_corr_interpolation = false; // bilinear bias lookup between cell centres
     std::shared_ptr<const HyCalEnergyBias> energy_bias;
     std::shared_ptr<const IClusterProfile> profile;
     bool  leakage_correction = false;

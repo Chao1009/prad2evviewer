@@ -451,7 +451,8 @@ ClusterHit HyCalCluster::reconstruct_pos(const ModuleCluster &cl) const
 
     if (config_.energy_bias_correction && config_.energy_bias) {
         result.bias_corr = config_.energy_bias->correction_factor(
-            center_mod, result.x, result.y, cl.energy);
+            center_mod, result.x, result.y, cl.energy,
+            config_.bias_corr_interpolation);
     }
 
     // non-linear correction as the last step

@@ -528,6 +528,7 @@ All knobs live in `fdec::ClusterConfig`. Defaults match
 | `seed_time_window` | $-1$ | ns | $W$ for the multi-pulse coincidence gate; $\le 0$ disables. |
 | `non_linear_corr`   | true | — | Apply per-module energy non-linearity correction. |
 | `energy_bias_correction` | false | — | Apply the position-dependent 5x5, 8x8, or 10x10 PbWO4 energy-bias correction. |
+| `bias_corr_interpolation` | false | — | Bilinearly interpolate the bias between cell centres within each module. |
 
 `PipelineBuilder` reads the JSON `recon.hycal` block and applies
 overrides for any of the above. To enable the timing-coincidence
@@ -547,7 +548,13 @@ $$
 
 The selected JSON stores
 $b = E_{\mathrm{rec}}/E_{\mathrm{expected}} - 1$ for each `Wn/y#/x#`
-cell, so the applied factor is $1/(1+b)$. Columns increase with local
+cell, so the applied factor is $1/(1+b)$. With `bias_corr_interpolation`
+enabled, each ee/ep map is sampled by bilinear interpolation between its
+four surrounding cell centres before the existing energy-dependent ee/ep
+blend. Each map uses its own grid resolution. Positions beyond the outermost
+centres are clamped independently in x and y, without crossing module
+boundaries. The default `false` retains the containing-cell lookup.
+Columns increase with local
 $x$, rows increase with local $y$, and coordinates outside the seed module
 are clamped to the nearest edge cell. PbGlass modules and missing or invalid
 entries use zero bias. The lookup uses the final reconstructed position after

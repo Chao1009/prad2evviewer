@@ -132,6 +132,7 @@ Algorithm details: `docs/technical_notes/hycal_clustering/`.
 | `log_weight_thres`  | 3.6 | W = max(0, thres + ln(E_i / E_tot)) |
 | `non_linear_corr`   | true | apply per-module energy non-linearity correction |
 | `energy_bias_correction` | false | apply the beam- and position-dependent PbWO4 energy correction (5x5, 8x8, or 10x10) |
+| `bias_corr_interpolation` | false | bilinearly interpolate bias between cell centres within each module; clamp at outermost centres |
 | `energy_bias`, `profile` | null | shared `HyCalEnergyBias` tables / cluster profile (`SetConfig` installs a non-null `profile`) |
 | `leakage_correction` | false | apply the leakage correction |
 | `leakage_iterations` | 6 | |

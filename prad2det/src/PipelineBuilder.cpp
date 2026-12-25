@@ -96,6 +96,9 @@ void apply_hycal_cluster_overrides(const json &j, fdec::ClusterConfig &cfg)
     if (j.contains("energy_bias_correction"))
         cfg.energy_bias_correction = read_json_bool(
             j, "energy_bias_correction", cfg.energy_bias_correction);
+    if (j.contains("bias_corr_interpolation"))
+        cfg.bias_corr_interpolation = read_json_bool(
+            j, "bias_corr_interpolation", cfg.bias_corr_interpolation);
     if (j.contains("leakage_correction")) cfg.leakage_correction = j["leakage_correction"];
     if (j.contains("leakage_iterations")) cfg.leakage_iterations = j["leakage_iterations"];
     if (j.contains("least_leakage_fraction"))
@@ -460,6 +463,7 @@ Pipeline PipelineBuilder::build()
         "  split_iter=", out.hycal_cluster_cfg.split_iter,
         "  nonlin=", out.hycal_cluster_cfg.non_linear_corr ? "on" : "off",
         "  E_bias=", out.hycal_cluster_cfg.energy_bias_correction ? "on" : "off",
+        "  bias_interp=", out.hycal_cluster_cfg.bias_corr_interpolation ? "on" : "off",
         "  seed_t_win=", out.hycal_cluster_cfg.seed_time_window, "ns",
         out.hycal_cluster_cfg.seed_time_window > 0.f ? " (gated)" : " (off)");
 

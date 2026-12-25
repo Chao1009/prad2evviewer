@@ -190,27 +190,48 @@ struct HyCalEnergyBias {
         return cell(module, x, y, GRID_SIZE, column, row);
     }
 
+    // Table values live at cell centres. Clamp to the outermost centres so
+    // interpolation never extrapolates or samples a neighboring module.
+    static float grid_bias(const Grid &grid, const Module &module,
+                           float x, float y, int grid_size, bool interpolate)
+    {
+        int column, row;
+        if (!cell(module, x, y, grid_size, column, row)) return 0.f;
+        if (!interpolate) return grid[row * grid_size + column];
+
+        const auto [local_x, local_y] = module.cell_offset(x, y);
+        const float u = std::clamp((local_x + 0.5f) * grid_size - 0.5f,
+                                   0.f, static_cast<float>(grid_size - 1));
+        const float v = std::clamp((local_y + 0.5f) * grid_size - 0.5f,
+                                   0.f, static_cast<float>(grid_size - 1));
+        const int x0 = static_cast<int>(std::floor(u));
+        const int y0 = static_cast<int>(std::floor(v));
+        const int x1 = std::min(x0 + 1, grid_size - 1);
+        const int y1 = std::min(y0 + 1, grid_size - 1);
+        const float tx = u - x0, ty = v - y0;
+        const float lower = (1.f - tx) * grid[y0 * grid_size + x0]
+                          + tx * grid[y0 * grid_size + x1];
+        const float upper = (1.f - tx) * grid[y1 * grid_size + x0]
+                          + tx * grid[y1 * grid_size + x1];
+        return (1.f - ty) * lower + ty * upper;
+    }
+
     float bias(const Module &module, float x, float y,
-               float cluster_energy) const
+               float cluster_energy, bool interpolate = false) const
     {
         if (!module.is_pwo4() || module.index < 0 ||
             !std::isfinite(cluster_energy))
             return 0.f;
 
-        const bool use_ep = is_ep(module, cluster_energy);
-        const auto &table_ep = ep;
-        const auto &table_ee = ee;
-        const int grid_size_ep = ep_grid_size;
-        const int grid_size_ee = ee_grid_size;
-        int column_ep, row_ep;
-        int column_ee, row_ee;
-        if (!cell(module, x, y, grid_size_ep, column_ep, row_ep))
+        if (module.index >= static_cast<int>(ep.size()) ||
+            module.index >= static_cast<int>(ee.size()) ||
+            module.index >= static_cast<int>(ep_expected.size()) ||
+            module.index >= static_cast<int>(ee_expected.size()))
             return 0.f;
-        if (!cell(module, x, y, grid_size_ee, column_ee, row_ee))
-            return 0.f;
-        if (module.index >= static_cast<int>(table_ep.size())) return 0.f;
-        float bias_ep = table_ep[module.index][row_ep * grid_size_ep + column_ep];
-        float bias_ee = table_ee[module.index][row_ee * grid_size_ee + column_ee];
+        const float bias_ep = grid_bias(ep[module.index], module, x, y,
+                                        ep_grid_size, interpolate);
+        const float bias_ee = grid_bias(ee[module.index], module, x, y,
+                                        ee_grid_size, interpolate);
 
         float bias_factor = 0, boundary = 3.f;
         float ep_band = ep_expected[module.index] - boundary * energy_sigma(ep_expected[module.index]);
@@ -234,9 +255,9 @@ struct HyCalEnergyBias {
     }
 
     float correction_factor(const Module &module, float x, float y,
-                            float cluster_energy) const
+                            float cluster_energy, bool interpolate = false) const
     {
-        const float denominator = 1.f + bias(module, x, y, cluster_energy);
+        const float denominator = 1.f + bias(module, x, y, cluster_energy, interpolate);
         if (!std::isfinite(denominator) || denominator <= 0.f) return 1.f;
         return 1.f / denominator;
     }
