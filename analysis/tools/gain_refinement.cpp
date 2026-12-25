@@ -68,7 +68,7 @@ struct InputRun {
 
 bool parseRunNumber(const std::string &path, std::string &run_text, int &run_number)
 {
-    static const std::regex pattern(R"(^check_([0-9]+)\.root$)");
+    static const std::regex pattern(R"(^check_([0-9]+)\_ep.root$)");
     const std::string filename = std::filesystem::path(path).filename().string();
     std::smatch match;
     if (!std::regex_match(filename, match, pattern)) return false;
@@ -453,7 +453,7 @@ int main(int argc, char *argv[])
 
     const auto inputs = analysis::CollectInputs(
         argc, argv, optind, [](const std::string &name) {
-            static const std::regex pattern(R"(^check_[0-9]+\.root$)");
+            static const std::regex pattern(R"(^check_[0-9]+\_ep.root$)");
             return std::regex_match(name, pattern);
         });
     if (inputs.empty()) {
