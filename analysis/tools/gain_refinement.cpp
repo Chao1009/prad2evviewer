@@ -531,6 +531,8 @@ int main(int argc, char *argv[])
         const auto *module = modules[index];
         if (!module) continue;
 
+        if (!analysis::InHyCalRing(module->x, module->y, 2.0, 16.)) continue;
+
         nlohmann::ordered_json module_result = nlohmann::ordered_json::object();
         module_result["name"] = module->name;
         module_result["ratio"] = nlohmann::ordered_json::array();
