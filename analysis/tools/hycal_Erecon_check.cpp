@@ -683,9 +683,9 @@ static bool processRootFile(const std::string &input_file, const RunConfig &run_
             }
 
             result->h2_Erecon_theta->Fill(theta, event.cl_energy[0]);
+            result->h1_E_modules[module_index]->Fill(event.cl_energy[0]);
             if (std::fabs(xd_hycal) < 0.3f && std::fabs(yd_hycal) < 0.3f) {
                 result->h2_Erecon_theta_center->Fill(theta, event.cl_energy[0]);
-                result->h1_E_modules[module_index]->Fill(event.cl_energy[0]);
             } else {
                 result->h2_Erecon_theta_edge->Fill(theta, event.cl_energy[0]);
             }
