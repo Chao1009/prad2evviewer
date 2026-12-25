@@ -230,15 +230,20 @@ struct HyCalEnergyBias {
             return 0.f;
         const float bias_ep = grid_bias(ep[module.index], module, x, y,
                                         ep_grid_size, interpolate);
-        const float bias_ee = grid_bias(ee[module.index], module, x, y,
-                                        ee_grid_size, interpolate);
+        float bias_ee;
+        //for the modules within 1.05 deg, only use the e-p region bias factors (0.7GeV runs)
+        if (beam_energy < 1000.0f && std::sqrt(module.x * module.x + module.y * module.y) < 5.89f)
+            bias_ee = bias_ep;
+        else 
+            bias_ee = grid_bias(ee[module.index], module, x, y,
+                                ee_grid_size, interpolate);
 
         float bias_factor = 0, boundary = 3.f;
         float ep_band = ep_expected[module.index] - boundary * energy_sigma(ep_expected[module.index]);
         float ee_band = ee_expected[module.index] + boundary * energy_sigma(ee_expected[module.index]);
-        if (ep_band - ee_band < 20.0f) {
-            ep_band = 0.5f * (ep_expected[module.index] + ee_expected[module.index]) + 10.f;
-            ee_band = 0.5f * (ep_expected[module.index] + ee_expected[module.index]) - 10.f;
+        if (ep_band - ee_band < 40.0f) {
+            ep_band = 0.5f * (ep_expected[module.index] + ee_expected[module.index]) + 20.f;
+            ee_band = 0.5f * (ep_expected[module.index] + ee_expected[module.index]) - 20.f;
         }
 
         if (cluster_energy >= ep_band) bias_factor = bias_ep;
