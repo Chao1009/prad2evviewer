@@ -96,7 +96,7 @@ def stage1_script(cfg: dict, rt: str, jobs: list[tuple[int, list[int]]], runlist
                f"--workers {cfg['FS_CORES']}")
         L.append(f"swif2 add-job -workflow {wf} {common_opts(cfg, name, ram, disk, time, logs, cfg['FS_CORES'])} {inputs} {cmd}")
     mc = cfg.get("FS_MAX_CONCURRENT", "")
-    L.append(f"swif2 run -workflow {wf}" + (f" -max-concurrent {mc}" if mc else ""))
+    L.append(f"swif2 run -workflow {wf}" + (f" -maxconcurrent {mc}" if mc else ""))
     return "\n".join(L) + "\n"
 
 

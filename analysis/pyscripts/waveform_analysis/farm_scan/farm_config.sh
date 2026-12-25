@@ -44,7 +44,7 @@ FS_MB_PR_WORKER=2800                             # PR scan peak RSS per split pr
 FS_MB_BM_WORKER=2400                             # BM scan peak RSS per split process: 2.39 GB measured (run 25257 split 100, macOS time -l)
 FS_MB_REDUCE=8700                                # red_time (parent, after the scans): 6.08 GB at 7 splits (25257, 2.24 GeV) = 0.87 GB per split, x 10 (inference)
 FS_MB_HEADROOM=1800                              # python parent, Linux-vs-macOS RSS uncertainty; confirm with sacct MaxRSS on F0
-FS_MAX_CONCURRENT=40                             # swif2 run -max-concurrent of stage 1 (bounds active jobs and /cache pins); flag name unverified: `swif2 run -help` on ifarm; "" omits it
+FS_MAX_CONCURRENT=40                             # swif2 run -maxconcurrent of stage 1 (bounds active jobs and /cache pins); flag name verified against `swif2 run -help` 2026-12-25; "" omits it
 
 # fs_ram_mb [N]: MB of one stage-1 job at N workers (default FS_CORES): max(max(FS_MB_PR_WORKER, FS_MB_BM_WORKER) * N, FS_MB_REDUCE) + FS_MB_HEADROOM
 #   (N=1: 10500, N=4: 13000)
@@ -57,7 +57,7 @@ fs_ram_mb() {
 }
 
 # per run type: RAM, disk, wall time of one stage-1 job (D4).  Disk: 10 swif2 -input files of about 2.15 GB = 21.5 GB if staged inputs count toward -disk
-# (secondhand: check `swif2 add-job -help`); products go to /volatile, so 30GB covers inputs plus logs and tmp.  Time: estimated job wall about 1-1.5 h
+# (verified `swif2 add-job -help` 2026-12-25); products go to /volatile, so 30GB covers inputs plus logs and tmp.  Time: estimated job wall about 1-1.5 h
 # at 4 cores on the farm, 5h = margin (placeholder until F0's sacct elapsed; Slurm default 4h, max 24h).
 for _rt in $FS_RUN_TYPES; do
     declare "FS_RAM_$_rt=$(fs_ram_mb)MB"; declare "FS_DISK_$_rt=30GB"; declare "FS_TIME_$_rt=5h"

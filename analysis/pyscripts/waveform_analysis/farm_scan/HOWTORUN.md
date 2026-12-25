@@ -55,10 +55,7 @@ Edit `FS/farm_config.sh`; only these keys, everything else has a default:
 | `FS_PY_SETUP` | `source /w/hallb-scshelf2102/prad/jz/farm_scan_env/bin/activate` | printed by `setup_ifarm.sh` |
 | `FS_FETCH_HOST` | `jyzhou@ifarm` (default) | only `submit/fetch_outputs.sh` uses it; `FS_SSH_JUMP` (default `jyzhou@login.jlab.org`) is its ssh jump host |
 
-Also confirm the swif2 option names once: `swif2 add-job -help` (the generator uses `-account -partition -cores -ram -disk -time -name
--stdout -stderr -input <name> mss:<path>`) and `swif2 run -help` (the stage-1 run line adds `-max-concurrent 40`; if the flag is named
-differently, set `FS_MAX_CONCURRENT=""` in `farm_config.sh` to omit it, or fix the name in `stage1_script` of `submit/make_workflow.py`).
-In the `add-job` help, check whether staged `-input` files count toward `-disk` (assumed: 10 x 2.15 GB of the 30GB request).
+Staged `-input` files count toward `-disk` (verified `swif2 add-job -help` 2026-12-25: default 110 % of the inputs; `-disk-scratch` excludes them): 10 x 2.15 GB of the 30GB request.
 Until all keys are set, the generator and the submit scripts refuse to submit.
 
 Resources of one stage-1 job (`farm_config.sh`, `CHANGES_20261225.md`): `-cores 4` with `--workers 4` (`FS_CORES`), `-ram 13000MB`

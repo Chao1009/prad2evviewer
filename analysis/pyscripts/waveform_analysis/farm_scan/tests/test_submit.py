@@ -89,7 +89,7 @@ def test_workers_pass_through(tmp_path, capsys):
     lines = capsys.readouterr().out.splitlines()
     jobs = [ln for ln in lines if ln.startswith("swif2 add-job")]
     assert len(jobs) == 3 and all(" -cores 4 " in ln and ln.endswith("--workers 4") for ln in jobs)
-    assert f"swif2 run -workflow farm_scan_2p24GeV_H2_{CFG['FS_TAG']} -max-concurrent 40" in lines
+    assert f"swif2 run -workflow farm_scan_2p24GeV_H2_{CFG['FS_TAG']} -maxconcurrent 40" in lines
     assert mw.main(["--dry-run", "--stage", "2", "--rt", "2p24GeV_H2", "--out-dir", str(tmp_path / "g2")]) == 0
     jobs2 = [ln for ln in capsys.readouterr().out.splitlines() if ln.startswith("swif2 add-job")]
     assert jobs2 and all(" -cores 1 " in ln for ln in jobs2)
