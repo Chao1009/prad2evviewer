@@ -706,8 +706,14 @@ continues to use the module center.
 When `-s seed_bias.json` is provided, the input reconstruction is assumed
 to have already used that seed. The tool measures the residual bias and
 combines it multiplicatively with the seed for each valid grid cell:
-`b_next = (1 + b_seed) * (1 + b_residual) - 1`. Cells with too few entries
-retain the seed value. A seed grid size is used automatically unless `-g`
+`b_next = (1 + b_seed) * (1 + b_residual) - 1`. For calibration, cells with
+fewer than 800 entries use a temporary sum of their centered 5x5 cell
+neighborhood, clipped at the current module's boundaries. If the sum still
+has fewer than 800 entries, it is rebinned by 2. Below 500 entries, or if
+the fit fails, the count-weighted bin mean within 0.8–1.2 times the target
+cell's expected energy is used. An empty mean window retains the seed
+value (or zero without a seed). Source cell spectra are not merged or
+rebinned in place. A seed grid size is used automatically unless `-g`
 is also supplied; when both are present, they must match.
 
 ### hycal_Erecon_check_runs

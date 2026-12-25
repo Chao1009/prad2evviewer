@@ -103,6 +103,59 @@ struct SharedFillLocks {
 
 enum class EnergyMode { Ep, Ee };
 
+// Return zero when neither the fit nor the expected-energy window is usable.
+// Keep source binning/content intact: neighboring cells may reuse these spectra.
+static double fitCellEnergy(HistResult &result, int module_index,
+                            int column, int row, int grid_size,
+                            double expected_energy, bool use_crystal_ball,
+                            bool &used_fit)
+{
+    used_fit = false;
+    if (!std::isfinite(expected_energy) || expected_energy <= 0.) return 0.;
+
+    const auto &module_grids = result.h1_energy_grid_allModule[module_index];
+    TH1F *hist = module_grids[column][row].get();
+    std::unique_ptr<TH1F> neighborhood;
+    if (hist->GetEntries() < 800) {
+        neighborhood.reset(static_cast<TH1F *>(hist->Clone(
+            Form("h1_energy_neighborhood_W%d_%d_%d", module_index + 1, column, row))));
+        neighborhood->SetDirectory(nullptr);
+        // A centered 5x5 window, clipped (not shifted) at module boundaries.
+        for (int col = std::max(0, column - 2);
+             col <= std::min(grid_size - 1, column + 2); ++col) {
+            for (int r = std::max(0, row - 2);
+                 r <= std::min(grid_size - 1, row + 2); ++r) {
+                if (col == column && r == row) continue;
+                neighborhood->Add(module_grids[col][r].get());
+            }
+        }
+        hist = neighborhood.get();
+        if (hist->GetEntries() < 800) hist->Rebin(2);
+    }
+
+    if (hist->GetEntries() >= 500) {
+        const auto fit = analysis::PhysicsTools::fitPeak(
+            hist, static_cast<float>(expected_energy), true, use_crystal_ball);
+        if (std::isfinite(fit[0]) && fit[0] > 0.) {
+            used_fit = true;
+            return fit[0];
+        }
+    }
+
+    // Low statistics or a failed fit: use the count-weighted bin mean only
+    // near the expected peak, matching the Gaussian peak-search window.
+    double counts = 0., energy_sum = 0.;
+    for (int bin = 1; bin <= hist->GetNbinsX(); ++bin) {
+        const double energy = hist->GetBinCenter(bin);
+        if (energy < 0.8 * expected_energy || energy > 1.2 * expected_energy)
+            continue;
+        const double count = hist->GetBinContent(bin);
+        counts += count;
+        energy_sum += count * energy;
+    }
+    return counts > 0. ? energy_sum / counts : 0.;
+}
+
 static std::unique_ptr<HistResult> makeHistResult(const std::string &suffix,
                                                   int grid_size);
 static bool processRootFile(const std::string &input_file, const RunConfig &run_config,
@@ -309,22 +362,19 @@ int main(int argc, char *argv[])
         ++analyzed_module_count;
         for (int i = 0; i < grids; ++i) {
             for (int j = 0; j < grids; ++j) {
-                if (merged->h1_energy_grid_allModule[m][i][j]->GetEntries() < 200) continue;
                 const double expected_energy = expectedEnergyForGrid(
                     *module, i, j, grids, gRunConfig, mode,
                     gRunConfig.hycal_z);
-                if (merged->h1_energy_grid_allModule[m][i][j]->GetEntries() < 1000)
-                    merged->h1_energy_grid_allModule[m][i][j]->Rebin(2);
                 const bool use_crystal_ball =
                     gRunConfig.Ebeam < 1000.f
                     && InHyCalRing(module->x, module->y, 0.0, 4.);
-                auto fit = analysis::PhysicsTools::fitPeak(
-                    merged->h1_energy_grid_allModule[m][i][j].get(),
-                    static_cast<float>(expected_energy), true,
-                    use_crystal_ball);
-                if (merged->h1_energy_grid_allModule[m][i][j]->GetEntries() < 400) fit[0] = 0;
-                const double energy = fit[0] != 0
-                    ? (fit_count++, fit[0]) : (mean_count++, merged->h1_energy_grid_allModule[m][i][j]->GetMean());
+                bool used_fit = false;
+                const double energy = fitCellEnergy(
+                    *merged, m, i, j, grids, expected_energy,
+                    use_crystal_ball, used_fit);
+                if (!std::isfinite(energy) || energy <= 0.) continue;
+                if (used_fit) ++fit_count;
+                else ++mean_count;
                 const double residual_bias =
                     std::clamp(energy / expected_energy - 1.0, -0.1, 0.2);
                 if (!seed_file.empty()) {
@@ -499,7 +549,7 @@ static bool loadSeedBias(const std::string &seed_file,
                 const double value = cell_it->get<double>();
                 if (!std::isfinite(value)) continue;
                 seed_bias[m][col][row] =
-                    static_cast<float>(std::clamp(value, -0.04, 0.08));
+                    static_cast<float>(std::clamp(value, -0.1, 0.2));
                 ++loaded;
             }
         }
