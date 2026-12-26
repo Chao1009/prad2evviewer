@@ -1,24 +1,28 @@
 // gain_refinement.cpp — calculate per-module EP gain ratios from check ROOT files.
 //
 // Reads E_modules/h1_E_mod_<id> histograms. Consecutive runs are combined
-// until a module histogram has more than 1000 entries; the fitted ratio is
+// until a module histogram has more than 500 entries; the fitted ratio is
 // written for every run in that group. A final under-threshold group reuses
 // the module's latest successful fit, if one exists. Expected peaks use each
 // run's beam energy and the shower-depth-corrected module angle.
 //
 // Usage:
-//   prad2ana_gain_refinement <check_RUN.root|dir> [more...] [-o output.json]
+//   prad2ana_gain_refinement <check_RUN_ep.root|dir> [more...] [-o output.json]
 //       [-b base.json] [-i] [-l module_list.txt]
 //       [-m W_MODULE[,W_MODULE...]] [-a] [-d database_dir]
+//   --all-runs  fit the sum of all input runs once per module
+//   Target runs come from input filenames and the base JSON.
+//   Uses the first target run as reference; beam energy and HyCal z must agree
+//   within 1% across targets (allowing small run-to-run survey/beam changes).
 //   -o  output JSON file (default: gain_refinement.json)
-//   -b  base JSON; add missing module/run ratios
+//   -b  base JSON; add missing ratios (all-runs mode also replaces existing ratios)
 //   -i  iterate existing ratios by multiplying with the fitted ratio (requires -b)
 //   -l  update only modules listed in the file (one module name per entry)
 //   -m  update only the specified W module numbers (1-1156; may combine with -l)
 //   -a  explicitly update all W modules (default if -l and -m are not used)
 //   -d  database directory (default: compiled-in database path)
 // Example:
-//   prad2ana_gain_refinement check_025655.root check_025656.root
+//   prad2ana_gain_refinement check_025655_ep.root check_025656_ep.root
 //       -b old_gain.json -i -a -o gain.json
 
 #include "ConfigSetup.h"
@@ -142,10 +146,10 @@ float expectedPeak(const fdec::Module &module, const prad2::RunConfig &config)
 void printUsage(const char *program)
 {
     std::cerr << "Usage: " << program
-              << " <check_RUN.root|directory> [more...]"
+              << " <check_RUN_ep.root|directory> [more...]"
                  " [-o output.json] [-b base.json] [-i]"
                  " [-l module_list.txt] [-m W_MODULE[,W_MODULE...]]"
-                 " [-a] [-d database_dir]\n";
+                 " [-a] [-d database_dir] [--all-runs]\n";
 }
 
 bool loadModuleList(const std::string &path,
@@ -233,7 +237,7 @@ bool parseRatioValue(const nlohmann::ordered_json &value, double &parsed)
 }
 
 bool mergeBaseJson(const std::string &base_path, nlohmann::ordered_json &output,
-                   bool iteration_mode)
+                   bool iteration_mode, bool replace_existing = false)
 {
     if (base_path.empty()) return true;
 
@@ -347,6 +351,8 @@ bool mergeBaseJson(const std::string &base_path, nlohmann::ordered_json &output,
                 std::ostringstream value;
                 value << std::fixed << std::setprecision(4) << iterated_value;
                 (*ratio)["value"] = value.str();
+            } else if (replace_existing) {
+                (*ratio)["value"] = new_ratio["value"];
             }
         }
     }
@@ -393,12 +399,19 @@ int main(int argc, char *argv[])
     std::string module_numbers_arg;
     std::string db_dir = prad2::database_dir();
     bool iteration_mode = false;
+    bool all_runs_mode = false;
     bool module_selection_requested = false;
     bool all_modules_requested = false;
 
+    const option long_options[] = {
+        {"all-runs", no_argument, nullptr, 'A'},
+        {nullptr, 0, nullptr, 0}
+    };
     int option = 0;
-    while ((option = getopt(argc, argv, "o:b:d:l:m:iah")) != -1) {
+    while ((option = getopt_long(argc, argv, "o:b:d:l:m:iahA",
+                                 long_options, nullptr)) != -1) {
         switch (option) {
+            case 'A': all_runs_mode = true; break;
             case 'o': output_path = optarg; break;
             case 'b': base_path = optarg; break;
             case 'd': db_dir = optarg; break;
@@ -457,21 +470,44 @@ int main(int argc, char *argv[])
             return std::regex_match(name, pattern);
         });
     if (inputs.empty()) {
-        std::cerr << "No check_RUN.root input files found.\n";
+        std::cerr << "No check_RUN_ep.root input files found.\n";
         printUsage(argv[0]);
         return 2;
     }
 
+    // Validate the base before fitting; it also supplies the target run inventory.
+    nlohmann::ordered_json base = nlohmann::ordered_json::array();
+    if (!mergeBaseJson(base_path, base, false)) return 1;
+    std::vector<InputRun> targets;
+    auto add_target = [&](const std::string &text) {
+        InputRun target;
+        if (!parseRunNumber("check_" + text + "_ep.root",
+                            target.run_text, target.run_number)) return false;
+        if (std::none_of(targets.begin(), targets.end(), [&](const auto &existing) {
+                return existing.run_number == target.run_number;
+            }))
+            targets.push_back(std::move(target));
+        return true;
+    };
+    if (all_runs_mode) {
+        for (const auto &module : base)
+            for (const auto &ratio : module["ratio"])
+                if (!add_target(ratio["run"].get<std::string>())) {
+                    std::cerr << "Base JSON run number is out of range.\n";
+                    return 2;
+                }
+    }
     std::vector<InputRun> runs;
     runs.reserve(inputs.size());
     for (const std::string &path : inputs) {
         InputRun run;
         run.path = path;
         if (!parseRunNumber(path, run.run_text, run.run_number)) {
-            std::cerr << "Input filename must match check_<run>.root: "
+            std::cerr << "Input filename must match check_<run>_ep.root: "
                       << path << "\n";
             return 2;
         }
+        if (all_runs_mode) add_target(run.run_text);
         runs.push_back(std::move(run));
     }
     std::sort(runs.begin(), runs.end(), [](const InputRun &left, const InputRun &right) {
@@ -485,6 +521,9 @@ int main(int argc, char *argv[])
         }
     }
 
+    std::sort(targets.begin(), targets.end(), [](const auto &left, const auto &right) {
+        return left.run_number < right.run_number;
+    });
     fdec::HyCalSystem hycal;
     if (!hycal.Init(db_dir + "/hycal_map.json")) {
         std::cerr << "Cannot load HyCal map from " << db_dir << "/hycal_map.json\n";
@@ -513,6 +552,25 @@ int main(int argc, char *argv[])
     }
 
     const std::string run_config_path = db_dir + "/runinfo/general.json";
+    if (all_runs_mode) {
+        for (auto &target : targets) {
+            target.config = analysis::LoadRunConfig(run_config_path, target.run_number);
+            const auto &reference = targets.front().config;
+            if (!(target.config.Ebeam > 0.f) || !(target.config.hycal_z > 0.f)
+                    || !std::isfinite(target.config.Ebeam)
+                    || !std::isfinite(target.config.hycal_z)
+                    || std::abs(target.config.Ebeam - reference.Ebeam) > 0.01f * reference.Ebeam
+                    || std::abs(target.config.hycal_z - reference.hycal_z) > 0.01f * reference.hycal_z) {
+                std::cerr << "All-runs mode requires compatible positive beam energy and "
+                             "HyCal z (within 1%) for every target run; mismatch at run "
+                          << target.run_text << "\n";
+                return 1;
+            }
+        }
+        std::cout << "All-runs fit: " << inputs.size() << " file(s), "
+                  << targets.size() << " target run(s), reference run "
+                  << targets.front().run_text << "\n";
+    }
     for (auto &run : runs) {
         run.config = analysis::LoadRunConfig(run_config_path, run.run_number);
         if (!(run.config.Ebeam > 0.f) || !(run.config.hycal_z > 0.f)) {
@@ -555,14 +613,18 @@ int main(int argc, char *argv[])
 
             size_t end = start;
             double entries = merged->GetEntries();
-            while (entries <= kMinimumEntries && end + 1 < runs.size()) {
+            while ((all_runs_mode || entries <= kMinimumEntries) && end + 1 < runs.size()) {
                 ++end;
-                merged->Add(runs[end].module_hists[index].get());
+                if (!merged->Add(runs[end].module_hists[index].get())) {
+                    std::cerr << "Cannot merge incompatible histograms for module "
+                              << module->name << "\n";
+                    return 1;
+                }
                 entries += runs[end].module_hists[index]->GetEntries();
             }
             if (entries <= kMinimumEntries) {
                 if (last_successful_value.empty()) {
-                    insufficient_count += runs.size() - start;
+                    insufficient_count += all_runs_mode ? targets.size() : runs.size() - start;
                 } else {
                     for (size_t run_index = start; run_index < runs.size();
                          ++run_index) {
@@ -577,9 +639,10 @@ int main(int argc, char *argv[])
                 break;
             }
 
-            const float expected = expectedPeak(*module, runs[start].config);
+            const float expected = expectedPeak(*module, all_runs_mode
+                ? targets.front().config : runs[start].config);
             if (!(expected > 0.0) || !std::isfinite(expected)) {
-                failed_fit_count += end - start + 1;
+                failed_fit_count += all_runs_mode ? targets.size() : end - start + 1;
                 start = end + 1;
                 continue;
             }
@@ -590,7 +653,7 @@ int main(int argc, char *argv[])
             const auto fit = analysis::PhysicsTools::fitPeak(
                 merged.get(), expected, true, use_crystal_ball);
             if (!(fit[0] > 0.0) || !std::isfinite(fit[0])) {
-                failed_fit_count += end - start + 1;
+                failed_fit_count += all_runs_mode ? targets.size() : end - start + 1;
                 start = end + 1;
                 continue;
             }
@@ -600,9 +663,12 @@ int main(int argc, char *argv[])
             ratio = (ratio - 1.0f) * 1.1f + 1.0f;
             value << std::fixed << std::setprecision(4) << ratio;
             last_successful_value = value.str();
-            for (size_t run_index = start; run_index <= end; ++run_index) {
+            const auto &result_runs = all_runs_mode ? targets : runs;
+            const size_t result_start = all_runs_mode ? 0 : start;
+            const size_t result_end = all_runs_mode ? targets.size() - 1 : end;
+            for (size_t run_index = result_start; run_index <= result_end; ++run_index) {
                 nlohmann::ordered_json ratio = nlohmann::ordered_json::object();
-                ratio["run"] = runs[run_index].run_text;
+                ratio["run"] = result_runs[run_index].run_text;
                 ratio["value"] = last_successful_value;
                 module_result["ratio"].push_back(std::move(ratio));
             }
@@ -611,7 +677,7 @@ int main(int argc, char *argv[])
         output.push_back(std::move(module_result));
     }
 
-    if (!mergeBaseJson(base_path, output, iteration_mode)
+    if (!mergeBaseJson(base_path, output, iteration_mode, all_runs_mode)
             || !sortRunRatios(output))
         return 1;
 
@@ -630,12 +696,12 @@ int main(int argc, char *argv[])
     if (insufficient_count > 0) {
         std::cerr << "Warning: " << insufficient_count
                   << " module/run ratios omitted because the combined histogram "
-                     "did not exceed 1000 entries.\n";
+                     "did not exceed " << kMinimumEntries << " entries.\n";
     }
     if (reused_count > 0) {
         std::cerr << "Warning: " << reused_count
                   << " module/run ratios reused the last successful fit because "
-                     "the combined histogram did not exceed 1000 entries.\n";
+                     "the combined histogram did not exceed " << kMinimumEntries << " entries.\n";
     }
     if (failed_fit_count > 0) {
         std::cerr << "Warning: " << failed_fit_count
