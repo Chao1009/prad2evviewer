@@ -660,7 +660,7 @@ static bool processRootFile(const std::string &input_file, const RunConfig &run_
 
             const auto *mod = hycal.module_by_id(event.cl_center[0]);
             if (!mod) continue;
-            if (!analysis::InHyCalRing(module->x, module->y, 2.0, 16.)) continue;
+            if (!analysis::InHyCalRing(mod->x, mod->y, 2.0, 16.)) continue;
             const int module_index = mod->id - 1001;
             if (module_index < 0 || module_index >= 1156) continue;
             const auto [xd_hycal, yd_hycal] = mod->cell_offset(hc_hit.x, hc_hit.y);
