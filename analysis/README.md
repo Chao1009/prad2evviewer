@@ -722,6 +722,22 @@ mean window must contain at least 200 entries; otherwise the seed value
 or rebinned in place. A seed grid size is used automatically unless `-g`
 is also supplied; when both are present, they must match.
 
+### hycal_Erecon_check
+
+Compares reconstructed energies with ep or ee expectations and writes
+per-module, angular, and position diagnostics:
+
+```bash
+prad2ana_hycal_Erecon_check <recon.root|directory> -o <output_prefix> [-m ep|ee] [-g]
+```
+
+In ep mode, `-g` requires a valid matched GEM hit and uses its beam/target-frame
+direction for the scattering angle (preferring GEM4 through GEM1). Without
+`-g`, the existing HyCal angle is used and GEM matching is not required.
+HyCal position maps and module centre/edge classification use the HyCal
+reconstructed position in both cases. Ee mode always uses GEM, independently
+of `-g`.
+
 ### hycal_Erecon_check_runs
 
 Reads per-run ROOT files written by `hycal_Erecon_check`, fits the peak in

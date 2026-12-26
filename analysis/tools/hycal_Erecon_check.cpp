@@ -4,12 +4,14 @@
 // Usage:
 //   hycal_Erecon_check <input_recon.root|dir> [more...] -o <output_prefix>
 //       [-n max_events] [-f nfiles] [-j threads] [-m ep|ee]
-//       [--ep_mode|--ee_mode]
+//       [--ep_mode|--ee_mode] [-g]
 //   -o  output prefix; writes <output_prefix>.root (required)
 //   -n  maximum number of events to process (default: all)
 //   -f  maximum number of input files (default: all)
 //   -j  number of worker threads (default: 4)
 //   -m  energy mode: ep or ee (default: ep)
+//   -g  require a matched GEM hit and use its scattering angle in ep mode
+//       (default: use HyCal angle without requiring GEM; ee always uses GEM)
 
 #include "PhysicsTools.h"
 #include "HyCalSystem.h"
@@ -81,7 +83,7 @@ static std::unique_ptr<HistResult> makeHistResult(const std::string &suffix);
 enum class EnergyMode { Ep, Ee };
 static bool processRootFile(const std::string &input_file, const RunConfig &run_config,
                             const std::string &db_dir, long long max_events, EnergyMode mode,
-                            HistResult *result);
+                            bool use_gem_hit, HistResult *result);
 
 static void mergeHistResult(HistResult &destination, const HistResult &source)
 {
@@ -99,6 +101,7 @@ int main(int argc, char *argv[])
     int  num_threads = 4;
     int  num_files   = -1;
     EnergyMode mode = EnergyMode::Ep;
+    bool use_gem_hit = false;
 
     // getopt_long_only reports an unknown word option such as '-xyz' as one
     // unrecognized option instead of splitting it into short options.
@@ -108,13 +111,14 @@ int main(int argc, char *argv[])
         {nullptr, 0, nullptr, 0}
     };
     int opt;
-    while ((opt = getopt_long_only(argc, argv, "o:n:f:j:m:",
+    while ((opt = getopt_long_only(argc, argv, "o:n:f:j:m:g",
                                    long_options, nullptr)) != -1) {
         switch (opt) {
             case 'o': output_name = optarg; break;
             case 'n': max_events       = std::atoi(optarg); break;
             case 'f': num_files        = std::atoi(optarg); break;
             case 'j': num_threads     = std::atoi(optarg); break;
+            case 'g': use_gem_hit = true; break;
             case 'm':
                 if (std::string(optarg) == "ep") mode = EnergyMode::Ep;
                 else if (std::string(optarg) == "ee") mode = EnergyMode::Ee;
@@ -135,7 +139,7 @@ int main(int argc, char *argv[])
         std::cerr << "No input files specified.\n";
         std::cerr << "Usage: hycal_Erecon_check <input_recon.root|dir> [more...] "
                  "-o <output_name> [-n max_events] [-f nfiles] [-j threads] "
-                 "[-m ep|ee] [--ep_mode|--ee_mode]\n";
+                 "[-m ep|ee] [--ep_mode|--ee_mode] [-g (use gem_hit in ep mode)]\n";
         return 1;
     }
 
@@ -156,7 +160,7 @@ int main(int argc, char *argv[])
         [&](int idx, int slot) {
             auto result = makeHistResult(Form("worker%d", slot));
             const bool ok = processRootFile(root_files[idx], gRunConfig, db_dir,
-                                            file_limits[idx], mode, result.get());
+                                            file_limits[idx], mode, use_gem_hit, result.get());
             results[idx] = std::move(result);
             return ok;
         },
@@ -216,7 +220,7 @@ int main(int argc, char *argv[])
             theta, gRunConfig.Ebeam, mode == EnergyMode::Ep ? "ep" : "ee");
         auto fit_result = physics.fitPeak(energy_histogram, expected_energy, true, false);
         if (gRunConfig.Ebeam < 1000.f
-                && InHyCalRing(mod->x, mod->y, 0.0, 4.))
+                && InHyCalRing(mod->x, mod->y, 0.0, 4.) && !use_gem_hit)
             fit_result = physics.fitPeak(energy_histogram, expected_energy, true, true);
         const float peak = static_cast<float>(fit_result[0]);
         const float sigma = static_cast<float>(fit_result[1]);
@@ -263,7 +267,7 @@ int main(int argc, char *argv[])
         for (int k = 0; k < 3; ++k) {
             if (hists[k]->GetEntries() < 200) continue;
             auto fit = physics.fitPeak(hists[k], static_cast<float>(expected_energy), true, false);
-            if (gRunConfig.Ebeam < 1000.f && angle < 0.8)
+            if (gRunConfig.Ebeam < 1000.f && angle < 0.8 && !use_gem_hit)
                 fit = physics.fitPeak(hists[k], static_cast<float>(expected_energy), true, true);
             if (fit[0] <= 0. || fit[1] <= 0.) continue;
             FitSeries &s = series[k];
@@ -603,7 +607,7 @@ static std::unique_ptr<HistResult> makeHistResult(const std::string &suffix)
 
 static bool processRootFile(const std::string &input_file, const RunConfig &run_config,
                             const std::string &db_dir, long long max_events, EnergyMode mode,
-                            HistResult *result)
+                            bool use_gem_hit, HistResult *result)
 {
     TFile input(input_file.c_str(), "READ");
     if (input.IsZombie() || !input.IsOpen()) {
@@ -639,6 +643,22 @@ static bool processRootFile(const std::string &input_file, const RunConfig &run_
             hc_hit.z = event.cl_z[0];
             hc_hit.energy = event.cl_energy[0];
 
+            GEMHit gem_hit;
+            if (use_gem_hit) {
+                bool has_gem_hit = false;
+                for (int did = 3; did >= 0; --did) {
+                    if (event.first_match(0, did, gem_hit.x, gem_hit.y, gem_hit.z)
+                        && std::isfinite(gem_hit.x) && std::isfinite(gem_hit.y)
+                        && std::isfinite(gem_hit.z) && gem_hit.z > 0.f) {
+                        has_gem_hit = true;
+                        break;
+                    }
+                }
+                if (!has_gem_hit || !std::isfinite(hc_hit.z) || hc_hit.z <= 0.f)
+                    continue;
+                GetProjection(gem_hit, hc_hit.z);
+            }
+
             VetoHits veto_results[4];
             if (run_config.Ebeam < 1000.f){
                 FillVetoResult(event, event.cl_time[0], veto_results);
@@ -665,8 +685,11 @@ static bool processRootFile(const std::string &input_file, const RunConfig &run_
             if (module_index < 0 || module_index >= 1156) continue;
             const auto [xd_hycal, yd_hycal] = mod->cell_offset(hc_hit.x, hc_hit.y);
 
+            const float angle_x = use_gem_hit ? gem_hit.x : hc_hit.x;
+            const float angle_y = use_gem_hit ? gem_hit.y : hc_hit.y;
+            const float angle_z = use_gem_hit ? gem_hit.z : hc_hit.z;
             const float theta = std::atan2(
-                std::sqrt(hc_hit.x * hc_hit.x + hc_hit.y * hc_hit.y), hc_hit.z)
+                std::sqrt(angle_x * angle_x + angle_y * angle_y), angle_z)
                 * 180.0f / M_PI;
             const int theta_bin = result->h1_yield_theta->GetXaxis()->FindBin(theta);
 

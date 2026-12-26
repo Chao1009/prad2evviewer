@@ -117,7 +117,7 @@ static double fitCellEnergy(HistResult &result, int module_index,
     const auto &module_grids = result.h1_energy_grid_allModule[module_index];
     TH1F *hist = module_grids[column][row].get();
     std::unique_ptr<TH1F> neighborhood;
-    if (hist->GetEntries() < 800) {
+    if (hist->GetEntries() < 300) {
         neighborhood.reset(static_cast<TH1F *>(hist->Clone(
             Form("h1_energy_neighborhood_W%d_%d_%d", module_index + 1, column, row))));
         neighborhood->SetDirectory(nullptr);
@@ -132,20 +132,11 @@ static double fitCellEnergy(HistResult &result, int module_index,
         }
         hist = neighborhood.get();
     }
-    if (hist->GetEntries() < 200) return 0.;
+    if (hist->GetEntries() < 100) return 0.;
 
-    if (hist->GetEntries() >= 500) {
-        // Rebin a separate fit copy; the fallback mean must retain the
-        // original 10 MeV bins even when the fit fails.
+    if (hist->GetEntries() >= 300) {
         std::unique_ptr<TH1F> rebinned;
         TH1F *fit_hist = hist;
-        if (hist->GetEntries() < 800) {
-            rebinned.reset(static_cast<TH1F *>(hist->Clone(
-                Form("h1_energy_fit_W%d_%d_%d", module_index + 1, column, row))));
-            rebinned->SetDirectory(nullptr);
-            rebinned->Rebin(2);
-            fit_hist = rebinned.get();
-        }
         const auto fit = analysis::PhysicsTools::fitPeak(
             fit_hist, static_cast<float>(expected_energy), true, use_crystal_ball);
         if (std::isfinite(fit[0]) && fit[0] > 0.) {
@@ -636,18 +627,23 @@ static bool processRootFile(const std::string &input_file, const RunConfig &run_
                 continue;
 
             HCHit hc_hit;
-            GEMHit gem_hit;
             hc_hit.x = event.cl_x[0];
             hc_hit.y = event.cl_y[0];
             hc_hit.z = event.cl_z[0];
             hc_hit.energy = event.cl_energy[0];
-            if (event.matchNum == 1) {
-                gem_hit.x = event.mHit_gx[0][0];
-                gem_hit.y = event.mHit_gy[0][0];
-                gem_hit.z = event.mHit_gz[0][0];
-            }
 
-            if (gem_hit.z != 0.f) GetProjection(gem_hit, hc_hit.z);
+            GEMHit gem_hit;
+            bool has_gem_hit = false;
+            for (int did = 3; did >=0; did--){
+                if (event.first_match(0, did, gem_hit.x, gem_hit.y, gem_hit.z)) {
+                    has_gem_hit = true;
+                    break;
+                }
+            }
+            // Project to HyCal surface
+            if (has_gem_hit)
+                GetProjection(gem_hit, hc_hit.z);
+            else continue;
 
             // Get the raw reconstructed position before shower depth and beam center correction
             GetProjection(hc_hit, hc_hit.z + fdec::shower_depth(event.cl_center[0], event.cl_energy[0]));
