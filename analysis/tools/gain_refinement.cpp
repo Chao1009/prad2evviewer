@@ -583,9 +583,10 @@ int main(int argc, char *argv[])
                 start = end + 1;
                 continue;
             }
-            const bool use_crystal_ball =
+            bool use_crystal_ball =
                 runs[start].config.Ebeam < 1000.f
                 && analysis::InHyCalRing(module->x, module->y, 0.0, 4.);
+            use_crystal_ball = false;
             const auto fit = analysis::PhysicsTools::fitPeak(
                 merged.get(), expected, true, use_crystal_ball);
             if (!(fit[0] > 0.0) || !std::isfinite(fit[0])) {

@@ -104,6 +104,16 @@ struct SharedFillLocks {
 
 enum class EnergyMode { Ep, Ee };
 
+static bool useCrystalBallForModule(const fdec::Module &module,
+                                    const RunConfig &run_config,
+                                    EnergyMode mode, bool use_gem_hit)
+{
+    // Ee always uses GEM kinematics, independently of the ep-only option.
+    return mode == EnergyMode::Ep && !use_gem_hit
+        && run_config.Ebeam < 1000.f
+        && InHyCalRing(module.x, module.y, 0.0, 4.);
+}
+
 // Return zero when neither the fit nor the expected-energy window is usable.
 // Keep source binning/content intact: neighboring cells may reuse these spectra.
 static double fitCellEnergy(HistResult &result, int module_index,
@@ -167,6 +177,7 @@ static std::unique_ptr<HistResult> makeHistResult(const std::string &suffix,
 static bool processRootFile(const std::string &input_file, const RunConfig &run_config,
                             const std::string &db_dir, long long max_events,
                             int grid_size, EnergyMode mode,
+                            bool use_gem_hit,
                             HistResult *result, SharedFillLocks *fill_locks);
 static bool loadSeedBias(const std::string &seed_file,
                          int &seed_grid_size,
@@ -187,12 +198,14 @@ int main(int argc, char *argv[])
     int  grids       = fdec::HyCalEnergyBias::GRID_SIZE;
     bool grid_option_set = false;
     EnergyMode mode = EnergyMode::Ep;
+    bool use_gem_hit = false;
 
     // getopt_long_only reports an unknown word option such as '-xyz' as one
     // unrecognized option instead of splitting it into short options.
     static option long_options[] = {
         {"ep_mode", no_argument, nullptr, 1000},
         {"ee_mode", no_argument, nullptr, 1001},
+        {"gem_hit", no_argument, nullptr, 1002},
         {nullptr, 0, nullptr, 0}
     };
     int opt;
@@ -215,6 +228,7 @@ int main(int argc, char *argv[])
                 break;
             case 1000: mode = EnergyMode::Ep; break;
             case 1001: mode = EnergyMode::Ee; break;
+            case 1002: use_gem_hit = true; break;
             case 'g':
                 grid_option_set = true;
                 if (!ParseIntOption(optarg, grids) ||
@@ -234,7 +248,7 @@ int main(int argc, char *argv[])
         std::cerr << "Usage: hycal_energy_bowl_shape <input_recon.root|dir> [more...] "
                  "-o <output_name> [-n max_events] [-f nfiles] [-j threads] "
                  "[-g 5|8|10] [-s seed_bias.json] [-m ep|ee] "
-                 "[--ep_mode|--ee_mode]\n";
+                 "[--ep_mode|--ee_mode] [--gem_hit]\n";
         return 1;
     }
 
@@ -271,7 +285,7 @@ int main(int argc, char *argv[])
     SharedFillLocks fill_locks;
     RunFilesInRounds(root_files, num_threads, [&](int idx, int) {
         return processRootFile(root_files[idx], gRunConfig, db_dir, file_limits[idx],
-                               grids, mode, merged.get(), &fill_locks);
+                               grids, mode, use_gem_hit, merged.get(), &fill_locks);
     });
     merged->events_processed = fill_locks.events_processed.load();
 
@@ -308,9 +322,8 @@ int main(int argc, char *argv[])
                     merged->h1_energy_grid_allModule[module_number - 1][i][j]->Clone(
                         Form("h1_energy_grid_W%d_%d_%d", module_number, i, j))));
                 grid->SetTitle(Form("Energy Grid W%d;E_{norm} [MeV];Counts", module_number));
-                const bool use_crystal_ball =
-                    gRunConfig.Ebeam < 1000.f
-                    && InHyCalRing(module->x, module->y, 0.0, 4.);
+                const bool use_crystal_ball = useCrystalBallForModule(
+                    *module, gRunConfig, mode, use_gem_hit);
                 auto fit = analysis::PhysicsTools::fitPeak(
                     grid.get(), static_cast<float>(expected_energy), true,
                     use_crystal_ball);
@@ -367,9 +380,8 @@ int main(int argc, char *argv[])
             *module, gRunConfig, mode);
         for (int i = 0; i < grids; ++i) {
             for (int j = 0; j < grids; ++j) {
-                const bool use_crystal_ball =
-                    gRunConfig.Ebeam < 1000.f
-                    && InHyCalRing(module->x, module->y, 0.0, 4.);
+                const bool use_crystal_ball = useCrystalBallForModule(
+                    *module, gRunConfig, mode, use_gem_hit);
                 bool used_fit = false;
                 const double energy = fitCellEnergy(
                     *merged, m, i, j, grids, expected_energy,
@@ -592,6 +604,7 @@ static std::unique_ptr<HistResult> makeHistResult(const std::string &suffix,
 static bool processRootFile(const std::string &input_file, const RunConfig &run_config,
                             const std::string &db_dir, long long max_events,
                             int grid_size, EnergyMode mode,
+                            bool use_gem_hit,
                             HistResult *result, SharedFillLocks *fill_locks)
 {
     TFile input(input_file.c_str(), "READ");
@@ -631,19 +644,27 @@ static bool processRootFile(const std::string &input_file, const RunConfig &run_
             hc_hit.y = event.cl_y[0];
             hc_hit.z = event.cl_z[0];
             hc_hit.energy = event.cl_energy[0];
+            if (!std::isfinite(hc_hit.z) || hc_hit.z <= 0.f) continue;
 
             GEMHit gem_hit;
             bool has_gem_hit = false;
-            for (int did = 3; did >=0; did--){
-                if (event.first_match(0, did, gem_hit.x, gem_hit.y, gem_hit.z)) {
+            for (int did = 3; did >= 0; --did) {
+                if (event.first_match(0, did, gem_hit.x, gem_hit.y, gem_hit.z)
+                    && std::isfinite(gem_hit.x) && std::isfinite(gem_hit.y)
+                    && std::isfinite(gem_hit.z) && gem_hit.z > 0.f) {
                     has_gem_hit = true;
                     break;
                 }
             }
+            if (use_gem_hit && !has_gem_hit) continue;
+            // Preserve the beam/target-frame angle before the local shift.
+            const double gem_theta = has_gem_hit
+                ? std::atan2(std::hypot(gem_hit.x, gem_hit.y), gem_hit.z)
+                    * 180.0 / 3.14159265358979323846
+                : 0.;
             // Project to HyCal surface
             if (has_gem_hit)
                 GetProjection(gem_hit, hc_hit.z);
-            else continue;
 
             // Get the raw reconstructed position before shower depth and beam center correction
             GetProjection(hc_hit, hc_hit.z + fdec::shower_depth(event.cl_center[0], event.cl_energy[0]));
@@ -660,7 +681,7 @@ static bool processRootFile(const std::string &input_file, const RunConfig &run_
                 FillVetoResult(event, event.cl_time[0], veto_results);
             }
 
-            const float theta = std::atan2(
+            const float theta = use_gem_hit ? gem_theta : std::atan2(
                 std::sqrt(hc_hit.x * hc_hit.x + hc_hit.y * hc_hit.y), hc_hit.z)
                 * 180.0f / M_PI;
 
@@ -668,10 +689,8 @@ static bool processRootFile(const std::string &input_file, const RunConfig &run_
 
             const auto *mod = hycal.module_by_id(event.cl_center[0]);
             if (!mod) continue;
-            // Use the beam/target-frame direction from the recon tree, before
-            // the local HyCal shift, for the event's ep kinematics.
-            if (!(event.cl_z[0] > 0.f)) continue;
-            const double event_theta = std::atan2(
+            // Normalize using the selected beam/target-frame direction.
+            const double event_theta = use_gem_hit ? gem_theta : std::atan2(
                 std::hypot(event.cl_x[0], event.cl_y[0]), event.cl_z[0])
                 * 180.0 / 3.14159265358979323846;
             const double event_expected = analysis::PhysicsTools::ExpectedEnergy(
@@ -701,7 +720,7 @@ static bool processRootFile(const std::string &input_file, const RunConfig &run_
             {
                 std::lock_guard<std::mutex> lock(fill_locks->hit_maps);
                 result->h2_hit_module_hycal->Fill(xd_hycal, yd_hycal);
-                if (event.matchNum == 1)
+                if (has_gem_hit)
                     result->h2_hit_module_gem->Fill(xd_gem, yd_gem);
             }
             ++events_processed;

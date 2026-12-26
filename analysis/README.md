@@ -688,7 +688,7 @@ files. The `-g` option selects the per-module grid resolution; it defaults
 to 5 and accepts 8 or 10 for higher-resolution maps:
 
 ```bash
-prad2ana_hycal_energy_bowl_shape <recon.root|directory> -o <output_prefix> [-g 5|8|10] [-s seed_bias.json] [-m ep|ee]
+prad2ana_hycal_energy_bowl_shape <recon.root|directory> -o <output_prefix> [-g 5|8|10] [-s seed_bias.json] [-m ep|ee] [--gem_hit]
 ```
 
 The generated JSON records `grid_size`; the reconstruction pipeline reads
@@ -704,6 +704,16 @@ expectation uses the GEM direction in ee mode and the reconstructed
 cluster direction in ep mode, in beam/target coordinates. Every cell in
 a module shares the same shower-depth-corrected module-centre expectation
 for filling, neighborhood merging, peak fits, bowl plots, and bias ratios.
+
+In ep mode, `--gem_hit` (also spelled `-gem_hit`) requires a valid matched
+GEM hit, preferring GEM4 through GEM1, and uses its beam/target-frame
+direction for the scattering angle and event expected energy. Without
+this option, ep uses the HyCal direction without requiring GEM matching.
+Cell assignment and HyCal position maps always use the HyCal reconstructed
+position. GEM-based fits use a Gaussian (`use_crystal_ball = false`) in
+both the diagnostic bowl plots and bias extraction; this also applies to
+ee mode, which always uses GEM kinematics. `-g` continues to select the
+grid resolution.
 
 When `-s seed_bias.json` is provided, the input reconstruction is assumed
 to have already used that seed. The tool measures the residual bias and
