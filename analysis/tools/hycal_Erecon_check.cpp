@@ -656,7 +656,7 @@ static bool processRootFile(const std::string &input_file, const RunConfig &run_
             GetProjection(hc_hit, hc_hit.z + fdec::shower_depth(event.cl_center[0], event.cl_energy[0]));
             hc_hit.x -= event.hycal_center_x;
             hc_hit.y -= event.hycal_center_y;
-            if (!InHyCalRing(hc_hit.x, hc_hit.y, 2.0, 15.)) continue;
+            if (!InHyCalRing(hc_hit.x, hc_hit.y, 2.0, 16.)) continue;
 
             const auto *mod = hycal.module_by_id(event.cl_center[0]);
             if (!mod) continue;
