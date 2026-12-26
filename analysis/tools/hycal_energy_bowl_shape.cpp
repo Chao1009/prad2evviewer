@@ -2,7 +2,8 @@
 // the position of the cluster within the calorimeter modules.
 //
 // Measure the reconstructed-energy response at different positions within each
-// module and compare its fitted peak with the expected energy. Each module is divided into
+// module, normalize to the module-centre expected energy, and compare its
+// fitted peak with that same reference. Each module is divided into
 // a 5x5, 8x8, or 10x10 grid with one reconstructed-energy histogram per cell
 // (map below). The diagram shows the default 5x5 layout; larger grids use the
 // same orientation.
@@ -130,30 +131,44 @@ static double fitCellEnergy(HistResult &result, int module_index,
             }
         }
         hist = neighborhood.get();
-        if (hist->GetEntries() < 800) hist->Rebin(2);
     }
+    if (hist->GetEntries() < 200) return 0.;
 
     if (hist->GetEntries() >= 500) {
+        // Rebin a separate fit copy; the fallback mean must retain the
+        // original 10 MeV bins even when the fit fails.
+        std::unique_ptr<TH1F> rebinned;
+        TH1F *fit_hist = hist;
+        if (hist->GetEntries() < 800) {
+            rebinned.reset(static_cast<TH1F *>(hist->Clone(
+                Form("h1_energy_fit_W%d_%d_%d", module_index + 1, column, row))));
+            rebinned->SetDirectory(nullptr);
+            rebinned->Rebin(2);
+            fit_hist = rebinned.get();
+        }
         const auto fit = analysis::PhysicsTools::fitPeak(
-            hist, static_cast<float>(expected_energy), true, use_crystal_ball);
+            fit_hist, static_cast<float>(expected_energy), true, use_crystal_ball);
         if (std::isfinite(fit[0]) && fit[0] > 0.) {
             used_fit = true;
             return fit[0];
         }
     }
 
-    // Low statistics or a failed fit: use the count-weighted bin mean only
-    // near the expected peak, matching the Gaussian peak-search window.
+    // Low statistics or a failed fit: use the unrebinned peak core rather
+    // than allowing a broad tail/background to dominate the fallback mean.
+    const double half_window = std::min(
+        0.2 * expected_energy,
+        2.5 * fdec::HyCalEnergyBias::energy_sigma(static_cast<float>(expected_energy)));
     double counts = 0., energy_sum = 0.;
     for (int bin = 1; bin <= hist->GetNbinsX(); ++bin) {
         const double energy = hist->GetBinCenter(bin);
-        if (energy < 0.8 * expected_energy || energy > 1.2 * expected_energy)
+        if (std::abs(energy - expected_energy) > half_window)
             continue;
         const double count = hist->GetBinContent(bin);
         counts += count;
         energy_sum += count * energy;
     }
-    return counts > 0. ? energy_sum / counts : 0.;
+    return counts >= 200. ? energy_sum / counts : 0.;
 }
 
 static std::unique_ptr<HistResult> makeHistResult(const std::string &suffix,
@@ -165,10 +180,8 @@ static bool processRootFile(const std::string &input_file, const RunConfig &run_
 static bool loadSeedBias(const std::string &seed_file,
                          int &seed_grid_size,
                          std::vector<std::vector<std::vector<float>>> &seed_bias);
-static double expectedEnergyForGrid(const fdec::Module &module, int column,
-                                    int row, int grid_size,
-                                    const RunConfig &run_config, EnergyMode mode,
-                                    double z_position);
+static double expectedEnergyForModule(const fdec::Module &module,
+                                      const RunConfig &run_config, EnergyMode mode);
 
 int main(int argc, char *argv[])
 {
@@ -288,23 +301,22 @@ int main(int argc, char *argv[])
         const int module_number = module_numbers[m];
         bowl_shapes[m] = std::make_unique<TH2F>(
             Form("h2_bowl_shape_W%d", module_number),
-            Form("Bowl Shape W%d;X;Y;E_{recon}/E_{expect}", module_number),
+            Form("Bowl Shape W%d;X;Y;E_{norm}/E_{expect,module}", module_number),
             grids, 0, grids, grids, 0, grids);
         const auto *module = hycal.module_by_id(1000 + module_number);
         if (!module) {
             std::cerr << "Cannot find HyCal module W" << module_number << "\n";
             return 1;
         }
+        const double expected_energy = expectedEnergyForModule(
+            *module, gRunConfig, mode);
         for (int i = 0; i < grids; ++i) {
             for (int j = 0; j < grids; ++j) {
-                const double expected_energy = expectedEnergyForGrid(
-                    *module, i, j, grids, gRunConfig, mode,
-                    gRunConfig.hycal_z);
                 auto &grid = energy_grids[m][i][j];
                 grid.reset(static_cast<TH1F *>(
                     merged->h1_energy_grid_allModule[module_number - 1][i][j]->Clone(
                         Form("h1_energy_grid_W%d_%d_%d", module_number, i, j))));
-                grid->SetTitle(Form("Energy Grid W%d;E_{recon} [MeV];Counts", module_number));
+                grid->SetTitle(Form("Energy Grid W%d;E_{norm} [MeV];Counts", module_number));
                 const bool use_crystal_ball =
                     gRunConfig.Ebeam < 1000.f
                     && InHyCalRing(module->x, module->y, 0.0, 4.);
@@ -360,11 +372,10 @@ int main(int argc, char *argv[])
         if (!module) continue;
         if (!InHyCalRing(module->x, module->y, 2.0, 16.)) continue;
         ++analyzed_module_count;
+        const double expected_energy = expectedEnergyForModule(
+            *module, gRunConfig, mode);
         for (int i = 0; i < grids; ++i) {
             for (int j = 0; j < grids; ++j) {
-                const double expected_energy = expectedEnergyForGrid(
-                    *module, i, j, grids, gRunConfig, mode,
-                    gRunConfig.hycal_z);
                 const bool use_crystal_ball =
                     gRunConfig.Ebeam < 1000.f
                     && InHyCalRing(module->x, module->y, 0.0, 4.);
@@ -470,24 +481,17 @@ int main(int argc, char *argv[])
 
 }
 
-static double expectedEnergyForGrid(const fdec::Module &module, int column,
-                                    int row, int grid_size,
-                                    const RunConfig &run_config, EnergyMode mode,
-                                    double z_position)
+static double expectedEnergyForModule(const fdec::Module &module,
+                                      const RunConfig &run_config, EnergyMode mode)
 {
-    double x = module.x;
-    double y = module.y;
-    x += ((static_cast<double>(column) + 0.5) / grid_size - 0.5) *
-            module.size_x;
-    y += ((static_cast<double>(row) + 0.5) / grid_size - 0.5) *
-            module.size_y;
-
+    const double radius = std::hypot(module.x, module.y);
+    const double z_position = run_config.hycal_z;
     double angle = std::atan2(
-        std::sqrt(x * x + y * y), z_position) *
+        radius, z_position) *
         180.0 / 3.14159265358979323846;
     double expect_energy = analysis::PhysicsTools::ExpectedEnergy(
         angle, run_config.Ebeam, mode == EnergyMode::Ep ? "ep" : "ee");
-    angle = std::atan2(std::sqrt(x * x + y * y), z_position + fdec::shower_depth(module.id, expect_energy)) *
+    angle = std::atan2(radius, z_position + fdec::shower_depth(module.id, expect_energy)) *
         180.0 / 3.14159265358979323846;
     return analysis::PhysicsTools::ExpectedEnergy(
         angle, run_config.Ebeam, mode == EnergyMode::Ep ? "ep" : "ee");
@@ -585,7 +589,7 @@ static std::unique_ptr<HistResult> makeHistResult(const std::string &suffix,
                 result->h1_energy_grid_allModule[m][i][j] = std::make_unique<TH1F>(
                     Form("h1_energy_grid_allModule_W%d_%d_%d%s",
                         m + 1, i, j, name_suffix.c_str()),
-                    Form("Energy Grid All Module W%d;E_{recon} [MeV];Counts",
+                    Form("Energy Grid All Module W%d;E_{norm} [MeV];Counts",
                         m + 1),
                     energy_bins, energy_min, energy_max);
             }
@@ -668,6 +672,20 @@ static bool processRootFile(const std::string &input_file, const RunConfig &run_
 
             const auto *mod = hycal.module_by_id(event.cl_center[0]);
             if (!mod) continue;
+            // Use the beam/target-frame direction from the recon tree, before
+            // the local HyCal shift, for the event's ep kinematics.
+            if (!(event.cl_z[0] > 0.f)) continue;
+            const double event_theta = std::atan2(
+                std::hypot(event.cl_x[0], event.cl_y[0]), event.cl_z[0])
+                * 180.0 / 3.14159265358979323846;
+            const double event_expected = analysis::PhysicsTools::ExpectedEnergy(
+                event_theta, run_config.Ebeam, "ep");
+            const double module_expected = expectedEnergyForModule(*mod, run_config, mode);
+            if (!std::isfinite(event_expected) || event_expected <= 0. ||
+                !std::isfinite(module_expected) || module_expected <= 0.)
+                continue;
+            hc_hit.energy *= module_expected / event_expected;
+            if (!std::isfinite(hc_hit.energy) || hc_hit.energy <= 0.f) continue;
             const auto [xd_hycal, yd_hycal] =
                 mod->cell_offset(hc_hit.x, hc_hit.y);
             const auto [xd_gem, yd_gem] =
@@ -712,7 +730,7 @@ static bool processRootFile(const std::string &input_file, const RunConfig &run_
 
                 VetoHits veto_results[4];
                 if (run_config.Ebeam < 1000.f){
-                    FillVetoResult(event, event.cl_time[0], veto_results);
+                    FillVetoResult(event, event.cl_time[j], veto_results);
                 }
 
                 float theta = std::atan2(
@@ -742,8 +760,8 @@ static bool processRootFile(const std::string &input_file, const RunConfig &run_
                 const auto *mod = hycal.module_by_id(event.cl_center[j]);
                 if (!mod) continue;
 
-                // scaled to the expected energy at the modules center to uncorrlate
-                // the beam center offset dependence
+                // The GEM direction supplies the event expectation; all cells
+                // in this module share one module-centre energy reference.
                 theta = std::atan2(
                     std::sqrt(gem_hit.x * gem_hit.x + gem_hit.y * gem_hit.y), gem_hit.z) * 180.0f / M_PI;
                 const double expect_energy = analysis::PhysicsTools::ExpectedEnergy(
@@ -767,9 +785,12 @@ static bool processRootFile(const std::string &input_file, const RunConfig &run_
                 if (!fdec::HyCalEnergyBias::cell(
                         *mod, hc_hit.x, hc_hit.y, grid_size, col, row))
                     continue;
-                const double expect_energy_grid = expectedEnergyForGrid(
-                    *mod, col, row, grid_size, run_config, mode, gem_hit.z);
-                hc_hit.energy *= expect_energy_grid / expect_energy;
+                const double module_expected = expectedEnergyForModule(*mod, run_config, mode);
+                if (!std::isfinite(expect_energy) || expect_energy <= 0. ||
+                    !std::isfinite(module_expected) || module_expected <= 0.)
+                    continue;
+                hc_hit.energy *= module_expected / expect_energy;
+                if (!std::isfinite(hc_hit.energy) || hc_hit.energy <= 0.f) continue;
 
                 const int all_module_index = mod->id - 1001;
                 {

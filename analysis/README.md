@@ -697,23 +697,29 @@ correction.
 
 The default `ep` mode uses the same single-cluster selection as
 `hycal_Erecon_check`. `--ee_mode` (or `-m ee`) processes up to two
-matched clusters and requires a projected GEM hit. In ee mode the event
-energy is normalized from the GEM-track expected energy to the expected
-energy at the selected grid cell's center. The expected energy used for
-each grid cell is calculated from that cell's center position; ep mode
-continues to use the module center.
+matched clusters and requires a projected GEM hit. Both modes normalize
+each event energy to the expected energy at the module centre:
+`E_fill = E_recon * E_expected_module / E_expected_event`. The event
+expectation uses the GEM direction in ee mode and the reconstructed
+cluster direction in ep mode, in beam/target coordinates. Every cell in
+a module shares the same shower-depth-corrected module-centre expectation
+for filling, neighborhood merging, peak fits, bowl plots, and bias ratios.
 
 When `-s seed_bias.json` is provided, the input reconstruction is assumed
 to have already used that seed. The tool measures the residual bias and
 combines it multiplicatively with the seed for each valid grid cell:
 `b_next = (1 + b_seed) * (1 + b_residual) - 1`. For calibration, cells with
 fewer than 800 entries use a temporary sum of their centered 5x5 cell
-neighborhood, clipped at the current module's boundaries. If the sum still
-has fewer than 800 entries, it is rebinned by 2. Below 500 entries, or if
-the fit fails, the count-weighted bin mean within 0.8–1.2 times the target
-cell's expected energy is used. An empty mean window retains the seed
-value (or zero without a seed). Source cell spectra are not merged or
-rebinned in place. A seed grid size is used automatically unless `-g`
+neighborhood, clipped at the current module's boundaries. If the spectrum
+has fewer than 200 entries after merging, the bias is not updated. For
+500–799 entries, a separate fit copy is rebinned by 2. Below 500 entries,
+or if the fit fails, the count-weighted bin mean is computed from the
+original, unrebinned spectrum within 2.5 nominal energy-resolution sigmas
+of the module-centre expectation, capped at +/-20% of that expectation.
+The nominal sigma is `0.03 * sqrt(E_expected_module * 1000)` in MeV. This
+mean window must contain at least 200 entries; otherwise the seed value
+(or zero without a seed) is retained. Source cell spectra are not merged
+or rebinned in place. A seed grid size is used automatically unless `-g`
 is also supplied; when both are present, they must match.
 
 ### hycal_Erecon_check_runs
