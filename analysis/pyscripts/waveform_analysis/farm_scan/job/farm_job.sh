@@ -5,7 +5,8 @@
 # --workers N (default 1; make_workflow.py passes FS_CORES) = reduce_run parallel per-split scans.
 # tcsh users: run as `bash farm_job.sh ...`; do not source.  Settings: farm_config.sh, farm_env.sh (see job_env.sh).
 set -euo pipefail
-source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/job_env.sh"
+here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+source "$here/job_log.sh"; fs_source_env "$here/job_env.sh"
 RT=""; RUN=""; SPLITS=""; EVIO_DIR="$PWD"; RUNLIST=""; NS="${FS_NS:-10}"; WORKERS=1
 while [ $# -gt 0 ]; do
     case "$1" in
@@ -21,6 +22,7 @@ while [ $# -gt 0 ]; do
 done
 [ -n "$RT" ] && [ -n "$RUN" ] && [ -n "$SPLITS" ] || { echo "usage: $0 --rt RT --run RUN --splits S1,S2,... [--evio-dir DIR] [--runlist FILE] [--n-s N] [--workers N]" >&2; exit 2; }
 [ -n "${FS_OUT_ROOT:-}" ] && [ -n "${FS_WORK_ROOT:-}" ] || { echo "[farm_job] ERROR: FS_OUT_ROOT/FS_WORK_ROOT unset (set FS_VOLATILE in farm_config.sh or export both)" >&2; exit 2; }
+fs_log_attach "fs_${RT}_${RUN}"
 if [ -z "$RUNLIST" ]; then v="FS_RUNLIST_$RT"; RUNLIST="${!v:-}"; fi
 EVIOS=()
 IFS=',' read -ra SP <<< "$SPLITS"

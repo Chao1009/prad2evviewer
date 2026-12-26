@@ -67,12 +67,14 @@ def test_dry_run(tmp_path, capsys):
     assert len(jobs) == 3 and all(ln.count("-input ") == 10 for ln in jobs)
     assert "-input prad_025205.evio.00020 mss:/mss/clas12/rg-o/data/prad_025205/prad_025205.evio.00020" in jobs[0]
     assert "farm_job.sh --rt 2p24GeV_H2 --run 25205 --splits 0,20,40" in jobs[0]
+    assert all("-stdout /dev/null -stderr /dev/null" in ln and "/volatile" not in ln.split(" bash ")[0] for ln in jobs)
 
 
 def test_stage2_dry_run(tmp_path, capsys):
     assert mw.main(["--dry-run", "--stage", "2", "--rt", "2p24GeV_H2", "--out-dir", str(tmp_path)]) == 0
     jobs = [ln for ln in capsys.readouterr().out.splitlines() if ln.startswith("swif2 add-job")]
     assert len(jobs) == 12 and "farm_stage2.sh --rt 2p24GeV_H2 --chunk 0 --runs 25205" in jobs[0]
+    assert all("-stdout /dev/null -stderr /dev/null" in ln and "/volatile" not in ln.split(" bash ")[0] for ln in jobs)
 
 
 def _fake_listing(tmp_path, runs=(25205, 25211, 25213)):
@@ -119,3 +121,10 @@ def test_fetch_outputs(tmp_path):
     assert len(lines) == 2 and lines[0].startswith("rsync -avPn ")
     assert lines[1] == (f"rsync -avP --exclude='*.part' -e \"ssh -J jyzhou@login.jlab.org\" jyzhou@ifarm:/volatile/x/{CFG['FS_TAG']}/out/ "
                         f"{tmp_path}/out/{CFG['FS_TAG']}/")
+
+
+def test_swif_log_option(tmp_path):
+    assert mw.swif_log_opts(dict(CFG, FS_SWIF_LOG="")) == ""
+    assert mw.swif_log_opts(dict(CFG, FS_SWIF_LOG="/farm_out/u/@job_name@-@attempt_id@")).startswith(" -stdout /farm_out/u/")
+    with pytest.raises(SystemExit):
+        mw.swif_log_opts(dict(CFG, FS_SWIF_LOG="/volatile/x"))

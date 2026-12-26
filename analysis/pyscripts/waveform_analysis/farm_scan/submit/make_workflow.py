@@ -76,17 +76,27 @@ def pick_splits(avail: list[int], n_s: int) -> list[int]:
     return [avail[i] for i in splits_for(len(avail), n_s)]
 
 
-def common_opts(cfg: dict, name: str, ram: str, disk: str, time: str, logs: str, cores: int | str = 1) -> str:
+def swif_log_opts(cfg: dict) -> str:
+    """-stdout/-stderr from FS_SWIF_LOG.  The farm's sbatch filter accepts only /dev/null or /farm_out/... (a /volatile path fails at launch):
+    default /dev/null (the job writes its own log under work/logs, see job/job_log.sh); "" = omit the flags (swif's /farm_out default)."""
+    v = cfg.get("FS_SWIF_LOG", "/dev/null")
+    if v == "":
+        return ""
+    if v != "/dev/null" and not v.startswith("/farm_out/"):
+        raise SystemExit(f"FS_SWIF_LOG must be /dev/null, '' or a path starting /farm_out/ (got {v!r})")
+    return f" -stdout {v} -stderr {v}" if v == "/dev/null" else f" -stdout {v}.out -stderr {v}.err"
+
+
+def common_opts(cfg: dict, name: str, ram: str, disk: str, time: str, cores: int | str = 1) -> str:
     return (f"-account {cfg['FS_ACCOUNT']} -partition {cfg['FS_PARTITION']} -cores {cores} -ram {ram} -disk {disk} -time {time} "
-            f"-name {name} -stdout {logs}/{name}.out -stderr {logs}/{name}.err")
+            f"-name {name}{swif_log_opts(cfg)}")
 
 
 def stage1_script(cfg: dict, rt: str, jobs: list[tuple[int, list[int]]], runlist_name: str, suffix: str) -> str:
     wf = f"farm_scan_{rt}_{cfg['FS_TAG']}{suffix}"
-    logs = f"{cfg['FS_VOLATILE']}/{cfg['FS_TAG']}/work/logs"
     farm_dir = f"{cfg['FS_CHECKOUT']}/waveform_analysis/farm_scan"
     ram, disk, time = (cfg[f"FS_{k}_{rt}"] for k in ("RAM", "DISK", "TIME"))
-    L = ["#!/bin/bash", "set -euo pipefail", SWIF2_NOTE, f"mkdir -p {logs}",
+    L = ["#!/bin/bash", "set -euo pipefail", SWIF2_NOTE,
          f"swif2 create -workflow {wf} 2>/dev/null || true      # fine if it already exists"]
     for run, spl in jobs:
         name = f"fs_{rt}_{run}{suffix}"
@@ -94,7 +104,7 @@ def stage1_script(cfg: dict, rt: str, jobs: list[tuple[int, list[int]]], runlist
         cmd = (f"bash {farm_dir}/job/farm_job.sh --rt {rt} --run {run} --splits {','.join(str(s) for s in spl)} "
                f"--runlist {farm_dir}/runlists/{runlist_name} --n-s {cfg['FS_NS']} "
                f"--workers {cfg['FS_CORES']}")
-        L.append(f"swif2 add-job -workflow {wf} {common_opts(cfg, name, ram, disk, time, logs, cfg['FS_CORES'])} {inputs} {cmd}")
+        L.append(f"swif2 add-job -workflow {wf} {common_opts(cfg, name, ram, disk, time, cfg['FS_CORES'])} {inputs} {cmd}")
     mc = cfg.get("FS_MAX_CONCURRENT", "")
     L.append(f"swif2 run -workflow {wf}" + (f" -maxconcurrent {mc}" if mc else ""))
     return "\n".join(L) + "\n"
@@ -102,13 +112,12 @@ def stage1_script(cfg: dict, rt: str, jobs: list[tuple[int, list[int]]], runlist
 
 def stage2_script(cfg: dict, rt: str, chunks: list[list[int]], suffix: str) -> str:
     wf = f"farm_report_{rt}_{cfg['FS_TAG']}{suffix}"
-    logs = f"{cfg['FS_VOLATILE']}/{cfg['FS_TAG']}/work/logs"
     farm_dir = f"{cfg['FS_CHECKOUT']}/waveform_analysis/farm_scan"
-    L = ["#!/bin/bash", "set -euo pipefail", SWIF2_NOTE, f"mkdir -p {logs}",
+    L = ["#!/bin/bash", "set -euo pipefail", SWIF2_NOTE,
          f"swif2 create -workflow {wf} 2>/dev/null || true", "# submit only after the stage-1 workflow has finished"]
     for k, runs in enumerate(chunks):
         name = f"fr_{rt}_{k}{suffix}"
-        opts = common_opts(cfg, name, cfg["FS_RAM_STAGE2"], cfg["FS_DISK_STAGE2"], cfg["FS_TIME_STAGE2"], logs)
+        opts = common_opts(cfg, name, cfg["FS_RAM_STAGE2"], cfg["FS_DISK_STAGE2"], cfg["FS_TIME_STAGE2"])
         L.append(f"swif2 add-job -workflow {wf} {opts} bash {farm_dir}/job/farm_stage2.sh --rt {rt} --chunk {k} "
                  f"--runs {','.join(str(r) for r in runs)}")
     L.append(f"swif2 run -workflow {wf}")

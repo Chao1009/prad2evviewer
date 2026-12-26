@@ -120,7 +120,7 @@ python3 submit/make_workflow.py --rt 2p24GeV_H2 --runs 25257 --listing-file <fil
 
 It prints `swif2_2p24GeV_H2_<tag>.sh` and writes `jobs_2p24GeV_H2_<tag>.tsv` (run, splits available, chosen splits, /mss paths) under
 `submit/generated/<tag>/`. Check: one `swif2 add-job` line per run of the list, ten `-input` pairs per line (fewer only for runs with
-fewer splits), the account and partition you set, logs under `<FS_VOLATILE>/<tag>/work/logs/`.
+fewer splits), the account and partition you set, `-stdout /dev/null -stderr /dev/null` (FS_SWIF_LOG; the farm filter rejects other non-/farm_out paths); job output goes to `<FS_VOLATILE>/<tag>/work/logs/`.
 
 ## 4. Submit one energy (farm, untested)
 
@@ -142,7 +142,11 @@ bash submit/resubmit.sh missing 2p24GeV_H2       # new workflow ..._re<N> with o
 
 A job is complete when `manifest.json` exists; a rerun skips every finished step (scans, report, RF dumps), so retrying is cheap.
 The header's git_hash is the commit of the reduction; reused scans in `work/` may predate it.
-Job logs: `<FS_VOLATILE>/<tag>/work/logs/fs_<rt>_<run>.{out,err}` and `<FS_VOLATILE>/<tag>/work/<rt>/run_<run>/logs/`.
+Job logs: `<FS_VOLATILE>/<tag>/work/logs/fs_<rt>_<run>.log` (stage 2: `fr_<rt>_<chunk>.log`; a failure while sourcing farm_config/farm_env/FS_PY_SETUP:
+`early_<host>_<pid>.log`), and and `<FS_VOLATILE>/<tag>/work/<rt>/run_<run>/logs/`.
+swif-level failures (input staging, launch) leave no job log: read them with `swif2 show-job -jid <id>` (`job_attempt_problem`, `job_attempt_problem_details`).
+`/farm_out/$USER` cannot be created by the user (mkdir: Permission denied), hence the /dev/null default; set `FS_SWIF_LOG=""` in farm_config.sh to use swif's
+`/farm_out/$USER/swif/<workflow>/` default once scicomp has created the directory.
 
 ## 6. Stage 2: run-type energy report (farm, untested)
 
@@ -222,7 +226,19 @@ bash submit/jcache_fallback.sh submit 2p24GeV_H2                    # Slurm arra
 | error naming `templates_<rt>.npz` | template bank not copied (gitignored) | step 1 rsync |
 | job exit 1, `no manifest.json`, a split marked failed | truncated evio (decoder segfault, exit 139) or tape error | `resubmit.sh retry`; if it repeats, note the split from the job log and report it (no automatic split substitution) |
 | `merge.py` refuses: git hash differs | jobs ran from different commits | rerun the odd runs from the pass commit (finished scans are reused; only reductions rerun) |
+| every job `SITE_LAUNCH_FAIL`, details `sbatch: error: lua: --output and --error, if specified, must begin with /farm_out/ or be /dev/null.` | the add-job lines passed `-stdout/-stderr` under /volatile (fixed 2026-12-26: now /dev/null) | regenerate with the fixed `make_workflow.py`; cancel the failed workflow and resubmit (below) |
 | swif2 rejects an option | option names unverified | `swif2 add-job -help`, edit `stage1_script` in `submit/make_workflow.py` |
 | job killed for memory or time | limits too low | raise `FS_MB_PR_WORKER` / `FS_MB_BM_WORKER` / `FS_MB_REDUCE` / `FS_MB_HEADROOM` (RAM = `fs_ram_mb`) or `FS_TIME_<rt>` in `farm_config.sh` (or lower `FS_CORES`), `resubmit.sh retry` |
 | smoke test FAIL on float items only | different numpy/scipy build | check `env/requirements.txt` versions in the venv; a platform-mode FAIL line names its tier (`[platform:exact]` = a real difference) |
 | /volatile quota | about 0.8 GB per run in `work/` | the hit-level `work/` files may be removed after the outputs are fetched and checked |
+
+### Workflow whose jobs all failed at launch
+
+```
+swif2 cancel <workflow> -delete            # cancels running jobs, deletes the workflow; the name can then be re-used
+python3 submit/make_workflow.py <same arguments as before>
+bash submit/generated/<tag>/swif2_<rt>_<tag>.sh
+```
+
+`swif2 pause -workflow <wf>` pauses a workflow; `swif2 retry-jobs -workflow <wf> -problems SITE_LAUNCH_FAIL` retries launch failures, but the stored add-job
+options (the bad `-stdout`) stay, so it does not fix this failure: regenerate instead. Finished outputs are reused, so rerunning is cheap.

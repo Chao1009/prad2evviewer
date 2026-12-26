@@ -14,7 +14,9 @@ while [ $# -gt 0 ]; do
   esac
 done
 [ -n "$RT" ] && [ -n "$CHUNK" ] && [ -n "$RUNS" ] || { echo "usage: $0 --rt RT --chunk K --runs R1,R2,..." >&2; exit 2; }
-source "$here/job_env.sh"
+source "$here/job_log.sh"; fs_source_env "$here/job_env.sh"
+[ -n "${FS_WORK_ROOT:-}" ] || { echo "[farm_stage2] ERROR: FS_WORK_ROOT unset" >&2; exit 2; }
+fs_log_attach "fr_${RT}_${CHUNK}"
 v="FS_RUNLIST_$RT"; RL=()
 [ -n "${!v:-}" ] && RL=(--runlist "${!v}")
 "$PYTHON" "$here/stage2_report.py" --rt "$RT" --chunk "$CHUNK" --runs "$RUNS" --out-root "$FS_OUT_ROOT" --work-root "$FS_WORK_ROOT" \

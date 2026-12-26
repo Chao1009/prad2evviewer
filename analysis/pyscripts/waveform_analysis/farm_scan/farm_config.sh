@@ -56,6 +56,12 @@ fs_ram_mb() {
     echo $(( w + FS_MB_HEADROOM ))
 }
 
+# swif2 job stdout/stderr (the farm's sbatch filter accepts only /dev/null or /farm_out/...; /volatile paths fail at launch with SITE_LAUNCH_FAIL).
+# FS_SWIF_LOG: "/dev/null" (default; the job's own log is $(fs_work_root)/logs/<job>.log), "" = omit the flags so swif writes
+# /farm_out/$USER/swif/<workflow>/<job>-<attempt>.{out,err} (needs /farm_out/$USER to exist), or a /farm_out/... prefix (@job_name@, @attempt_id@ allowed;
+# ".out"/".err" are appended).  make_workflow.py refuses anything else.
+FS_SWIF_LOG="/dev/null"
+
 # per run type: RAM, disk, wall time of one stage-1 job (D4).  Disk: 10 swif2 -input files of about 2.15 GB = 21.5 GB if staged inputs count toward -disk
 # (verified `swif2 add-job -help` 2026-12-25); products go to /volatile, so 30GB covers inputs plus logs and tmp.  Time: estimated job wall about 1-1.5 h
 # at 4 cores on the farm, 5h = margin (placeholder until F0's sacct elapsed; Slurm default 4h, max 24h).
