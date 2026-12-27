@@ -203,9 +203,6 @@ int main(int argc, char *argv[])
 
             auto fit = analysis::PhysicsTools::fitPeak(
                 hist, static_cast<float>(expected), true, false);
-            if (run_config.Ebeam < 1000.f && bin_center_angle < 0.8)
-                fit = analysis::PhysicsTools::fitPeak(
-                    hist, static_cast<float>(expected), true, true);
             if (!std::isfinite(fit[0]) || fit[0] <= 0.0
                     || !std::isfinite(fit[1]) || fit[1] <= 0.0
                     || !std::isfinite(fit[3]) || fit[3] < 0.0)
@@ -253,10 +250,6 @@ int main(int argc, char *argv[])
 
             auto fit = analysis::PhysicsTools::fitPeak(
                 hist, static_cast<float>(expected), true, false);
-            if (run_config.Ebeam < 1000.f
-                    && analysis::InHyCalRing(module->x, module->y, 0.0, 4.0))
-                fit = analysis::PhysicsTools::fitPeak(
-                    hist, static_cast<float>(expected), true, true);
             if (!std::isfinite(fit[0]) || fit[0] <= 0.0
                     || !std::isfinite(fit[1]) || fit[1] <= 0.0
                     || !std::isfinite(fit[3]) || fit[3] < 0.0)
