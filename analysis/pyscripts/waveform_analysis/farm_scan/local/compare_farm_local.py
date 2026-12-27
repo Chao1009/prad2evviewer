@@ -239,10 +239,12 @@ def check_exotic(job, rows, work_root: Path | None) -> None:
     if work_root is not None and (Path(work_root) / rt / f"run_{run}" / "candidates.npz").exists():
         cands = dict(np.load(Path(work_root) / rt / f"run_{run}" / "candidates.npz", allow_pickle=False))
     tot_n, tot_f = np.zeros(n_pw, np.int64), {i: np.zeros(n_pw, np.int64) for i in FLAGS}
+    found = []
     for s in job["splits"]:
         L = local_split_exotic(run, s)
         if L is None:
-            print(f"[exotic] run {run} split {s}: no local p4.pkl"); continue
+            print(f"skip: no local exotic sample for split {s}"); continue
+        found.append(s)
         tot_n += L["n"]
         for i, v in _cat_counts(L["pw"], L["cat"], n_pw).items():
             tot_f[i] += v
@@ -261,16 +263,19 @@ def check_exotic(job, rows, work_root: Path | None) -> None:
             for i in FLAGS:
                 rec(rows, run, rt, f"exotic_f{i}_max_module_diff", f"split {s}", np.abs(cj_f[i] - lc[i]).max(), 0, 0)
     pm = job["pm"]
-    rec(rows, run, rt, "exotic_n_kept", "module-sum", pm["n_kept"].sum(), tot_n.sum(), 0)
-    rec(rows, run, rt, "exotic_n_kept_max_module_diff", "module", np.abs(pm["n_kept"] - tot_n).max(), 0, 0)
-    for i in FLAGS:
-        rec(rows, run, rt, f"exotic_f{i}", "module-sum", pm[f"f{i}"].sum(), tot_f[i].sum(), 0)
-        rec(rows, run, rt, f"exotic_f{i}_max_module_diff", "module", np.abs(pm[f"f{i}"] - tot_f[i]).max(), 0, 0)
     cf, nf = sum(int(pm[f"f{i}"].sum()) for i in FLAGS), int(pm["n_kept"].sum())
     cl, nl = sum(int(tot_f[i].sum()) for i in FLAGS), int(tot_n.sum())
-    (lof, hif), (lol, hil) = p4.wilson(cf, nf), p4.wilson(cl, nl)
-    for q, a, b in (("rate_pct", cf / nf, cl / nl), ("rate_lo_pct", lof, lol), ("rate_hi_pct", hif, hil)):
-        rec(rows, run, rt, f"exotic_{q}", "run", 100 * a, 100 * b, 1e-9)
+    if len(found) < len(job["splits"]) or not nl:     # module sums and rates need every production split's local sample and a nonzero local count
+        print(f"skip: run-level exotic sums and rates of run {run} not compared ({len(found)}/{len(job['splits'])} production splits with a local sample, {nl} local kept)")
+    else:
+        rec(rows, run, rt, "exotic_n_kept", "module-sum", pm["n_kept"].sum(), tot_n.sum(), 0)
+        rec(rows, run, rt, "exotic_n_kept_max_module_diff", "module", np.abs(pm["n_kept"] - tot_n).max(), 0, 0)
+        for i in FLAGS:
+            rec(rows, run, rt, f"exotic_f{i}", "module-sum", pm[f"f{i}"].sum(), tot_f[i].sum(), 0)
+            rec(rows, run, rt, f"exotic_f{i}_max_module_diff", "module", np.abs(pm[f"f{i}"] - tot_f[i]).max(), 0, 0)
+        (lof, hif), (lol, hil) = p4.wilson(cf, nf), p4.wilson(cl, nl)
+        for q, a, b in (("rate_pct", cf / nf, cl / nl), ("rate_lo_pct", lof, lol), ("rate_hi_pct", hif, hil)):
+            rec(rows, run, rt, f"exotic_{q}", "run", 100 * a, 100 * b, 1e-9)
     allsp = sorted(int(f.name.split("_s")[1].split(".")[0]) for f in LOCAL_EXOTIC.glob(f"run_{run}_s*.p4.pkl"))
     if set(allsp) - set(job["splits"]):                      # N_s subset: stride check of the exotic rate against every local split
         na, ca = 0, 0

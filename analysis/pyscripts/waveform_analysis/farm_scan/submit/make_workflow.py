@@ -33,14 +33,18 @@ def load_config(path: Path = CONFIG) -> dict[str, str]:
 
 
 def read_runlist(path: Path, skip_tags=()) -> list[int]:
-    runs = []
+    runs, skipped = [], []
     for line in Path(path).read_text().splitlines():
         f = line.split()
         if not f or f[0].startswith("#"):
             continue
         if len(f) > 1 and f[1] in skip_tags:
+            skipped.append((f[0], f[1]))
             continue
         runs.append(int(f[0]))
+    if skipped:
+        tags = ",".join(sorted({t for _, t in skipped}))
+        sys.stderr.write(f"note: {len(skipped)} runs skipped by tag(s) {tags} ({skipped[0][0]}..{skipped[-1][0]}) from {path}; use --skip-tags '' to include\n")
     return runs
 
 
