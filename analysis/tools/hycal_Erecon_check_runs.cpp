@@ -200,9 +200,12 @@ int main(int argc, char *argv[])
                 bin_center_angle, run_config.Ebeam, mode);
             if (!std::isfinite(expected) || expected <= 0.0)
                 continue;
+            
+            bool use_crystal_ball = run_config.Ebeam < 1000.f
+                && bin_center_angle < 1.270f && energy_mode == "ep";
 
             auto fit = analysis::PhysicsTools::fitPeak(
-                hist, static_cast<float>(expected), true, false);
+                hist, static_cast<float>(expected), true, use_crystal_ball);
             if (!std::isfinite(fit[0]) || fit[0] <= 0.0
                     || !std::isfinite(fit[1]) || fit[1] <= 0.0
                     || !std::isfinite(fit[3]) || fit[3] < 0.0)
@@ -247,9 +250,11 @@ int main(int argc, char *argv[])
                 theta, run_config.Ebeam, mode);
             if (!std::isfinite(expected) || expected <= 0.0)
                 continue;
-
+            
+            bool use_crystal_ball = run_config.Ebeam < 1000.f && energy_mode == "ep"
+                && std::atan2(std::hypot(module->x, module->y), run_config.hycal_z) * 180.f / M_PI < 1.270f;
             auto fit = analysis::PhysicsTools::fitPeak(
-                hist, static_cast<float>(expected), true, false);
+                hist, static_cast<float>(expected), true, use_crystal_ball);
             if (!std::isfinite(fit[0]) || fit[0] <= 0.0
                     || !std::isfinite(fit[1]) || fit[1] <= 0.0
                     || !std::isfinite(fit[3]) || fit[3] < 0.0)

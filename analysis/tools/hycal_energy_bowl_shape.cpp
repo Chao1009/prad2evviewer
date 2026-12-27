@@ -106,12 +106,11 @@ enum class EnergyMode { Ep, Ee };
 
 static bool useCrystalBallForModule(const fdec::Module &module,
                                     const RunConfig &run_config,
-                                    EnergyMode mode, bool use_gem_hit)
+                                    EnergyMode mode)
 {
     // Ee always uses GEM kinematics, independently of the ep-only option.
-    return mode == EnergyMode::Ep && !use_gem_hit
-        && run_config.Ebeam < 1000.f
-        && InHyCalRing(module.x, module.y, 0.0, 4.);
+    return mode == EnergyMode::Ep && run_config.Ebeam < 1000.f
+        && std::atan2(std::hypot(module.x, module.y), run_config.hycal_z) * 180.f / M_PI < 1.270f;
 }
 
 // Return zero when neither the fit nor the expected-energy window is usable.
@@ -323,7 +322,7 @@ int main(int argc, char *argv[])
                         Form("h1_energy_grid_W%d_%d_%d", module_number, i, j))));
                 grid->SetTitle(Form("Energy Grid W%d;E_{norm} [MeV];Counts", module_number));
                 const bool use_crystal_ball = useCrystalBallForModule(
-                    *module, gRunConfig, mode, use_gem_hit);
+                    *module, gRunConfig, mode);
                 auto fit = analysis::PhysicsTools::fitPeak(
                     grid.get(), static_cast<float>(expected_energy), true,
                     use_crystal_ball);
@@ -381,7 +380,7 @@ int main(int argc, char *argv[])
         for (int i = 0; i < grids; ++i) {
             for (int j = 0; j < grids; ++j) {
                 const bool use_crystal_ball = useCrystalBallForModule(
-                    *module, gRunConfig, mode, use_gem_hit);
+                    *module, gRunConfig, mode);
                 bool used_fit = false;
                 const double energy = fitCellEnergy(
                     *merged, m, i, j, grids, expected_energy,

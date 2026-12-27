@@ -37,6 +37,10 @@ foreach(_t IN LISTS ANA_TOOLS)
     set_target_properties(${_t} PROPERTIES OUTPUT_NAME prad2ana_${_t})
 endforeach()
 
+add_executable(physics_peak_fit_test test/physics_peak_fit_test.cpp)
+target_link_libraries(physics_peak_fit_test PRIVATE prad2ana)
+add_test(NAME prad2ana.physics_peak_fit COMMAND physics_peak_fit_test)
+
 install(TARGETS ${ANA_TOOLS} RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
 
 # Python tools — staged into <build>/bin/ alongside the C++ executables and

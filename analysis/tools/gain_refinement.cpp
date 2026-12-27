@@ -648,7 +648,7 @@ int main(int argc, char *argv[])
             }
             bool use_crystal_ball =
                 runs[start].config.Ebeam < 1000.f
-                && analysis::InHyCalRing(module->x, module->y, 0.0, 4.);
+                && std::atan2(std::hypot(module->x, module->y), runs[start].config.hycal_z) * 180.f / M_PI < 1.270f;
             use_crystal_ball = false;
             const auto fit = analysis::PhysicsTools::fitPeak(
                 merged.get(), expected, true, use_crystal_ball);

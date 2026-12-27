@@ -219,8 +219,8 @@ int main(int argc, char *argv[])
         expected_energy = analysis::PhysicsTools::ExpectedEnergy(
             theta, gRunConfig.Ebeam, mode == EnergyMode::Ep ? "ep" : "ee");
         auto fit_result = physics.fitPeak(energy_histogram, expected_energy, true, false);
-        if (gRunConfig.Ebeam < 1000.f
-                && InHyCalRing(mod->x, mod->y, 0.0, 4.) && !use_gem_hit)
+        if (gRunConfig.Ebeam < 1000.f && mode == EnergyMode::Ep
+                && std::atan2(std::hypot(mod_x, mod_y), gRunConfig.hycal_z) * 180.f / M_PI < 1.270f)
             fit_result = physics.fitPeak(energy_histogram, expected_energy, true, true);
         const float peak = static_cast<float>(fit_result[0]);
         const float sigma = static_cast<float>(fit_result[1]);
@@ -267,7 +267,7 @@ int main(int argc, char *argv[])
         for (int k = 0; k < 3; ++k) {
             if (hists[k]->GetEntries() < 200) continue;
             auto fit = physics.fitPeak(hists[k], static_cast<float>(expected_energy), true, false);
-            if (gRunConfig.Ebeam < 1000.f && angle < 0.8 && !use_gem_hit)
+            if (gRunConfig.Ebeam < 1000.f && angle < 1.270 && mode == EnergyMode::Ep)
                 fit = physics.fitPeak(hists[k], static_cast<float>(expected_energy), true, true);
             if (fit[0] <= 0. || fit[1] <= 0.) continue;
             FitSeries &s = series[k];

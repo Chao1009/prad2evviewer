@@ -197,6 +197,11 @@ public:
     std::array<float, 3> FitPeakResolution(int module_id) const;
     static std::array<double, 5> fitGaus(TH1F *h, float expectPeak = 0.f,
                                         bool withError = false);
+    // Retries failed free-tail fits with staged initialization. If the tail is
+    // underconstrained, may fix n to its supplied seed, or fit the Gaussian limit
+    // when it reaches the same objective. Inspect the saved _fcb_ TF1 title and
+    // GetNumberFreeParameters() (5/4/3) to distinguish these cases. Errors for
+    // reduced fits are conditional on the fixed tail parameters.
     static std::array<double, 5> fitCrystalBall(TH1F *h, float expectPeak = 0.f,
                                                float alpha = 1.5f, float n = 5.0f,
                                                bool withError = false);

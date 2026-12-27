@@ -4,11 +4,14 @@
 
 #include "PhysicsTools.h"
 #include <TF1.h>
+#include <TFitResult.h>
+#include <TList.h>
 #include <TH2Poly.h>
 #include <TLorentzVector.h>
 #include <TMath.h>
 #include <algorithm>
 #include <cmath>
+#include <limits>
 
 namespace analysis {
 
@@ -157,6 +160,61 @@ std::array<double, 5> fitPeakModel(TH1F *h, TF1 &f, bool withError)
 
     const double chi2 = (f.GetNDF() > 0) ? f.GetChisquare() / f.GetNDF() : 0.;
     return {mean, sigma, chi2,
+            withError ? f.GetParError(1) : 0.,
+            withError ? f.GetParError(2) : 0.};
+}
+
+// A converged minimum is not sufficient when the CB tail is unconstrained:
+// require an accurate covariance and finite, positive core uncertainties too.
+bool validCrystalBallFit(const TFitResultPtr &result, const TF1 &f)
+{
+    if (!result.Get() || int(result) != 0 || !result->IsValid()
+            || result->CovMatrixStatus() != 3 || f.GetNDF() <= 0
+            || !std::isfinite(f.GetChisquare()) || f.GetChisquare() < 0.)
+        return false;
+    for (int p = 0; p < 3; ++p)
+        if (!std::isfinite(f.GetParameter(p)) || f.GetParameter(p) <= 0.)
+            return false;
+    for (int p : {1, 2})
+        if (!std::isfinite(f.GetParError(p)) || f.GetParError(p) <= 0.)
+            return false;
+    return f.GetParameter(1) > f.GetXmin() && f.GetParameter(1) < f.GetXmax();
+}
+
+bool samplesCrystalBallTail(const TH1F &h, const TF1 &f)
+{
+    const double join = f.GetParameter(1) - f.GetParameter(3) * f.GetParameter(2);
+    for (int bin = 1; bin <= h.GetNbinsX(); ++bin) {
+        const double x = h.GetBinCenter(bin);
+        if (x >= f.GetXmin() && x <= f.GetXmax() && x < join
+                && h.GetBinError(bin) > 0.)
+            return true;
+    }
+    return false;
+}
+
+// Trials use option N: store only the selected fit, without another minimizer
+// pass. Match ROOT's normal replacement/ownership and sample the callback so
+// the saved function can be drawn after reopening the ROOT file.
+std::array<double, 5> storeCrystalBallFit(TH1F &h, const TF1 &f, bool withError)
+{
+    auto *functions = h.GetListOfFunctions();
+    TIter next(functions, kIterBackward);
+    while (auto *object = next()) {
+        if (object->InheritsFrom(TF1::Class())) {
+            functions->Remove(object);
+            delete object;
+        }
+    }
+    // TF1::Clone streams a callback as samples; Copy preserves its functor so
+    // Save below evaluates the actual function rather than resampling itself.
+    auto *stored = new TF1(f);
+    stored->SetParent(&h);
+    stored->ResetBit(TF1::kNotDraw);
+    stored->Save(f.GetXmin(), f.GetXmax(), 0., 0., 0., 0.);
+    stored->AddToGlobalList(false);
+    functions->Add(stored);
+    return {f.GetParameter(1), f.GetParameter(2), f.GetChisquare() / f.GetNDF(),
             withError ? f.GetParError(1) : 0.,
             withError ? f.GetParError(2) : 0.};
 }
@@ -425,19 +483,92 @@ std::array<double, 5> PhysicsTools::fitCrystalBall(TH1F *h, float expectPeak,
     PeakWindow w;
     if (!findPeakWindow(h, expectPeak, 0.7, 1.3, 0.4, 6.0, w)) return {0., 0., 0., 0., 0.};
 
+    if (!std::isfinite(alpha) || !std::isfinite(n)) return {0., 0., 0., 0., 0.};
+    const double initial_alpha = std::clamp(double(alpha), 0.5, 4.0);
+    const double initial_n = std::clamp(double(n), 1.01, 20.0);
+
     TF1 cb("_fcb_", crystalBallFunc, w.lo, w.hi, 5);
+    cb.SetTitle("Crystal Ball (free alpha,n)");
     cb.SetParName(0, "amp");
     cb.SetParName(1, "mean");
     cb.SetParName(2, "sigma");
     cb.SetParName(3, "alpha");
     cb.SetParName(4, "n");
-    cb.SetParameters(w.height, w.peak0, w.sigma0, alpha, n);
+    cb.SetParameters(w.height, w.peak0, w.sigma0, initial_alpha, initial_n);
     cb.SetParLimits(0, 0.0, 5.0 * w.height);
     cb.SetParLimits(1, w.lo, w.hi);
     cb.SetParLimits(2, 1e-6, std::max(w.hi - w.lo, 1e-3));
     cb.SetParLimits(3, 0.5, 4.0);
     cb.SetParLimits(4, 1.01, 20.0);
-    return fitPeakModel(h, cb, withError);
+    auto fit = [&]() { return h->Fit(&cb, "RQS0N"); };
+    auto result = fit();
+    if (validCrystalBallFit(result, cb))
+        return storeCrystalBallFit(*h, cb, withError);
+
+    // Keep the original successful fits unchanged. For failed fits, seed the
+    // core from a Gaussian in exactly the same window, first fit four CB
+    // parameters with n fixed, then release n. Starting alpha on its lower
+    // bound can otherwise send the minimizer into a flat, Gaussian-only region.
+    double best_objective = std::isfinite(cb.GetChisquare())
+        ? cb.GetChisquare() : std::numeric_limits<double>::infinity();
+    TF1 seed("_cb_seed_", "gaus", w.lo, w.hi);
+    seed.SetParameters(w.height, w.peak0, w.sigma0);
+    const TFitResultPtr gaussian = h->Fit(&seed, "RQS0N");
+    const bool valid_gaussian = validCrystalBallFit(gaussian, seed);
+    const double height = valid_gaussian ? seed.GetParameter(0) : w.height;
+    const double mean = valid_gaussian ? seed.GetParameter(1) : w.peak0;
+    const double sigma = valid_gaussian ? seed.GetParameter(2) : w.sigma0;
+    const double fixed_n = std::clamp(initial_n, 1.02, 19.99);
+    TF1 best_fixed(cb);
+    bool have_fixed = false;
+    for (double start_alpha : {1.0, 1.5, 2.0}) {
+        cb.SetParameters(height, mean, sigma, start_alpha, fixed_n);
+        cb.FixParameter(4, fixed_n);
+        const TFitResultPtr warm = fit();
+        if (validCrystalBallFit(warm, cb) && samplesCrystalBallTail(*h, cb)
+                && (!have_fixed || cb.GetChisquare() < best_fixed.GetChisquare())) {
+            best_fixed = cb;
+            have_fixed = true;
+        }
+        cb.ReleaseParameter(4);
+        cb.SetParLimits(4, 1.01, 20.0);
+        result = fit();
+        if (std::isfinite(cb.GetChisquare()))
+            best_objective = std::min(best_objective, cb.GetChisquare());
+        if (validCrystalBallFit(result, cb))
+            return storeCrystalBallFit(*h, cb, withError);
+    }
+
+    // A short peak window often cannot determine both tail parameters. Retain
+    // a resolved tail with the caller's n seed fixed; its errors are conditional
+    // on that n. The saved TF1 title and free-parameter count expose this choice.
+    if (have_fixed) {
+        best_fixed.SetTitle("Crystal Ball (n fixed)");
+        return storeCrystalBallFit(*h, best_fixed, withError);
+    }
+
+    // If the failed five-parameter fits found no improvement over the Gaussian
+    // minimum (within numerical tolerance), the tail is unidentifiable. Fit the
+    // Gaussian limit explicitly, fixing both tail parameters outside the window.
+    // Do not use this fallback to hide a distinct, lower CB minimum.
+    if (valid_gaussian && std::isfinite(best_objective)
+            && seed.GetChisquare() - best_objective
+                <= 1.e-4 * (1. + seed.GetChisquare())) {
+        cb.SetParameters(height, mean, sigma, 4., fixed_n);
+        cb.FixParameter(3, std::max(4., (mean - w.lo) / sigma + 1.));
+        cb.FixParameter(4, fixed_n);
+        result = fit();
+        if (validCrystalBallFit(result, cb) && !samplesCrystalBallTail(*h, cb)) {
+            cb.SetTitle("Crystal Ball (Gaussian limit; alpha,n fixed)");
+            return storeCrystalBallFit(*h, cb, withError);
+        }
+    }
+    // Do not leave a previous successful CB attached to a now-failed fit.
+    if (auto *old = h->GetListOfFunctions()->FindObject("_fcb_")) {
+        h->GetListOfFunctions()->Remove(old);
+        delete old;
+    }
+    return {0., 0., 0., 0., 0.};
 }
 
 }
