@@ -56,7 +56,7 @@ using namespace analysis;
 
 using EventVars_Recon = prad2::ReconEventData;
 
-const int energy_bins = 400; const double energy_min = 0., energy_max = 4000.;
+int energy_bins = 400; double energy_min = 0., energy_max = 4000.;
 
 // Modules map that want to draw
 // W456 W457 W458 W459 W460 W461 W462 W463
@@ -277,6 +277,13 @@ int main(int argc, char *argv[])
 
     int run_num = get_run_int(root_files.front());
     gRunConfig = LoadRunConfig(db_dir + "/runinfo/general.json", run_num);
+
+    if (gRunConfig.Ebeam < 3000.0f) {
+        energy_bins = 300; energy_max = 3000.;
+    }
+    if (gRunConfig.Ebeam < 1000.0f) {
+        energy_bins = 120; energy_max = 900.;
+    }
 
     const auto file_limits = DistributeEventBudget(root_files, "recon", max_events);
 

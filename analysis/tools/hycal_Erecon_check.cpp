@@ -59,7 +59,7 @@ const Double_t binEdge[Nbins+1] = {
     1.338, 1.417, 1.514, 1.634, 1.787, 2.000, 2.213, 2.492, 2.792, 3.092,
     3.392, 3.692, 3.992, 4.292
 };
-const int energy_bins = 500; const double energy_min = 0., energy_max = 5000.;
+int energy_bins = 500; double energy_min = 0., energy_max = 5000.;
 
 struct HistResult {
     std::unique_ptr<TH2F> h2_hit_module_hycal;
@@ -151,6 +151,13 @@ int main(int argc, char *argv[])
 
     int run_num = get_run_int(root_files.front());
     gRunConfig = LoadRunConfig(db_dir + "/runinfo/general.json", run_num);
+
+    if (gRunConfig.Ebeam < 3000.0f) {
+        energy_bins = 300; energy_max = 3000.;
+    }
+    if (gRunConfig.Ebeam < 1000.0f) {
+        energy_bins = 120; energy_max = 900.;
+    }
 
     const auto file_limits = DistributeEventBudget(root_files, "recon", max_events);
 

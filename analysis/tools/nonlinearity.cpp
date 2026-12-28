@@ -67,6 +67,8 @@ struct BeamSet {
     float min_ee_sep;   // fit the e-e peak only if it is this far (MeV) from the e-p peak
     std::vector<std::string> inputs;
     RunConfig run_config;
+    int energy_bins = 400;
+    double energy_max = 4000.;
     std::map<int, TH1F*> hists;
     TH2F *energy_vs_theta = nullptr;
     long long n_sum = 0;
@@ -172,6 +174,14 @@ int main(int argc, char *argv[]){
         if (beam.inputs.empty()) continue;
         const int run_num = get_run_int(beam.inputs.front());
         beam.run_config = LoadRunConfig(dbDir + "/runinfo/general.json", run_num);
+        if (beam.run_config.Ebeam < 3000.f) {
+            beam.energy_bins = 300;
+            beam.energy_max = 3000.;
+        }
+        if (beam.run_config.Ebeam < 1000.f) {
+            beam.energy_bins = 120;
+            beam.energy_max = 900.;
+        }
     }
 
     fdec::HyCalSystem hycal;
@@ -199,7 +209,8 @@ int main(int argc, char *argv[]){
         std::string htitle = "Energy " + m.name + ";E (MeV);Counts";
         for (auto &beam : beams) {
             TH1F *h = new TH1F((hname + "_" + beam.tag).c_str(),
-                               (htitle + " (" + beam.label + ")").c_str(), 400, 0, 4000);
+                               (htitle + " (" + beam.label + ")").c_str(),
+                               beam.energy_bins, 0., beam.energy_max);
             h->SetDirectory(nullptr);
             beam.hists[m.id] = h;
         }
