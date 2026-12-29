@@ -261,9 +261,10 @@ bash submit/jcache_fallback.sh submit 2p24GeV_H2                    # Slurm arra
 
 ```
 swif2 cancel <workflow> -delete            # cancels running jobs, deletes the workflow; the name can then be re-used
-python3 submit/make_workflow.py <same arguments as before>
-bash submit/generated/<tag>/swif2_<rt>_<tag>.sh
+python3 submit/make_workflow.py <same arguments as before>   # without --dry-run this also runs the generated script and its final swif2 run
 ```
+
+If `swif2 status` still shows the jobs undispatched after a minute, `swif2 run -workflow <wf>` is safe to repeat.
 
 `swif2 pause -workflow <wf>` pauses a workflow; `swif2 retry-jobs -workflow <wf> -problems SITE_LAUNCH_FAIL` retries launch failures, but the stored add-job
 options (the bad `-stdout`) stay, so it does not fix this failure: regenerate instead. Finished outputs are reused, so rerunning is cheap.
