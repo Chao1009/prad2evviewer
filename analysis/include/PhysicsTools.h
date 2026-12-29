@@ -22,6 +22,8 @@
 class TH2Poly;
 class TLorentzVector;
 
+namespace prad2 { struct RunConfig; }
+
 namespace analysis {
 
 struct GEMHit {
@@ -237,6 +239,16 @@ public:
     static bool isMoller_kinematic(float theta_deg1, float energy1, float theta_deg2, float energy2, float EBeam, float resolution);
 
     //physics analysis helpers
+
+    // x, y: HyCal-local coordinates in mm. Returns true for a dead/edge
+    // PbWO4 module or its first ring of side/corner neighbors. Only the
+    // run_config.hycal_dead_modules list is traversed per event; PbGlass is
+    // ignored. The outer crystal edge and 2x2 beam hole are checked directly.
+    // Positions outside the crystal array (or non-finite) are also cut.
+    bool cut_dead_region(double x, double y, const prad2::RunConfig &run_config) const;
+    // For tools that do not need a PhysicsTools histogram instance.
+    static bool cut_dead_region(double x, double y, const prad2::RunConfig &run_config,
+                                const fdec::HyCalSystem &hycal);
 
     // Get the center of the Moller distribution in x-y space
     // enter two moller events, find the intersection of 2 lines

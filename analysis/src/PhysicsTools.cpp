@@ -3,6 +3,7 @@
 //=============================================================================
 
 #include "PhysicsTools.h"
+#include "RunInfoConfig.h"
 #include <TF1.h>
 #include <TFitResult.h>
 #include <TList.h>
@@ -386,6 +387,32 @@ bool PhysicsTools::isMoller_kinematic(float theta_deg1, float energy1, float the
     return fabs(energy1 + energy2 - EBeam) < 5.f * resolution * EBeam / sqrt(EBeam/1000.f)
         && fabs(energy1 - expectE1) < 3.5f * expectE1 * resolution / sqrt(expectE1/1000.f)
         && fabs(energy2 - expectE2) < 3.5f * expectE2 * resolution / sqrt(expectE2/1000.f);
+}
+
+bool PhysicsTools::cut_dead_region(double x, double y,
+                                   const prad2::RunConfig &run_config) const
+{
+    return cut_dead_region(x, y, run_config, hycal_);
+}
+
+bool PhysicsTools::cut_dead_region(double x, double y,
+                                   const prad2::RunConfig &run_config,
+                                   const fdec::HyCalSystem &hycal)
+{
+    if (!std::isfinite(x) || !std::isfinite(y)) return true;
+
+    if (!InHyCalRing(x, y, 2.3, 16.)) return true;
+
+    for (const auto &name : run_config.hycal_dead_modules) {
+        const auto *mod = hycal.module_by_name(name);
+        if (!mod || !mod->is_pwo4()) continue;
+        // A dead crystal and its eight neighbors form a 3x3 rectangle.
+        if (x >= mod->x - 1.5 * mod->size_x && x < mod->x + 1.5 * mod->size_x
+            && y >= mod->y - 1.5 * mod->size_y && y < mod->y + 1.5 * mod->size_y)
+            return true;
+    }
+
+    return false;
 }
 
 std::array<float, 2> PhysicsTools::GetMollerCenter(const MollerEvent &event1,

@@ -54,8 +54,6 @@ using EventVars_Recon = prad2::ReconEventData;
 
 static std::string makeDefaultOutput(const std::string &input_path);
 
-static bool inHyCal(float x, float y) { return InHyCalRing(x, y, 2.5, 16.); }
-
 static float electronPairInvariantMass(
     float x1, float y1, float z1, float E1,
     float x2, float y2, float z2, float E2)
@@ -348,6 +346,11 @@ static bool processFile(const std::string &path,
     if (max_entries >= 0 && max_entries < n) n = max_entries;
 
     auto &physics = *out.physics;
+    // Recon positions are in the beam frame; dead-module geometry is local.
+    const auto inHyCal = [&](float x, float y) {
+        return !physics.cut_dead_region(x - ev.hycal_center_x,
+                                       y - ev.hycal_center_y, gRunConfig);
+    };
     for (Long64_t i = 0; i < n; i++) {
         tree->GetEntry(i);
 
@@ -376,7 +379,7 @@ static bool processFile(const std::string &path,
                 GetProjection(gem_hit, ev.mHit_z[j]);
                 const float theta = std::atan2(
                     std::sqrt(gem_hit.x * gem_hit.x + gem_hit.y * gem_hit.y), gem_hit.z) * 180.0f / M_PI;
-                if (!inHyCal(gem_hit.x - ev.hycal_center_x, gem_hit.y - ev.hycal_center_y)) continue;
+                if (!inHyCal(gem_hit.x, gem_hit.y)) continue;
 
                 if (theta > 0.5f) {
                     physics.FillEnergyVsTheta(theta, ev.mHit_E[j]);

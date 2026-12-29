@@ -246,7 +246,7 @@ int main(int argc, char *argv[])
             if(hits[m].nblocks < 3) continue;
 
             float hc_x = hits[m].x, hc_y = hits[m].y, hc_z = gRunConfig.hycal_z;
-            if (!InHyCalRing(hc_x, hc_y, 3.0, 15.)) continue;
+            if (PhysicsTools::cut_dead_region(hc_x, hc_y, gRunConfig, hycal)) continue;
 
             float theta = std::atan2(std::sqrt(hc_x * hc_x + hc_y * hc_y), hc_z) * 180.0 / M_PI;
             if (std::abs(hits[m].energy - gRunConfig.Ebeam) > 3. * 0.03 * std::sqrt(gRunConfig.Ebeam * 1000.)) continue;

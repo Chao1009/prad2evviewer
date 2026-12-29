@@ -222,7 +222,7 @@ int main(int argc, char *argv[])
             if (!module)
                 continue;
 
-            if (!analysis::InHyCalRing(module->x, module->y, 2.0, 16.)) continue;
+            if (analysis::PhysicsTools::cut_dead_region(module->x, module->y, run_config, hycal)) continue;
 
             const TString hist_path =
                 Form("E_modules/h1_E_mod_%d", module_id);
@@ -467,7 +467,7 @@ int main(int argc, char *argv[])
         const auto *module = hycal.module_by_id(module_id);
         module_max_deviation_by_index[index] = max_deviation;
         module_std_deviation_by_index[index] = std_deviation;
-        if (!analysis::InHyCalRing(module->x, module->y, 2.0, 16.)) continue;
+        // Each point already passed cut_dead_region with its own run config.
         if (module && module->is_pwo4()
                 && module->index >= 0
                 && static_cast<size_t>(module->index) < module_map_bins.size()) {

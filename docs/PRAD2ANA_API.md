@@ -262,6 +262,23 @@ half-widths `inner*pitch_x` × `inner*pitch_y` and inside the outer
 rectangle of half-widths `outer*pitch_x` × `outer*pitch_y`. It is frame-agnostic; the caller picks lab, HyCal or
 module-centre coordinates.
 
+Analysis tools use `PhysicsTools::cut_dead_region` for the common acceptance
+cut. It returns `true` outside `InHyCalRing(x, y, 2.3, 16.)` or inside the
+3x3 neighborhood of a PbWO4 module listed in `run_config.hycal_dead_modules`.
+Coordinates must be HyCal-local in mm; PbGlass entries are ignored.
+
+```cpp
+bool PhysicsTools::cut_dead_region(double x, double y,
+                                   const prad2::RunConfig &run_config) const;
+static bool PhysicsTools::cut_dead_region(double x, double y,
+                                          const prad2::RunConfig &run_config,
+                                          const fdec::HyCalSystem &hycal);
+```
+
+The static overload shares the same implementation and avoids constructing
+analysis histograms when only the cut is needed. Multi-run tools pass the
+configuration of the run being processed.
+
 ### Construction
 
 ```cpp

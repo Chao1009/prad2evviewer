@@ -269,7 +269,7 @@ int main(int argc, char *argv[])
         g_hit.y -= ev.hycal_center_y;
 
         const auto &mod = hycal.module_by_id(ev.cl_center[0]);
-        if (!InHyCalRing(hc_hit.x, hc_hit.y, 3.0, 15.)) continue;
+        if (PhysicsTools::cut_dead_region(hc_hit.x, hc_hit.y, gRunConfig, hycal)) continue;
         if (!mod) continue;
 
         if (corr) {

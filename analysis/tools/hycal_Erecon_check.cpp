@@ -683,11 +683,11 @@ static bool processRootFile(const std::string &input_file, const RunConfig &run_
             GetProjection(hc_hit, hc_hit.z + fdec::shower_depth(event.cl_center[0], event.cl_energy[0]));
             hc_hit.x -= event.hycal_center_x;
             hc_hit.y -= event.hycal_center_y;
-            if (!InHyCalRing(hc_hit.x, hc_hit.y, 2.0, 16.)) continue;
+            if (PhysicsTools::cut_dead_region(hc_hit.x, hc_hit.y, run_config, hycal)) continue;
 
             const auto *mod = hycal.module_by_id(event.cl_center[0]);
             if (!mod) continue;
-            if (!analysis::InHyCalRing(mod->x, mod->y, 2.0, 16.)) continue;
+            if (PhysicsTools::cut_dead_region(mod->x, mod->y, run_config, hycal)) continue;
             const int module_index = mod->id - 1001;
             if (module_index < 0 || module_index >= 1156) continue;
             const auto [xd_hycal, yd_hycal] = mod->cell_offset(hc_hit.x, hc_hit.y);
@@ -731,13 +731,18 @@ static bool processRootFile(const std::string &input_file, const RunConfig &run_
             for( int j = 0; j < event.n_clusters; j++) {
                 if (event.cl_nblocks[j] < 3) continue;
                 if (event.matchFlag[j] == 0) continue;
-                if (!InHyCalRing(event.cl_x[j], event.cl_y[j], 2.0, 16.)) continue;
 
                 HCHit hc_hit;
                 hc_hit.x = event.cl_x[j];
                 hc_hit.y = event.cl_y[j];
                 hc_hit.z = event.cl_z[j];
                 hc_hit.energy = event.cl_energy[j];
+                HCHit local_hit = hc_hit;
+                GetProjection(local_hit, local_hit.z
+                    + fdec::shower_depth(event.cl_center[j], event.cl_energy[j]));
+                local_hit.x -= event.hycal_center_x;
+                local_hit.y -= event.hycal_center_y;
+                if (PhysicsTools::cut_dead_region(local_hit.x, local_hit.y, run_config, hycal)) continue;
 
                 if ( run_config.Ebeam > 1000.0f && hc_hit.energy > run_config.Ebeam - 3.0f * 0.03 / std::sqrt(run_config.Ebeam / 1000.f) * run_config.Ebeam)
                     continue;
