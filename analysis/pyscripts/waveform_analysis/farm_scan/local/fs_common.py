@@ -30,6 +30,7 @@ import fs_io  # noqa: E402
 WA = fs_io.WA
 CACHE = HERE / "cache"
 WATCH = ("W335", "W613", "W307", "W457", "W398")         # D9: explicit rows in every per-module table, never masked
+AXIS_MAJORITY = False   # set by --axis-majority (3.49 GeV: runs 24529-24532 are at 3488.4 MeV, the rest 3485.4 MeV)
 CHECKED = {"modules", "ep_mod", "edges_mod", "edges_pool", "kE", "kS", "slice_edges", "edges", "p_meas"}   # identical over runs, not summed
 NAN = float("nan")
 
@@ -232,6 +233,15 @@ def sum_mods(mods: list[dict], what: str = "") -> dict:
         if set(m) != set(ref):
             raise ProvenanceError(f"{what}: runs carry different keys")
     live = [m for m in mods if not _is_empty(m)] or [ref]
+    if AXIS_MAJORITY and len(live) > 1:        # runs with another beam energy carry other E'_M / E-axis scales (kE, kS): sum only the majority axis group
+        sig = [b"".join(np.asarray(m[k]).tobytes() for k in sorted(CHECKED & set(m))) for m in live]
+        cnt = {g: sig.count(g) for g in set(sig)}
+        top = max(cnt, key=cnt.get)
+        if sum(1 for v in cnt.values() if v == cnt[top]) > 1:
+            raise ProvenanceError(f"{what}: --axis-majority: no unique majority axis group (sizes {sorted(cnt.values())})")
+        if cnt[top] < len(live):
+            print(f"[sum_mods] {what}: --axis-majority keeps {sig.count(top)} of {len(live)} runs (others carry different axes)", file=sys.stderr)
+            live = [m for m, g in zip(live, sig) if g == top]
     out = {}
     for k in ref:
         if k in CHECKED:
@@ -274,9 +284,13 @@ def cli_args(doc: str, extra=None, chain: bool = False):
     ap.add_argument("--out-dir", type=Path, default=None, help="products directory (default FS/local/cache/<tag>/; FS/ for the real products)")
     if chain:
         ap.add_argument("--chain", choices=("v3", "v4"), default="v3", help="stage-2 chain (v4: report_<K>_v4 chunks, products tagged _v4; Ta stays v3)")
+    ap.add_argument("--axis-majority", action="store_true", help="sum the additive *_mod arrays only over the runs sharing the most common axes "
+                                                                 "(beam-energy steps change E'_M and the E axis scale); default: refuse")
     if extra:
         extra(ap)
     a = ap.parse_args()
+    global AXIS_MAJORITY
+    AXIS_MAJORITY = a.axis_majority
     a.chain = getattr(a, "chain", "v3")
     a.tag = (a.tag or Path(a.out_tree).resolve().name) + ("_v4" if a.chain == "v4" else "")
     a.out_dir = a.out_dir or CACHE / a.tag

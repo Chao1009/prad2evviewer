@@ -180,3 +180,18 @@ def test_stage2_chunk_kept_apart(tree, tmp_path):
     t21 = fit_energy.table21_rows(r)
     assert {x["source"] for x in t21} == {"job", "stage2"}
     assert {x["source"] for x in fit_energy.module_rows(r)} == {"job", "stage2"}
+
+
+def test_sum_mods_axis_majority():
+    def m(scale, v):
+        return dict(modules=np.array(["W1"]), ep_mod=np.array([scale]), hist_mod=np.array([[v]]))
+    mods = [m(1.0, 1), m(1.0, 2), m(2.0, 4)]
+    with pytest.raises(fc.ProvenanceError):
+        fc.sum_mods(mods)
+    fc.AXIS_MAJORITY = True
+    try:
+        assert fc.sum_mods(mods)["hist_mod"][0, 0] == 3
+        with pytest.raises(fc.ProvenanceError):          # two groups of equal size: no majority
+            fc.sum_mods(mods[1:])
+    finally:
+        fc.AXIS_MAJORITY = False
