@@ -144,7 +144,6 @@ static double fitCellEnergy(HistResult &result, int module_index,
     if (hist->GetEntries() < 100) return 0.;
 
     if (hist->GetEntries() >= 300) {
-        std::unique_ptr<TH1F> rebinned;
         TH1F *fit_hist = hist;
         const auto fit = analysis::PhysicsTools::fitPeak(
             fit_hist, static_cast<float>(expected_energy), true, use_crystal_ball);
