@@ -171,7 +171,7 @@ Do not also `resubmit.sh retry` these jobs in the original workflow (it would ru
 `work/logs/fs_<rt>_<run>.log`. A run whose position correction was skipped finishes with `[WARN] position correction skipped` in its log and
 `"calib": {"poscorr": "skipped", ...}` in `manifest.json`.
 
-## 6. Stage 2: run-type energy report (farm, untested)
+## 6. Stage 2: run-type energy report (farm: 0.73 GeV chunk of 3 runs 34 min at 4 GB cap)
 
 After stage 1 of a run type is complete (`missing.sh` empty), one job per chunk of 5 runs re-runs the energy report over all runs:
 
@@ -267,3 +267,15 @@ bash submit/generated/<tag>/swif2_<rt>_<tag>.sh
 
 `swif2 pause -workflow <wf>` pauses a workflow; `swif2 retry-jobs -workflow <wf> -problems SITE_LAUNCH_FAIL` retries launch failures, but the stored add-job
 options (the bad `-stdout`) stay, so it does not fix this failure: regenerate instead. Finished outputs are reused, so rerunning is cheap.
+
+### Stage-2 chunks OUT_OF_MEMORY
+
+A stage-2 chunk killed for memory (sacct `OUT_OF_MEMORY`) needs more RAM: it grows with the runs per chunk, about 1.3 GB per run plus a base.
+
+```
+swif2 cancel farm_report_<rt>_<tag> -delete          # deletes the failed stage-2 workflow; the name can then be re-used
+# raise FS_RAM_STAGE2 in farm_config.sh
+python3 submit/make_workflow.py --rt <rt> --stage 2  # writes submit/generated/<tag>/swif2_report_<rt>_<tag>.sh and runs it (add-job per chunk, then swif2 run); --dry-run only writes it
+```
+
+Do not also run the generated script or `swif2 run` by hand: without `--dry-run` the generator has already run them, and a second add-job submits every chunk twice. `swif2 retry-jobs` keeps the RAM stored with the old add-job (4000MB for this workflow), so it does not fix this: regenerate.

@@ -72,7 +72,8 @@ unset _rt
 
 # stage 2 (D13): one job per chunk of FS_STAGE2_CHUNK runs; resources are estimates (no input files are staged)
 FS_STAGE2_CHUNK=5
-FS_RAM_STAGE2=4000MB
+# measured 2026-12-29: 3-run chunk hit the 4000MB cap (MaxRSS 3.9997 GB, OOM on all 5-run chunks); memory scales with runs per chunk, ~1.3 GB/run + base
+FS_RAM_STAGE2=10000MB
 FS_DISK_STAGE2=5GB
 FS_TIME_STAGE2=6h
 FS_CONC=100                                      # max simultaneous Slurm array tasks (D4 fallback)
