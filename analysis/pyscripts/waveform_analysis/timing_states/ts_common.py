@@ -131,6 +131,9 @@ def nearest_next(t, evk, ev_a, ta):
     t = np.asarray(t, dtype=np.float64)
     evk = np.asarray(evk, dtype=np.int64)
     K = ev_a.astype(np.float64) * KEY + ta
+    if not K.size:                                    # no A edges: nothing matches (okp = okn = False below)
+        nan = np.full(t.shape, np.nan)
+        return nan, nan.copy(), np.ones(t.shape, bool)
     i = np.searchsorted(K, evk * KEY + t)
     ip, inx = i - 1, i
     okp = (ip >= 0) & (ev_a[np.clip(ip, 0, len(K) - 1)] == evk)
@@ -523,6 +526,8 @@ def build_clusters(run, log=print):
     try:
         for s in splits:
             evs = np.flatnonzero(ev_split == s)
+            if not evs.size:                              # a split without passed events: no clusters
+                continue
             lo, hi = np.searchsorted(h_ev, [evs[0], evs[-1] + 1])
             hs = {q: v[lo:hi] for q, v in h.items()}
             res, _ = BM.cluster_events(hs, cl1, geo, E_CL_MIN, BM.MIN_CENTER_E)
@@ -571,8 +576,8 @@ def build_clusters(run, log=print):
         if not ii.size:
             continue
         rf_ev = rf["ev_num"]
-        rk = np.minimum(np.searchsorted(rf_ev, ev_number[ev[ii]]), len(rf_ev) - 1)
-        jn = rf_ev[rk] == ev_number[ev[ii]]
+        rk = np.minimum(np.searchsorted(rf_ev, ev_number[ev[ii]]), max(len(rf_ev) - 1, 0))
+        jn = (rf_ev[rk] == ev_number[ev[ii]]) if len(rf_ev) else np.zeros(ii.size, bool)     # empty RF dump: no join
         evA, tA = rf_edges(rf, 0)
         nr, nx, _ = nearest_next(ct["t_seed"][ii], rk, evA, tA)
         nrc, _, _ = nearest_next(ct["t_seed_c"][ii], rk, evA, tA)

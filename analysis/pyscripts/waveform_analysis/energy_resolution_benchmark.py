@@ -39,6 +39,7 @@ for _v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "VECLIB
 
 import ast
 import csv
+import functools
 import hashlib
 import itertools
 import json
@@ -46,7 +47,9 @@ import math
 import multiprocessing as mp
 import re
 import sys
+import threading
 import time
+import traceback
 import warnings
 from collections import Counter
 from pathlib import Path
@@ -137,6 +140,10 @@ THR_DUMP = False                       # P16: write thr_clusters.npz: the contro
 BELOW_THR = "auto"                     # P16 (KTeV-style): "auto" (default) = BELOW_THR_BY_RT of the run type, "" = off, else a directory of below-threshold tables <run type>.npz, or the cross-fitted
                                        # pair <run type>_even.npz / _odd.npz (built on the even / odd split ordinals, improvement/tools/p16_table.py --half; a split uses the other half's table, preferred when present); each PbWO4 window module of a cluster without any stored hit in the event gets a virtual member with the table's expected energy, before gains, position correction and shape factor (all refitted); "" = off, a run type without a table is unchanged
 PHASE_STUDY = False                    # P10: write phase_clusters.npz: the control-gate pool clusters (E / E', top-3 member fractions and onset phases)
+PC_SPARSE_SKIP = False                 # farm_scan: a position-correction fit without a populated map bin gives R = 1 (uncorrected energies, [WARN], the map carries "skipped")
+                                       # instead of the fatal "no populated map bin"; default off = the exit as before
+CALIB_SKIPS = []                       # report (parent): (what, in_sample, key) per skipped position correction ("poscorr", map key) or failed gain solve ("gains", run); union over the ring and control solves
+POOL_POLL_S = 1.0                      # report pool: seconds between checks that no worker process died
 SECONDARY_DUMP = False                 # write secondaries.npz: extra pulses of the legacy pool clusters' member modules
 EXOTIC_HOOK = ""                       # P9 exotic events (report side, opt-in; pileup_analysis/exotic_events/exotic_p9_calibration_impact.py): "" = off (every path unchanged), else an npz of
                                        # splits [n, 2] (run, split): the report (and --calib moller) runs on these splits only; veto [n, 3] (run, EVIO event number, seed module index): such clusters are dropped on
@@ -1833,6 +1840,10 @@ def peak_r(r, kind, tref, kS):
     return mu / tref, sig / tref
 
 
+class PCSparse(Exception):
+    """fit_map with PC_SPARSE_SKIP: no map bin has enough training clusters."""
+
+
 def fit_map(u, v, r, kind, tref, kS):
     """Bilinear map: per bin the peak of r (bins with >= PC_MIN_N events), the others the mean of their filled neighbours,
     normalised to an event-weighted mean of 1.  Returns (R, n, filled)."""
@@ -1847,6 +1858,8 @@ def fit_map(u, v, r, kind, tref, kS):
             if math.isfinite(mu) and math.isfinite(sig):
                 R[i, j] = mu
     if not np.isfinite(R).any():
+        if PC_SPARSE_SKIP:
+            raise PCSparse("no populated map bin")
         sys.exit("[ERROR] position correction: no populated map bin")
     filled = ~np.isfinite(R)
     while np.isnan(R).any():
@@ -1920,7 +1933,12 @@ def fit_pc(pool, e, geo, rt, kE, kS):
     sref = s
     if "reg" in pool and not TRAIN_PC_REGIONS:      # P7 (pool has reg only when TRAIN_REGIONS was set where it was built): the map, the own polynomials and the shape factor stay on the pool clusters
         m, sref = m & (pool["reg"] <= 2), s[pool["reg"] <= 2]
-    R, n, filled = fit_map(u[m], v[m], r[m], PC_FIT[rt], float(np.mean(ep[np.unique(sref)])), kS)
+    try:
+        R, n, filled = fit_map(u[m], v[m], r[m], PC_FIT[rt], float(np.mean(ep[np.unique(sref)])), kS)
+    except PCSparse as exc:          # PC_SPARSE_SKIP: no correction (R = 1, as PC_SETTING "none"), flagged for the caller
+        print(f"[WARN] position correction skipped: {exc} ({int(m.sum())} training clusters)", flush=True)
+        return dict(R=np.ones((PC_BINS, PC_BINS)), n=np.zeros((PC_BINS, PC_BINS), int), filled=np.ones((PC_BINS, PC_BINS), bool), own={},
+                    n_train=int(m.sum()), skipped=True)
     own = {}
     if PC_SETTING[rt][0] == "hybrid":
         for mod, idx in groups(s[m]).items():
@@ -2222,7 +2240,7 @@ def _gains_job(a):
         g = (solve_gains_seed if GAIN_MODE == "seed" else solve_gains)(pool, geo, mass, kE, kS)
     if g is None:                  # no module with an elastic window (too few clusters): gains 1
         print(f"[WARN] gain solve failed ({pool['e'].size} pool clusters), gains 1", flush=True)
-        g = dict(g=np.ones(geo["x"].size), ecal=pool["e"], rows=[], g0=1.0, iterations=0, converged=False, n_free=0)
+        g = dict(g=np.ones(geo["x"].size), ecal=pool["e"], rows=[], g0=1.0, iterations=0, converged=False, n_free=0, failed=True)
     return g
 
 
@@ -2344,6 +2362,8 @@ def corrections(workers, rt, res, out_root, out, write=True):
             write_extra({c: maps[c] for c in combos}, out)
         else:                            # no stale factor for a run type that borrows this report's
             (out / "poscorr_extra.tsv").unlink(missing_ok=True)
+    CALIB_SKIPS.extend([("gains", write, r) for (m, n, r), g in sol.items() if (m, n) in combos and g.get("failed")]
+                       + [("poscorr", write, c) for c, pc in maps.items() if pc.get("skipped")])
     for (m, n), pc in maps.items():
         if write:
             print(f"[poscorr] {rt} moller {m} nonlinear {n}{' (borrowed)' if borrowed else ''}: {pc['n_train']} training clusters, "
@@ -2367,6 +2387,49 @@ def calibrate(workers, rt, firsts, out_root, out, write=True):
     finally:
         TRAIN_REGIONS = saved
     return ctrl | {"ring": ring, "ring_regions": tuple(saved)}
+
+
+class WorkerError(RuntimeError):
+    """A report pool task failed in its worker (any exception or sys.exit), or a worker process died."""
+
+
+def _task(fn, a):
+    """fn(a) in a pool worker; a SystemExit there would end the worker silently and leave Pool.map waiting forever: re-raised as WorkerError."""
+    try:
+        return fn(a)
+    except BaseException as exc:
+        raise WorkerError(f"{fn.__name__}: {type(exc).__name__}: {exc}\n--- worker traceback ---\n{traceback.format_exc()}") from None
+
+
+class Workers:
+    """The report's process pool: map as Pool.map (same chunks, same order), but a failed task raises WorkerError in the parent at once
+    and a worker that dies (signal, out-of-memory kill) raises WorkerError within POOL_POLL_S instead of a hang; leaving the with block
+    terminates the pool."""
+
+    def __init__(self, nproc):
+        self.pool = mp.get_context("fork").Pool(nproc)
+        self.pids = {p.pid for p in self.pool._pool}
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc):
+        # a worker killed while idle can hold the task-queue lock, and terminate() then blocks on it forever: bounded to 10 s (the daemon
+        # workers left over are ended by multiprocessing at interpreter exit)
+        t = threading.Thread(target=self.pool.terminate, daemon=True)
+        t.start()
+        t.join(10)
+        if not t.is_alive():
+            self.pool.join()
+
+    def map(self, fn, items, chunksize=None):
+        r = self.pool.map_async(functools.partial(_task, fn), items, chunksize)
+        while True:
+            try:
+                return r.get(POOL_POLL_S)
+            except mp.TimeoutError:
+                if {p.pid for p in self.pool._pool} != self.pids or any(p.exitcode is not None for p in self.pool._pool):
+                    raise WorkerError(f"{fn.__name__}: a report worker process died (killed by a signal or out of memory?)") from None
 
 
 def per_run(corr, run):
@@ -2995,7 +3058,7 @@ def report(scan_dir, gates, out_root=OUT_ROOT):
     out = Path(out_root) / rt
     out.mkdir(parents=True, exist_ok=True)
     paths = ["legacy"] + [f"g{g:g}" for g in gates]
-    with mp.get_context("fork").Pool(NPROC) as workers:
+    with Workers(NPROC) as workers:
         first = workers.map(split_job, [(fn, s, (), None) for fn, s in jobs], chunksize=1)
         corr = calibrate(workers, rt, first, Path(out_root), out)
         oos = [None] * len(jobs)

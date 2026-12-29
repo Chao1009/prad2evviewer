@@ -163,18 +163,36 @@ def bm_merge(parts, out_final: Path, tmp: Path) -> None:
     os.replace(part, out_final)
 
 
+def calib_flags(skips) -> dict:
+    """Manifest flags from BM.CALIB_SKIPS: poscorr / gains = ok | skipped / unity (the in-sample calibration) | skipped_oos / unity_oos (only an
+    out-of-sample half)."""
+    out = {}
+    for what, bad in (("poscorr", "skipped"), ("gains", "unity")):
+        ins = {w for k, w, _ in skips if k == what}
+        out[what] = bad if True in ins else f"{bad}_oos" if ins else "ok"
+    return out
+
+
 def bm_report(bm_dir: Path, report_root: Path, bm_rt: str, procs: int, log) -> bool:
-    """BM.report at the control gate (gates = [] -> CONTROL_GATE[rt], as the CLI) with THR_DUMP; False (logged) if it fails on sparse data."""
+    """BM.report at the control gate (gates = [] -> CONTROL_GATE[rt], as the CLI) with THR_DUMP and PC_SPARSE_SKIP; False (logged) if it fails
+    on sparse data.  A failed pool task or a dead worker (BM.WorkerError) is not sparse data: it propagates (the job fails at once).  The
+    calibration flags (calib_flags) go to <report>/calib_flags.json."""
     to_wa_paths()
     import energy_resolution_benchmark as BM
     BM.THR_DUMP = True
+    BM.PC_SPARSE_SKIP = True                             # too few e-p clusters for a position-correction map: uncorrected, flagged
     BM.NPROC = max(1, procs)
+    BM.CALIB_SKIPS.clear()
     try:
         BM.report(str(bm_dir), [], report_root)
-        return True
+    except BM.WorkerError:
+        raise
     except (Exception, SystemExit) as e:                 # sparse e-p data of an empty target: the reducers label the rows
         log(f"[warn] BM.report failed for {bm_rt}: {type(e).__name__}: {e}")
         return False
+    flags = calib_flags(BM.CALIB_SKIPS)
+    fs_io._atomic_bytes(report_root / bm_rt / "calib_flags.json", json.dumps(flags, sort_keys=True).encode())
+    return True
 
 
 def merge_events(ev_rows, wall: dict, extra_total: dict) -> list[dict]:
@@ -298,7 +316,8 @@ def main(argv=None) -> int:
         per_split("bm_split", lambda s: bm_part(s).exists(),
                   lambda s, f: run_child("bm", a.run, bm_rt, bm_part(s), [f], tmp, logs / f"bm_{s:05d}.log"))
         if failed:
-            log(f"[reduce_run] FAILED splits {failed}: no manifest")
+            log(f"[reduce_run] FAILED splits {failed}: no manifest (a BM split scan that dies without an error in its log, "
+                f"logs/bm_<split>.log, was most likely killed for memory: sacct State OUT_OF_MEMORY / MaxRSS near the -ram limit)")
             return 1
         bm_merge([bm_part(s) for s in splits], bm_npz, tmp)
         for s in splits:
@@ -358,7 +377,11 @@ def main(argv=None) -> int:
     fs_io.save_npz(work / "candidates.npz", hdr, **pu["candidates"])
     names = ["pileup_mod.npz", "energy_mod.npz", "energy_run.tsv", "time_mod.npz", "time_run.tsv", "events.tsv"]
     files = {n: dict(size=(out / n).stat().st_size, sha1=sha1_full(out / n)) for n in names}
-    fs_io._atomic_bytes(out / "manifest.json", json.dumps(dict(header=hdr, files=files), indent=1, sort_keys=True).encode())
+    try:                                                            # calibration flags of the report (absent: report failed or older than the flags)
+        flags = json.loads((report_dir / "calib_flags.json").read_text()) if done.exists() else {"report": "failed"}
+    except (OSError, ValueError):
+        flags = {"report": "unknown"}
+    fs_io._atomic_bytes(out / "manifest.json", json.dumps(dict(header=hdr, files=files, calib=flags), indent=1, sort_keys=True).encode())
     wall = {k: round(sum(v.values()), 1) for k, v in timing.items()}
     log(f"[reduce_run] {a.rt} run {a.run}: {len(splits)} splits complete, {sum(f['size'] for f in files.values()) / 1e6:.2f} MB in {out}; "
         f"wall s by step (sum over splits) {wall}")

@@ -148,6 +148,27 @@ swif-level failures (input staging, launch) leave no job log: read them with `sw
 `/farm_out/$USER` cannot be created by the user (mkdir: Permission denied), hence the /dev/null default; set `FS_SWIF_LOG=""` in farm_config.sh to use swif's
 `/farm_out/$USER/swif/<workflow>/` default once scicomp has created the directory.
 
+### Resubmit failed runs only (new workflow, succeeded jobs untouched)
+
+`--suffix` is appended to the workflow name (`farm_scan_<rt>_<FS_TAG><suffix>`), the job names and the generated script
+(`submit/generated/<FS_TAG>/swif2_<rt>_<FS_TAG><suffix>.sh`); `FS_TAG` stays, so the outputs go to the same `out/<rt>/run_<run>/` and the finished
+steps of the failed run in `work/` are reused (a run whose report never finished reruns it). Succeeded runs have a manifest and are not in `--runs`.
+First pull the commit with the fix into the ifarm clone the jobs run from (`git pull`; jobs run the code of that clone). Then, in `farm_scan/`, with the venv active:
+
+```bash
+# pass 1, 2026-12-28: the two failed full-target runs (empty_3p49 failures on hold, CHANGES_20261225.md)
+python3 submit/make_workflow.py --rt 3p49GeV_H2 --runs 24918 --suffix _fix1228 --dry-run   # check: one add-job, workflow farm_scan_3p49GeV_H2_pass1_20261219_fix1228
+python3 submit/make_workflow.py --rt 3p49GeV_H2 --runs 24918 --suffix _fix1228             # writes and submits it
+python3 submit/make_workflow.py --rt 2p24GeV_H2 --runs 25285 --suffix _fix1228
+swif2 status -workflow farm_scan_3p49GeV_H2_pass1_20261219_fix1228
+swif2 status -workflow farm_scan_2p24GeV_H2_pass1_20261219_fix1228
+bash submit/missing.sh 3p49GeV_H2; bash submit/missing.sh 2p24GeV_H2       # once both are done: no run left (apart from other open failures)
+```
+
+Do not also `resubmit.sh retry` these jobs in the original workflow (it would run the same run twice). The job log is appended to the same
+`work/logs/fs_<rt>_<run>.log`. A run whose position correction was skipped finishes with `[WARN] position correction skipped` in its log and
+`"calib": {"poscorr": "skipped", ...}` in `manifest.json`.
+
 ## 6. Stage 2: run-type energy report (farm, untested)
 
 After stage 1 of a run type is complete (`missing.sh` empty), one job per chunk of 5 runs re-runs the energy report over all runs:
@@ -228,6 +249,8 @@ bash submit/jcache_fallback.sh submit 2p24GeV_H2                    # Slurm arra
 | `merge.py` refuses: git hash differs | jobs ran from different commits | rerun the odd runs from the pass commit (finished scans are reused; only reductions rerun) |
 | every job `SITE_LAUNCH_FAIL`, details `sbatch: error: lua: --output and --error, if specified, must begin with /farm_out/ or be /dev/null.` | the add-job lines passed `-stdout/-stderr` under /volatile (fixed 2026-12-26: now /dev/null) | regenerate with the fixed `make_workflow.py`; cancel the failed workflow and resubmit (below) |
 | swif2 rejects an option | option names unverified | `swif2 add-job -help`, edit `stage1_script` in `submit/make_workflow.py` |
+| job TIMEOUT at low CPU, last log line `[ERROR] ...` (e.g. `position correction: no populated map bin`) | an error in a report pool worker left the pool waiting (fixed 2026-12-28: the job now exits 1 at once) | pull the fix, resubmit the run (step 5, failed runs only) |
+| `[reduce_run] FAILED splits [('bm_split', ...)]: no manifest`, nothing in `logs/bm_<split>.log` | the BM split scans were killed for memory (sacct State `OUT_OF_MEMORY`) | as the next row |
 | job killed for memory or time | limits too low | raise `FS_MB_PR_WORKER` / `FS_MB_BM_WORKER` / `FS_MB_REDUCE` / `FS_MB_HEADROOM` (RAM = `fs_ram_mb`) or `FS_TIME_<rt>` in `farm_config.sh` (or lower `FS_CORES`), `resubmit.sh retry` |
 | smoke test FAIL on float items only | different numpy/scipy build | check `env/requirements.txt` versions in the venv; a platform-mode FAIL line names its tier (`[platform:exact]` = a real difference) |
 | /volatile quota | about 0.8 GB per run in `work/` | the hit-level `work/` files may be removed after the outputs are fetched and checked |
