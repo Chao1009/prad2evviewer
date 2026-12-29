@@ -1,10 +1,10 @@
 # source: PRad2_overview_024000_025100_3.5GeV_combined.xls, rcdb_runs_prad2_20261117.tsv
 # date: 20261219
-# rule: type A, plain H2 (overview 'type' == 'type A (H2)' and RCDB target == 'H2'), run_length >= 10 min, not 24937; runs <= 24512 tagged old_window
+# rule: type A, plain H2 (overview 'type' == 'type A (H2)' and RCDB target == 'H2'), run_length >= 10 min, not 24937; runs <= 24512 tagged old_window; runs with RCDB run_config prad_v2_scint (GEM-only data) tagged gem_only
 # rt: 3p49GeV_H2
 # sha256: 00f9b1f6c4f801675f753e3a13148835b20b63f8663002422df2da0f47ed574d  PRad2_overview_024000_025100_3.5GeV_combined.xls
 # sha256: 5bc0230c18233d1c3866624df4acff6bb503ec52bbb4b5abfeee30af8036ff32  rcdb_runs_prad2_20261117.tsv
-# note: no user good-run list exists for 3.49 GeV (plan Q1); for the user's check
+# note: no user good-run list exists for 3.49 GeV (plan Q1); for the user's check; gem_only = RCDB run_config prad_v2_scint (GEM-only runs, dropped 2026-12-28)
 # n_runs: 112
 24381	old_window
 24382	old_window
@@ -62,13 +62,13 @@
 24759
 24762
 24771
-24798
-24799
-24801
-24805
-24806
-24807
-24812
+24798	gem_only
+24799	gem_only
+24801	gem_only
+24805	gem_only
+24806	gem_only
+24807	gem_only
+24812	gem_only
 24817
 24818
 24819

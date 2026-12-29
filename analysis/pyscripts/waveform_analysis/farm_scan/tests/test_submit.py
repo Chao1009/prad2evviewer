@@ -36,6 +36,10 @@ def test_runlist_counts():
 def test_skip_tags():
     assert len(mw.read_runlist(FS / "runlists/h2_3p49.txt", ["old_window"])) == 89
     assert all(r > 24512 for r in mw.read_runlist(FS / "runlists/h2_3p49.txt", ["old_window"]))
+    gem = [24798, 24799, 24801, 24805, 24806, 24807, 24812]
+    both = mw.read_runlist(FS / "runlists/h2_3p49.txt", ["old_window", "gem_only"])
+    assert len(both) == 82 and not set(gem) & set(both) and set(gem) <= set(mw.read_runlist(FS / "runlists/h2_3p49.txt", ["old_window"]))
+    assert CFG["FS_SKIP_TAGS"].split() == ["old_window", "gem_only"]
 
 
 @pytest.mark.skipif(not (shutil.which("soffice") and mr.DATA.exists()), reason="needs soffice and the xls files")

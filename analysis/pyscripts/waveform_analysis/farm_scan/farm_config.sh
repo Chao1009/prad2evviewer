@@ -29,7 +29,7 @@ FS_NS=10                                         # splits per run, evenly spaced
 FS_MSS_ROOT="/mss/clas12/rg-o/data"              # run directories prad_0<run>/ below it
 FS_CACHE_ROOT="/cache/clas12/rg-o/data"          # D4 fallback: usual /mss -> /cache mapping (unverified)
 FS_RUN_TYPES="0p73GeV_H2 2p24GeV_H2 3p49GeV_H2 empty_0p73 empty_2p24 empty_3p49"
-FS_SKIP_TAGS="old_window"                        # run-list tags not submitted (second column of the list files)
+FS_SKIP_TAGS="old_window gem_only"              # run-list tags not submitted (second column of the list files)
 
 FS_RUNLIST_0p73GeV_H2="$FS_DIR/runlists/good_runs_0p73GeV_H2_20261219.txt"
 FS_RUNLIST_2p24GeV_H2="$FS_DIR/runlists/good_runs_2p24GeV_H2_20261219.txt"

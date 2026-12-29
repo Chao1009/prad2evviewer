@@ -29,9 +29,10 @@ XLS_073 = "Good_run_lists_728MeV_combined.xls"
 XLS_349 = "PRad2_overview_024000_025100_3.5GeV_combined.xls"
 EXCLUDED = {24937}
 OLD_WINDOW_MAX = 24512            # runs <= this are the old 3.49 GeV window (BM run type 3p49GeV_H2_old)
+GEM_ONLY_CONFIG = "prad_v2_scint"
 MIN_MINUTES = 10.0
 RULE_349 = ("type A, plain H2 (overview 'type' == 'type A (H2)' and RCDB target == 'H2'), run_length >= 10 min, not 24937; "
-            "runs <= 24512 tagged old_window")
+            "runs <= 24512 tagged old_window; runs with RCDB run_config prad_v2_scint (GEM-only data) tagged gem_only")
 RULE_349_EMPTY = ("type B empty hydrogen cell (overview 'type' == 'type B (Empty Cell)' and RCDB target == 'Empty Cell'; "
                   "'Empty Cell & Chamber' (type C), plain 'type B' and the beam-off entry are not used), run_length >= 10 min, "
                   "not 24937; runs <= 24512 tagged old_window")
@@ -94,8 +95,18 @@ def rcdb_target() -> dict[int, str]:
     return out
 
 
+def rcdb_gem_only() -> set[int]:
+    """Runs whose RCDB run_config is prad_v2_scint (GEM-only runs: scint trigger, 0 kept calorimeter channels)."""
+    out = set()
+    for line in RCDB.read_text().splitlines()[1:]:
+        f = line.split("\t")
+        if len(f) > 9 and f[0].isdigit() and f[9].strip() == GEM_ONLY_CONFIG:
+            out.add(int(f[0]))
+    return out
+
+
 def select_349(rows: list[dict], target: dict[int, str], typ: str, tgt: str) -> list[tuple[int, str]]:
-    sel = []
+    sel, gem_only = [], rcdb_gem_only()
     for r in rows:
         run = int(r["run"])
         try:
@@ -104,7 +115,7 @@ def select_349(rows: list[dict], target: dict[int, str], typ: str, tgt: str) -> 
             continue
         if run in EXCLUDED or r["type"] != typ or target.get(run) != tgt or length < MIN_MINUTES:
             continue
-        sel.append((run, "old_window" if run <= OLD_WINDOW_MAX else ""))
+        sel.append((run, "gem_only" if run in gem_only else "old_window" if run <= OLD_WINDOW_MAX else ""))
     return sorted(sel)
 
 
@@ -151,7 +162,7 @@ def main(argv=None) -> int:
                    [], a.date)
         rows, tgt = overview_349(x349), rcdb_target()
         write_list(o / "h2_3p49.txt", "3p49GeV_H2", [s349, RCDB], RULE_349, select_349(rows, tgt, "type A (H2)", "H2"), a.date,
-                   "no user good-run list exists for 3.49 GeV (plan Q1); for the user's check")
+                   "no user good-run list exists for 3.49 GeV (plan Q1); for the user's check; gem_only = RCDB run_config prad_v2_scint (GEM-only runs, dropped 2026-12-28)")
         write_list(o / "empty_3p49.txt", "empty_3p49", [s349, RCDB], RULE_349_EMPTY,
                    select_349(rows, tgt, "type B (Empty Cell)", "Empty Cell"), a.date,
                    "no user list exists for 3.49 GeV; same rule as h2_3p49.txt with the empty hydrogen cell")

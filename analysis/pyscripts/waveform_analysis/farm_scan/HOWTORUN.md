@@ -118,6 +118,8 @@ python3 submit/make_workflow.py --rt 2p24GeV_H2 --dry-run          # farm: lists
 python3 submit/make_workflow.py --rt 2p24GeV_H2 --runs 25257 --listing-file <file of evio names> --out-dir /tmp/gen --dry-run   # tested on the Mac
 ```
 
+Runs whose run-list tag is in `FS_SKIP_TAGS` (`farm_config.sh`: `old_window`, `gem_only`) are not submitted; the note on stderr lists them, `--skip-tags ''` includes them.
+
 It prints `swif2_2p24GeV_H2_<tag>.sh` and writes `jobs_2p24GeV_H2_<tag>.tsv` (run, splits available, chosen splits, /mss paths) under
 `submit/generated/<tag>/`. Check: one `swif2 add-job` line per run of the list, ten `-input` pairs per line (fewer only for runs with
 fewer splits), the account and partition you set, `-stdout /dev/null -stderr /dev/null` (FS_SWIF_LOG; the farm filter rejects other non-/farm_out paths); job output goes to `<FS_VOLATILE>/<tag>/work/logs/`.
