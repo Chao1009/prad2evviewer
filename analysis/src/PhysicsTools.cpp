@@ -401,7 +401,7 @@ bool PhysicsTools::cut_dead_region(double x, double y,
 {
     if (!std::isfinite(x) || !std::isfinite(y)) return true;
 
-    if (!InHyCalRing(x, y, 2.3, 16.)) return true;
+    if (!InHyCalRing(x, y, 2.0, 16.)) return true;
 
     for (const auto &name : run_config.hycal_dead_modules) {
         const auto *mod = hycal.module_by_name(name);
