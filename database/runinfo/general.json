@@ -358,7 +358,7 @@
     "// Per-run HyCal dead modules list. Independent lookup, no chaining": "",
     "// the definate time of W1141 dead is not known, run 24850 is an estimate": "",
     "hycal_dead_modules": [
-        {"from_run": 0,     "dead_modules": ["W1019", "W1020", "W1124", "W691"]},
+        {"from_run": 0,     "dead_modules": ["W1019", "W1020", "W1024", "W1124", "W691"]},
         {"from_run": 24670, "dead_modules": ["W1019", "W1020", "W1124", "W1141", "W691"]},
         {"from_run": 24810, "dead_modules": ["W1019", "W1020", "W1124", "W1141"]},
         {"from_run": 24880, "dead_modules": ["W1019", "W1020", "W1124", "W1141"]},
