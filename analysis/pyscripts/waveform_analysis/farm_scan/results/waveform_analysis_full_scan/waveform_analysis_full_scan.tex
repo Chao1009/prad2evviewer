@@ -1,0 +1,213 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{siunitx}
+\usepackage[hidelinks]{hyperref}
+\usepackage{caption}
+\captionsetup{font=small,labelfont=bf}
+\graphicspath{{figures/}}
+\sisetup{separate-uncertainty=true,range-phrase=--,range-units=single}
+\newcommand{\sE}{\sigma_E/E}
+\newcommand{\pct}{\,\%}
+\newcommand{\ep}{$e$-$p$}
+
+\title{Waveform analysis of HyCal PbWO$_4$ at 0.73, 2.24 and 3.49\,GeV:\\farm scan pass 1, full-scan report}
+\author{J.~Zhou}
+\date{28 December 2026}
+
+\begin{document}
+\maketitle
+
+\section*{Summary}
+
+Pass 1 of the farm scan processes every run on the good-run lists of the three H$_2$ beam energies with the v3 waveform chain, one job per run, on a stride sample of 10 evio files per run. This report compares the three energies on the per-run job products: the central \ep{} energy resolution, the cluster time resolution, the exotic-waveform fraction and the pile-up fractions, all for PbWO$_4$ modules only. Table~\ref{tab:headline} collects the headline numbers; Section~\ref{sec:money} names the figures that would carry a publication and what still stands in their way.
+
+Three results hold across the data set. The \ep{} energy resolution and the \ep{} time resolution are constant run to run within the per-run ranges of Sections~\ref{sec:energy} and \ref{sec:timing} ($\chi^2/\mathrm{ndf}$ 1.4 to 4.6), and they agree with the local reference runs within the ring-calibration offset (energy) and within 0.3\,ps (time, $2.4\sigma$ at \SI{3.49}{GeV}). The all-hits time resolution and the pile-up fractions are not stable: they step between run periods and, at \SI{3.49}{GeV}, drift with beam current. The exotic fraction is below \SI{0.1}{\percent} of kept channels at all three energies, with a run-to-run scatter 12 to 35 times the binomial error.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Headline numbers of farm pass 1, PbWO$_4$ only. Central $\sE$ and times are weighted constant fits over the normal runs (SE scaled by $\sqrt{\chi^2/\mathrm{ndf}}$ where that exceeds one); merged rates carry 68\pct{} Wilson intervals; run-to-run rates are unweighted means with the SE of the run values. Sources: \texttt{stability\_fits\_20261228.tsv}, \texttt{farm\_scan\_<rt>\_*\_20261228.tsv} and the per-energy summaries of 2026-12-28.}
+\label{tab:headline}
+\resizebox{\textwidth}{!}{\begin{tabular}{lccc}
+\toprule
+ & 0.73\,GeV & 2.24\,GeV & 3.49\,GeV \\
+\midrule
+runs with HyCal data / normal / with \ep{} & 23 / 21 / 22 & 55 / 52 / 55 & 81 / 76 / 81$^{a}$ \\
+\addlinespace
+central \ep{} $\sE$, normal-run fit (\%) & $3.1741 \pm 0.0051$ & $1.7674 \pm 0.0011$ & $1.4807 \pm 0.0011$ \\
+\quad $\chi^2/\mathrm{ndf}$ & 28.9/20 & 74.8/51 & 155/75 \\
+central \ep{} $\sE$, mean over splits (\%) & $3.176 \pm 0.005$ & $1.7654 \pm 0.0012$ & $1.4790 \pm 0.0009$ \\
+local Table 21, v3 (\%) & $3.160 \pm 0.018$ & $1.746 \pm 0.004$ & $1.470 \pm 0.007$ \\
+per-module $\sE$ median (\%) & $3.071 \pm 0.027$ & $1.803 \pm 0.005$ & $1.556 \pm 0.010$ \\
+per-module $\sE$, $N$-weighted mean (\%) & 4.78 & 1.765 & 1.494 \\
+\addlinespace
+\ep{} time $\sigma_\mathrm{core}$ (ps) & $128.99 \pm 0.14$ & $84.03 \pm 0.03$ & $75.51 \pm 0.03$ \\
+all-hits time $\sigma_\mathrm{core}$ per run (ps) & 131.3 to 146.5 (4 groups) & $96.85 \pm 0.04$ & 80.6 to 84.2 (4 periods) \\
+\addlinespace
+exotic $f_\mathrm{any}$, merged (\%) & 0.0744 [0.0742, 0.0746] & 0.0919 [0.0918, 0.0920] & 0.0813 [0.0813, 0.0814] \\
+exotic $f_\mathrm{any}$, run-to-run (\%) & $0.0746 \pm 0.0022$ & $0.0920 \pm 0.0011$ & $0.0816 \pm 0.0022$ \\
+\quad $\chi^2/\mathrm{ndf}$ vs binomial & 3882/20 & 6821/51 & 117222/75 \\
+PR-cut pile-up, merged (\%) & 0.2589 [0.2586, 0.2592] & 0.0715 [0.0714, 0.0716] & 0.0295 [0.0295, 0.0295] \\
+PR-cut pile-up, run-to-run (\%) & $0.2581 \pm 0.0020$ & $0.0715 \pm 0.0005$ & $0.0295 \pm 0.0005$ \\
+$k \ge 2$ pulses, merged (\%) & 1.9152 [1.9144, 1.9160] & 2.8491 [2.8486, 2.8495] & 3.0991 [3.0988, 3.0995] \\
+$k \ge 2$ pulses, run-to-run (\%) & $1.909 \pm 0.019$ & $2.850 \pm 0.008$ & $3.099 \pm 0.035$ \\
+hottest module, $f_\mathrm{any}$ (\%) & W335: 20.11 [19.91, 20.32] & W613: 4.95 [4.89, 5.01] & W613: 10.26 [10.15, 10.36] \\
+\bottomrule
+\end{tabular}}
+\par\smallskip{\footnotesize $^{a}$ 88 delivered, 7 GEM-only runs dropped (Section~\ref{sec:scope}); 30 runs 24671 to 24771 processed 3\,MeV below the RCDB beam energy, which shifts $\mu_{ep}$ and $E'$ only (Section~\ref{sec:open}).\par}
+\end{table}
+
+\section{Scope and data set}
+\label{sec:scope}
+
+\paragraph{Runs.} The good-run lists hold 23 runs at \SI{0.73}{GeV}, 56 at \SI{2.24}{GeV} and 89 production runs at \SI{3.49}{GeV} (23 further entries of the \SI{3.49}{GeV} list are tagged \texttt{old\_window} and are not processed). Pass 1 delivered 23, 55 and 88 of them; run 25285 (\SI{2.24}{GeV}) and run 24918 (\SI{3.49}{GeV}) failed and are being rerun. Seven of the 88 runs at \SI{3.49}{GeV} (24798, 24799, 24801, 24805, 24806, 24807, 24812) are GEM-only runs (RCDB run configuration \texttt{prad\_v2\_scint}) with zero kept HyCal channels in every split; they are excluded from every fit and table and are now tagged \texttt{gem\_only} in the run list. The \SI{3.49}{GeV} sample of this report is therefore 81 runs, plus 24918 once its rerun lands. Within each energy a few further runs are flagged and left out of the run-to-run fits: at \SI{0.73}{GeV} 24597 (very short, no \ep{} events) and 24645 (hot channels); at \SI{2.24}{GeV} 25319 (short), 25332 and 25357 (hot channels); at \SI{3.49}{GeV} 24689, 24838, 24856 (time outliers), 24730 (hot channels) and 24920 (one failed split). The normal-run counts in Table~\ref{tab:headline} follow from these exclusions.
+
+\paragraph{What pass 1 computes.} Stage 1 runs one swif2 job per run on the ifarm. Each job reads ten evenly spaced splits of the run from tape (about 1.5 million events, matching the statistics of the local Table 21 samples), runs the exotic scan, the RF dump and the energy scan per split, and the control-v3 energy report over the run alone, and writes small per-run reductions without plots. The local stages on the Mac then merge the per-module histograms and per-run tables over runs (\texttt{merge.py}) and fit a Crystal Ball per module, taking the in-job out-of-sample resolution per run as the Table 21 quantity (\texttt{fit\_energy.py}). \texttt{fit\_time.py} fits the core of the seed-time minus RF distribution per module and per run for the \ep{} sample and for all hits. \texttt{rates.py} counts the exclusive exotic types $f_1$ to $f_5$, the channels with $k \ge 2$ fitted pulses and the PR-cut pile-up per run, module and energy slice, with 68\pct{} Wilson intervals. \texttt{plots.py} and \texttt{scan\_summary.py} draw the per-energy pages. The watch-list modules W335, W613, W307, W457 and W398 are separate rows in every merged table and nothing is masked. At \SI{3.49}{GeV} the per-module energy table sums the 78 runs on the majority $E'$ axis (\SI{3479.6}{MeV}); runs 24529, 24531 and 24532 carry $E' = \SI{3482.6}{MeV}$, a different histogram axis, and enter only the run-level tables. The 30 runs 24671 to 24771 carry a 3\,MeV beam-energy caveat that shifts $\mu_{ep}$ and $E'$ only (Section~\ref{sec:open}); they stay in every table and are marked where $E'$ or $\mu_{ep}$ enters.
+
+\paragraph{Pending.} Stage 2, the proper Table 21 row, is still running on the farm: one job per energy runs the energy report over all listed runs in chunks of about five, with the H/M ring calibration that needs at least two runs. The \texttt{--chain v4} variant, which the H$_2$ Table 21 rows quote, applies to the stage-2 rows only and has not been run. Runs 24918 and 25285 are being rerun.
+
+\section{Energy resolution}
+\label{sec:energy}
+
+\paragraph{Central value and scaling.} Figure~\ref{fig:res_vs_e} shows the central \ep{} resolution against $E'$ with the local Table 21 v3 values. The farm values are $3.1741 \pm 0.0051$, $1.7674 \pm 0.0011$ and $1.4807 \pm 0.0011\pct$ (weighted constant fits over the 21, 52 and 76 normal runs, $\chi^2/\mathrm{ndf}$ 28.9/20, 74.8/51 and 155/75, SE scaled by $\sqrt{\chi^2/\mathrm{ndf}}$). The mean over splits, which is what the local Table 21 row quotes, gives $3.176 \pm 0.005$, $1.7654 \pm 0.0012$ and $1.4790 \pm 0.0009\pct$; the differences to Table 21 are $+0.016 \pm 0.019$ ($0.8\sigma$), $+0.020 \pm 0.004$ ($4.4\sigma$) and $+0.009 \pm 0.007\pct$ ($1.3\sigma$). The \SI{2.24}{GeV} excess is the known offset of the single-run job reports, which skip the ring calibration: on identical splits the in-job value exceeds the local one by $+0.029\pct$ at run 25257 and $+0.026\pct$ at run 24911. The farm rows are an upper envelope; stage 2 is the like-for-like comparison.
+
+A two-parameter curve $\sigma^2 = a^2/E' + b^2$ through the \SI{2.24}{} and \SI{3.49}{GeV} points gives $a \approx 2.4\pct\,\sqrt{\mathrm{GeV}}$ and $b \approx 0.72\pct$ and predicts $2.92\pct$ at $E' = \SI{0.727}{GeV}$; the measured $3.18\pct$ lies 9\pct{} above it. This is a two-point check: the two higher points fix the curve exactly, and the \SI{0.73}{GeV} value is a prediction. It says only that the \SI{0.73}{GeV} resolution is worse than a stochastic extrapolation of the two higher energies.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.72\textwidth]{fig_resolution_vs_energy.pdf}
+\caption{Central \ep{} energy resolution versus $E'$: farm pass 1 (weighted constant fit over the normal runs, errors scaled by $\sqrt{\chi^2/\mathrm{ndf}}$) and the local Table 21 v3 values. The dashed curve $\sigma^2 = a^2/E' + b^2$ passes through the two higher-energy farm points. The \SI{3.49}{GeV} point sits at the majority $E'$ of 3479.6\,MeV; 28 of its 76 normal runs (24671 to 24771) carry the 3\,MeV beam-energy caveat of Section~\ref{sec:open}, which shifts $\mu_{ep}$ and $E'$ only. Values: \texttt{figures/scan\_report\_figures\_numbers.tsv}.}
+\label{fig:res_vs_e}
+\end{figure}
+
+\paragraph{Run-to-run stability.} The top row of Figure~\ref{fig:stab} and the per-energy pages (Figures~\ref{fig:stab_pages} and \ref{fig:perrun}) show the per-run values. The scatter is moderate: $\chi^2/\mathrm{ndf}$ 1.4 at \SI{0.73}{GeV}, 1.5 at \SI{2.24}{GeV} and 2.1 at \SI{3.49}{GeV}, with per-run ranges 3.124 to 3.232, 1.751 to 1.794 and 1.452 to 1.506\pct. Outliers beyond $3\sigma$ are single runs (25341 at \SI{2.24}{GeV}; 24735 and 24817 at \SI{3.49}{GeV}). At \SI{3.49}{GeV} the resolution does not move between the four run periods of Section~\ref{sec:timing} (period means $1.470 \pm 0.006$ to $1.481 \pm 0.002\pct$, within $0.011\pct$). Run 24920 split 0 failed (3050 pooled events, out-of-sample resolution 23.7\pct) and pollutes the run-type row of the \SI{3.49}{GeV} table21 TSV ($1.506 \pm 0.027\pct$), which must not be quoted; the per-split mean over the 808 good splits is the value above.
+
+\paragraph{Per-module map.} The per-module maps (Figure~\ref{fig:maps}, top left panels) give 263 to 264 PbWO$_4$ modules with \ep{} fits per energy. The medians are $3.071 \pm 0.027$, $1.803 \pm 0.005$ and $1.556 \pm 0.010\pct$ (bootstrap over modules), with ranges 2.36 to 7.69, 1.61 to 2.58 and 1.29 to 2.42\pct. At \SI{2.24}{} and \SI{3.49}{GeV} the $N$-weighted mean over modules reproduces the pooled central value (1.765 vs 1.765\pct, 1.494 vs 1.479\pct). At \SI{0.73}{GeV} it does not: the $N$-weighted mean is 4.78\pct{} against the pooled 3.18\pct, because the 25 highest-statistics modules sit at $6.6 \pm 0.8\pct$ (range 2.7 to 7.7\pct). The gap is far beyond the per-module statistical errors (0.005 to 0.055\pct) and is unexplained. An angle correction of the per-module histograms is one candidate to test, although the kinematic spread of $E'$ across a module scales with $E'/M$ and should be smaller at \SI{0.73}{GeV} than at the higher energies.
+
+\section{Timing}
+\label{sec:timing}
+
+\paragraph{\ep{} time.} Figure~\ref{fig:time_vs_e} shows the core width of the cluster time for the \ep{} sample and for all hits. The \ep{} values are $128.99 \pm 0.14$, $84.03 \pm 0.03$ and $75.51 \pm 0.03$\,ps (weighted means over the normal runs, SE scaled by $\sqrt{\chi^2/\mathrm{ndf}}$ of 91.2/20, 131/51 and 302/75). The local references of the same quantity are $129.24 \pm 0.24$, $83.92 \pm 0.07$ and $75.27 \pm 0.10$\,ps, so the differences are $-0.25 \pm 0.28$, $+0.11 \pm 0.08$ and $+0.24 \pm 0.10$\,ps. Per-run ranges are 128.0 to 130.5, 83.5 to 84.4 and 75.1 to 77.1\,ps. Per module the \ep{} medians are $128.78 \pm 0.73$, $85.11 \pm 0.34$ and $75.86 \pm 0.58$\,ps over 131 to 136 modules; a few per-module fits fail and give widths up to 760\,ps (1309\,ps for all hits), which the medians ignore.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.72\textwidth]{fig_time_vs_energy.pdf}
+\caption{Cluster time resolution $\sigma_\mathrm{core}$ versus $E'$ for the \ep{} sample and for all hits (weighted means over the normal runs, errors scaled by $\sqrt{\chi^2/\mathrm{ndf}}$), with the local \ep{} reference. The all-hits errors hide the run-period structure of Figure~\ref{fig:stab}. \SI{3.49}{GeV}: beam-energy caveat as in Figure~\ref{fig:res_vs_e}.}
+\label{fig:time_vs_e}
+\end{figure}
+
+\paragraph{All-hits time and run periods.} The all-hits width is constant at \SI{2.24}{GeV} (95.4 to 97.3\,ps, mean $96.85 \pm 0.04$\,ps) and steps between run periods at the other two energies. At \SI{0.73}{GeV} the 21 normal runs fall into four groups: 24551 at 131.3\,ps, 24581 to 24590 at 140.9 to 141.1\,ps, 24603 to 24605 at 146.3 to 146.5\,ps and 24633 to 24662 at 141.7 to 142.1\,ps. At \SI{3.49}{GeV} the periods are A (24529 to 24532) $80.71 \pm 0.06$\,ps, B (24671 to 24771) $82.37 \pm 0.08$\,ps, C (24817 to 24827, the first runs after the HyCal recovery) $81.29 \pm 0.05$\,ps and D (24835 to 24962) $81.68 \pm 0.06$\,ps. The \ep{} time does not follow these steps (period means 75.35 to 75.56\,ps at \SI{3.49}{GeV}, a spread of 0.21\,ps), and neither does the energy resolution. This suggests that the steps sit in the hit population outside the elastic peak (low-energy and pile-up hits), in line with the rate behaviour of Section~\ref{sec:pileup}; the timing-state ledger has not yet been checked against them.
+
+\section{Exotic events}
+\label{sec:exotic}
+
+The exotic fraction $f_\mathrm{any} = f_1 + \dots + f_5$ of kept channels, merged over the normal runs, is $0.0744$ [0.0742, 0.0746], $0.0919$ [0.0918, 0.0920] and $0.0813\pct$ [0.0813, 0.0814] at 0.73, 2.24 and \SI{3.49}{GeV} ($2.7 \times 10^8$, $1.18 \times 10^9$ and $2.16 \times 10^9$ kept channels). The composition changes with energy: at \SI{0.73}{GeV} type 3 dominates ($f_1 = 0.0265$ [0.0264, 0.0266], $f_3 = 0.0466\pct$ [0.0465, 0.0467]), at the two higher energies type 1 does ($f_1 = 0.0603$ [0.0602, 0.0603] and $0.0579\pct$ [0.0578, 0.0579], $f_3 = 0.0256$ [0.0255, 0.0256] and $0.0202\pct$ [0.0202, 0.0202]). Figure~\ref{fig:rates_vs_e} shows the three energies together.
+
+The merged Wilson intervals understate the uncertainty. Run to run, $f_\mathrm{any}$ scatters with $\chi^2/\mathrm{ndf}$ of 3882/20, 6821/51 and 117222/75 against the binomial errors: the rms over runs (0.0101, 0.0078 and 0.0187\pct) is about 12, 12 and 35 times the binomial error. The run-to-run mean with the SE of the run values, $0.0746 \pm 0.0022$, $0.0920 \pm 0.0011$ and $0.0816 \pm 0.0022\pct$, is the honest number. At \SI{3.49}{GeV} the fraction rises from 0.0407\pct{} [0.0404, 0.0411] (run 24671) to 0.1129\pct{} [0.1123, 0.1136] (run 24915), and over the 72 normal runs with an RCDB current it correlates with the nominal beam current with $r = 0.88$. The exotic fraction correlates with beam current, and a publication value needs a stated current or a current-binned table.
+
+A few modules carry a large share. W613 is hot at every energy (2.29 [2.17, 2.42], 4.95 [4.89, 5.01] and 10.26\pct{} [10.15, 10.36]), W307 as well (2.61 [2.46, 2.76], 1.89 [1.85, 1.93] and 4.30\pct{} [4.22, 4.38]), and W335 is the hottest module at \SI{0.73}{GeV} with 20.11\pct{} [19.91, 20.32] (0.579 [0.562, 0.596] and 2.16\pct{} [2.12, 2.20] at the higher energies). The flagged hot-channel runs (24645, 25332, 25357, 24730; Figure~\ref{fig:rates_run}) share channels: W36 and W167 are among the five hottest channels in 25332, 25357 and 24730, with 48 to 57\pct{} (W36) and 33 to 54\pct{} (W167) of their kept channels exotic in those runs. The low-statistics hot channels (W1155, W1054, W36, $10^4$ to $10^5$ kept channels) reappear at two or three energies, which suggests properties of the channel.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{fig_rates_vs_energy.pdf}
+\caption{Exotic fraction $f_\mathrm{any}$, PR-cut pile-up fraction (left, log scale) and $k \ge 2$ pulse fraction (right) versus $E'$. Large markers: run-to-run mean and SE over the normal runs; small markers: merged value with its 68\pct{} Wilson interval, which is smaller than the marker. \SI{3.49}{GeV}: beam-energy caveat as in Figure~\ref{fig:res_vs_e}.}
+\label{fig:rates_vs_e}
+\end{figure}
+
+\section{Pile-up}
+\label{sec:pileup}
+
+Two pile-up measures are counted per kept channel: the fraction of channels with $k \ge 2$ fitted pulses, and the fraction removed by the PR cut, which applies above a pile-up threshold that scales with beam energy. They move in opposite directions with energy. The $k \ge 2$ fraction rises from $1.9152$ [1.9144, 1.9160] through $2.8491$ [2.8486, 2.8495] to $3.0991\pct$ [3.0988, 3.0995], while the PR-cut fraction falls from $0.2589$ [0.2586, 0.2592] through $0.0715$ [0.0714, 0.0716] to $0.0295\pct$ [0.0295, 0.0295]. Per energy slice (Figure~\ref{fig:slices}), the $k \ge 2$ fraction peaks at 100 to 300\,MeV at \SI{0.73}{GeV} (12.413\pct{} [12.408, 12.419]) and at 300 to 500\,MeV at the higher energies (16.360 [16.354, 16.366] and 16.962\pct{} [16.958, 16.966]); the PR-cut fraction is zero below 100\,MeV at \SI{2.24}{GeV} and below 300\,MeV at \SI{3.49}{GeV}. Slices above the elastic energy hold a few $10^4$ channels or fewer and are dominated by pile-up and saturated channels.
+
+Like the exotic fraction, both measures drift run to run far beyond the binomial errors ($\chi^2/\mathrm{ndf}$ 679/20 to $7 \times 10^5/75$), so the run-to-run means with their SE are the quotable values: $k \ge 2$ $1.909 \pm 0.019$, $2.850 \pm 0.008$ and $3.099 \pm 0.035\pct$ (rms 0.087, 0.056 and 0.305\pct); PR cut $0.2581 \pm 0.0020$, $0.0715 \pm 0.0005$ and $0.0295 \pm 0.0005\pct$. At \SI{0.73}{GeV} both measures step up after run 24605 ($k \ge 2$ 1.74 to 1.90\pct{} before, 1.87 to 2.05\pct{} after). At \SI{3.49}{GeV} the $k \ge 2$ fraction rises within period B (2.73 to 3.51\pct) and within period D (2.77 to 3.45\pct) and drops at the HyCal recovery; the period means are $2.31 \pm 0.03$, $3.13 \pm 0.04$, $2.58 \pm 0.03$ and $3.20 \pm 0.04\pct$. Against the nominal RCDB current the correlation is $r = 0.69$ for $k \ge 2$ and $0.80$ for the PR cut; the mean $k \ge 2$ fraction is $2.88 \pm 0.04\pct$ for the 23 runs at 600\,nA and $3.39 \pm 0.01\pct$ for the 21 runs at 700\,nA (at the 3485.4\,MeV setting; SE of the run values). The current explains the step structure in part; the drift inside each period is not explained at the level of this check.
+
+The local pile-up references (2 to 5 runs per energy) give $k \ge 2$ of $1.839 \pm 0.003$, $2.861 \pm 0.002$ and $3.202 \pm 0.003\pct$. The farm values agree within the run-to-run rms; the \SI{3.49}{GeV} local sample includes run 24937, which the farm list dropped, and two runs from the high-rate periods.
+
+\section{Money plots and the highlight for publications}
+\label{sec:money}
+
+Four figures of this report, and one page of the existing per-energy plots, would carry a publication on the waveform-level performance of HyCal.
+
+\begin{enumerate}
+\item \textbf{Resolution versus energy (Figure~\ref{fig:res_vs_e}).} Three energies, 149 normal runs, a central \ep{} resolution of $3.17$, $1.77$ and $1.48\pct$ with statistical errors of $0.005\pct$ or less, and the local Table 21 values on the same axes. Caveat: the farm rows skip the single-run ring calibration and sit up to $0.03\pct$ high; the publication value is the stage-2 row, still running. The \SI{0.73}{GeV} point lies 9\pct{} above the two-parameter extrapolation of the other two, and the $N$-weighted per-module mean at \SI{0.73}{GeV} disagrees with the pooled value, so the low-energy point needs the per-module discrepancy resolved before it is quoted.
+\item \textbf{\ep{} time resolution versus energy (Figure~\ref{fig:time_vs_e}).} $129.0$, $84.0$ and $75.5$\,ps for the elastic sample, with \SI{3.49}{GeV} period means within $0.21$\,ps of each other, agreeing with the local references within $0.3$\,ps. Caveat: the all-hits width, which is what a trigger or pile-up study sees, steps by up to 15\,ps between run periods at \SI{0.73}{GeV} and 1.7\,ps at \SI{3.49}{GeV}; the figure must show the \ep{} series as the detector number and the all-hits series as the run-condition number.
+\item \textbf{Exotic and pile-up fractions versus energy (Figure~\ref{fig:rates_vs_e}).} The exotic fraction is below $0.1\pct$ at all energies, the $k \ge 2$ fraction rises and the PR-cut fraction falls with energy. Caveat: all three correlate with beam current, with run-to-run scatter 6 to 100 times binomial (exotic 12 to 35) and a current correlation of $r = 0.7$ to $0.9$ at \SI{3.49}{GeV}; the quotable errors are the run-to-run SE, and a current-binned version is the stronger figure.
+\item \textbf{Run-to-run stability across energies (Figure~\ref{fig:stab}).} One panel showing that the elastic resolution and time are flat while the all-hits time and the pile-up fraction step and drift. This is the figure that justifies the \ep{} selection as the detector benchmark. Caveat: runs 24918 and 25285 are missing, and the \SI{3.49}{GeV} period boundaries coincide with changes of beam current and of the HyCal state, so the figure needs the run conditions in its caption.
+\item \textbf{Per-module maps (Figure~\ref{fig:maps}).} Resolution, time and exotic fraction on the HyCal face at each energy, with the hot modules W335, W613 and W307 visible. Caveat: the resolution map is in-sample, the $N$-weighted mean at \SI{0.73}{GeV} is unexplained, and a few per-module time fits fail; the map needs the out-of-sample column and a cleaned fit status before publication.
+\end{enumerate}
+
+\paragraph{Highlight for publications.} The result worth stating first is the elastic benchmark. Over 149 normal runs and three beam energies, the \ep{} energy resolution of PbWO$_4$ with the v3 waveform chain is $1.48\pct$ at \SI{3.49}{GeV} and $1.77\pct$ at \SI{2.24}{GeV}, with run-to-run scatter at the $0.01\pct$ level; the \ep{} time resolution is 75 to 84\,ps with run-to-run scatter at the 1\,ps level; and the exotic-waveform fraction stays below $0.1\pct$ of kept channels. Not yet publication-grade: the central resolution values, because stage 2 and the v4 chain are pending and the job rows carry the ring-calibration offset; and the \SI{0.73}{GeV} point, because the per-module discrepancy and the excess over the two-parameter extrapolation are open. Also open: every rate, because the current dependence is not modelled and two runs are missing; the per-module resolution map, because it is in-sample; and the $\mu_{ep}$ and $E'$ of the 30 runs 24671 to 24771, processed 3\,MeV below the RCDB beam energy (Section~\ref{sec:open}).
+
+\section{Open issues and next steps}
+\label{sec:open}
+
+\begin{enumerate}
+\item \textbf{GEM-only runs in the run list.} The seven \texttt{prad\_v2\_scint} runs pass the run-list rule (type A, target H$_2$, at least 10 minutes) because the rule does not see the run configuration. They are now tagged \texttt{gem\_only} in \texttt{h2\_3p49.txt} and skipped, and \texttt{make\_runlists.py} tags \texttt{prad\_v2\_scint} runs \texttt{gem\_only} (commit e8f7b41); the dry run gives 82 jobs.
+\item \textbf{Beam energy of runs 24671 to 24771.} RCDB lists \SI{3488.43}{MeV} for 24529 to 24771 and \SI{3485.41}{MeV} from 24798 on; the farm job used \SI{3485.4}{MeV} for 24671 to 24771 (30 runs) and \SI{3488.4}{MeV} only for 24529, 24531 and 24532. The 3\,MeV (0.09\pct) difference shifts $\mu_{ep}$ and the histogram axis of these 30 runs and leaves the width unchanged. They are marked in Table~\ref{tab:headline} and in the captions of Figures~\ref{fig:res_vs_e}, \ref{fig:time_vs_e}, \ref{fig:rates_vs_e} and \ref{fig:stab}; which value the data carry must be checked before stage 2 pools these runs.
+\item \textbf{Run 24920 split 0.} 3050 pooled events, 236 used, out-of-sample resolution 23.7\pct: a file problem or a failed fit. Either way, \texttt{fit\_energy} or \texttt{red\_energy} needs a guard so that one bad split cannot pollute a run-type row.
+\item \textbf{Angle correction of the per-module table.} Apply the angle-dependent correction of the central chain to the per-module energy histograms and recheck the \SI{0.73}{GeV} $N$-weighted mean (4.78\pct) against the pooled 3.18\pct.
+\item \textbf{Rate drift versus current.} Build the exotic and pile-up fractions per run against the RCDB current at all three energies, fit the slope, and check whether the residual drift inside the \SI{3.49}{GeV} periods follows another run condition (target density, trigger rate) before quoting any rate.
+\item \textbf{Pending products.} Stage-2 Table 21 rows (v3 and v4 chain) and the reruns of 24918 and 25285; the all-hits time steps at \SI{0.73}{GeV} and \SI{3.49}{GeV} against the timing-state ledger.
+\end{enumerate}
+
+\clearpage
+\section*{Per-energy plots}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{fig_stability_runs.pdf}
+\caption{Run-to-run stability across the three energies: central \ep{} $\sE$, \ep{} time, all-hits time and $k \ge 2$ pulse fraction per run (statistical errors). Hollow markers: flagged runs, left out of the weighted constant fit over the normal runs (horizontal line; at \SI{3.49}{GeV} the $k \ge 2$ line, 3.068\pct, sits below the unweighted run mean of 3.099\pct{} because the fraction rises across the periods). Flagged runs outside the panel range are drawn as hollow triangles at the panel edge. Dotted lines: run-group boundaries at \SI{0.73}{GeV} (24581, 24603, 24633) and period boundaries at \SI{3.49}{GeV} (24671, 24817, 24835). The \SI{3.49}{GeV} runs between the first two dotted lines (24671 to 24771) carry the beam-energy caveat of Section~\ref{sec:open}.}
+\label{fig:stab}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.49\textwidth,page=1]{stability_0p73GeV_H2_20261228.pdf}\hfill
+\includegraphics[width=0.49\textwidth,page=1]{stability_2p24GeV_H2_20261228.pdf}\\[2pt]
+\includegraphics[width=0.49\textwidth,page=1]{stability_3p49GeV_H2_20261228.pdf}\hfill
+\includegraphics[width=0.49\textwidth,page=2]{stability_3p49GeV_H2_20261228.pdf}
+\caption{Per-energy stability pages (\texttt{scan\_summary.py}): per-run values with the weighted constant fit over all runs and pulls beyond $3\sigma$ in red (0.73, 2.24 and 3.49\,GeV), and the \SI{3.49}{GeV} pile-up per energy slice page (bottom right; the 0.73 and 2.24\,GeV slice pages are in Figure~\ref{fig:slices}).}
+\label{fig:stab_pages}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.49\textwidth,page=1]{farm_scan_0p73GeV_H2_20261228.pdf}\hfill
+\includegraphics[width=0.49\textwidth,page=1]{farm_scan_2p24GeV_H2_20261228.pdf}\\[2pt]
+\includegraphics[width=0.49\textwidth,page=1]{farm_scan_3p49GeV_H2_20261228.pdf}
+\caption{Energy resolution (Crystal Ball, out of sample) and time resolution per run from the job rows (\texttt{plots.py} page 1) at 0.73, 2.24 and 3.49\,GeV.}
+\label{fig:perrun}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.49\textwidth,page=2]{farm_scan_0p73GeV_H2_20261228.pdf}\hfill
+\includegraphics[width=0.49\textwidth,page=2]{farm_scan_2p24GeV_H2_20261228.pdf}\\[2pt]
+\includegraphics[width=0.49\textwidth,page=2]{farm_scan_3p49GeV_H2_20261228.pdf}
+\caption{Exotic fractions $f_1$ to $f_5$, pile-up fractions, occupancy and dead modules per run (68\pct{} Wilson intervals; \texttt{plots.py} page 2). The flagged hot-channel runs stand out in $f_3$.}
+\label{fig:rates_run}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.49\textwidth,page=3]{farm_scan_0p73GeV_H2_20261228.pdf}\hfill
+\includegraphics[width=0.49\textwidth,page=3]{farm_scan_2p24GeV_H2_20261228.pdf}\\[2pt]
+\includegraphics[width=0.49\textwidth,page=3]{farm_scan_3p49GeV_H2_20261228.pdf}\hfill
+\includegraphics[width=0.49\textwidth,page=2]{stability_0p73GeV_H2_20261228.pdf}\\[2pt]
+\includegraphics[width=0.49\textwidth,page=2]{stability_2p24GeV_H2_20261228.pdf}
+\caption{Pile-up per cluster-energy slice: merged and per-run curves (\texttt{plots.py} page 3; open markers mark slices with few kept channels) and the \texttt{scan\_summary.py} slice pages for 0.73 and 2.24\,GeV.}
+\label{fig:slices}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.49\textwidth,page=4]{farm_scan_0p73GeV_H2_20261228.pdf}\hfill
+\includegraphics[width=0.49\textwidth,page=4]{farm_scan_2p24GeV_H2_20261228.pdf}\\[2pt]
+\includegraphics[width=0.49\textwidth,page=4]{farm_scan_3p49GeV_H2_20261228.pdf}
+\caption{Per-module maps at 0.73, 2.24 and 3.49\,GeV (\texttt{plots.py} page 4): energy resolution (Crystal Ball, in sample), time resolution (all clusters), exotic fraction and relative occupancy; colour range 2 to 98 percentile, grey no value, red frame watch-list modules. The \SI{3.49}{GeV} energy map sums the 78 majority-axis runs.}
+\label{fig:maps}
+\end{figure}
+
+\end{document}
