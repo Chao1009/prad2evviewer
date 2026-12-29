@@ -664,6 +664,7 @@ static bool processRootFile(const std::string &input_file, const RunConfig &run_
                 if (!has_gem_hit || !std::isfinite(hc_hit.z) || hc_hit.z <= 0.f)
                     continue;
                 GetProjection(gem_hit, hc_hit.z);
+                if (event.matchNum != 1) continue;
             }
 
             VetoHits veto_results[4];

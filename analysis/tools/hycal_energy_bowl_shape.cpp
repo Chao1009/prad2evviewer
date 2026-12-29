@@ -663,6 +663,7 @@ static bool processRootFile(const std::string &input_file, const RunConfig &run_
                 }
             }
             if (use_gem_hit && !has_gem_hit) continue;
+            if (use_gem_hit && event.matchNum != 1) continue;
             // Preserve the beam/target-frame angle before the local shift.
             const double gem_theta = has_gem_hit
                 ? std::atan2(std::hypot(gem_hit.x, gem_hit.y), gem_hit.z)
