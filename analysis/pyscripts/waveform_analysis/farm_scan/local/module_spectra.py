@@ -62,8 +62,9 @@ def _record_fit_curve(BM):
         BM.fit_curve = orig
 
 
-def energy_fit(mod: dict, j: int, key: str = "hist_mod_oos", method: str = "gauss2s") -> dict:
-    """The table's fit of module j (fit_energy.fit_hists, `method` gauss2s | cb) with curve, errors, chi2/ndf and status (ok | nonconv | fail | no_data)."""
+def energy_fit(mod: dict, j: int, key: str = "hist_mod_oos", method: str = "gauss2s", mu0: float = 0.0) -> dict:
+    """The table's fit of module j (fit_energy.fit_hists, `method` gauss2s | cb) with curve, errors, chi2/ndf and status (ok | nonconv | fail | no_data).
+    mu0: Crystal Ball seed (the tables use 0; fit_comparison.py seeds the pool fit with the fixed-window Gaussian peak as BM.fit_path does)."""
     BM = fc.analysis()[2]
     edges = np.asarray(mod["edges_mod"], float)
     ep, N = float(mod["ep_mod"][j]), int(mod["n_pool_mod"][j])
@@ -81,7 +82,7 @@ def energy_fit(mod: dict, j: int, key: str = "hist_mod_oos", method: str = "gaus
             r["status"] = g["status"]
         return r
     with _record_fit_curve(BM) as calls:
-        mu, sg = BM.cb_single(c, y, edges[0], edges[-1], bw, kS, 0.0)
+        mu, sg = BM.cb_single(c, y, edges[0], edges[-1], bw, kS, mu0)
     r["mu"], r["sigma"] = mu, sg
     if calls:
         x, yy, (p, cov) = calls[-1]
