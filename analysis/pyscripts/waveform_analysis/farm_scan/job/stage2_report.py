@@ -8,6 +8,9 @@ Outputs: OUT/<rt>/report_<chunk>/{energy_mod.npz, energy_run.tsv (chunk column, 
          --chain v4 (default v3; the farm jobs stay v3): v4 constants of energy_resolution/v4 through BM.take_overrides, output report_<chunk>_v4
          (header chain, chain_effective, chain_sets); Ta run types are always v3 (user decision) and use the plain report_<chunk>.
          Runs without a scan file are listed in the manifest (missing_runs); a failed report gives no_ep rows, never an exception.
+         Memory: the P7 ring calibration (BM.RING_CALIB_BY_RT) is off by default (--ring-calib turns it on; header ring_calib).  It changes only
+         the ring rows of the BM report in WORK, never the pool rows: energy_mod.npz and energy_run.tsv are bit-identical with and without it
+         (2.24 GeV 25228+25257, 2026-12-30), while it holds the ring clusters of every split (2-run chunk 9.7 GB peak RSS on, about 2 GB off).
 """
 from __future__ import annotations
 
@@ -40,20 +43,27 @@ def v4_sets(bm_rt: str, runs, nonlin: str = NONLIN_DEFAULT, lms: bool = True) ->
     if lms and bm_rt == "2p24GeV_H2":
         d = Path(red_energy._bm().LMS_DIR)
         if runs and all((d / f"prad_{int(r):06d}_gain_corr.root").exists() for r in runs):
+            try:                                     # lms_corr.py reads the ROOT files with uproot; without it the report would fail into no_ep rows
+                import uproot  # noqa: F401
+            except ImportError:
+                raise SystemExit("[stage2] LMS_CORR needs uproot in the job venv (pip install -r env/requirements.txt), or pass --no-lms") from None
             sets.append("LMS_CORR=True")
     return sets
 
 
-def run_report(scan_dir: Path, report_root: Path, bm_rt: str, runs, nproc: int, sets=()) -> Path:
+def run_report(scan_dir: Path, report_root: Path, bm_rt: str, runs, nproc: int, sets=(), ring: bool = False) -> Path:
     """BM.report over scan_dir at the control gate with THR_DUMP; returns the per-run-type report directory.  sets: BM --set strings, applied
-    through BM.take_overrides (type-checked, recorded in the report) and undone afterwards."""
+    through BM.take_overrides (type-checked, recorded in the report) and undone afterwards.  ring False: BM.RING_CALIB_BY_RT emptied for the
+    call (no P7 ring calibration; pool rows unchanged, module docstring)."""
     BM = red_energy._bm()
     BM.THR_DUMP = True
     BM.NPROC = nproc
     for r in runs:
         BM.RUN_TYPE_OF[r] = bm_rt
-    old = {k: getattr(BM, k) for k in ("CHAIN", "NONLIN_TABLE", "LMS_CORR", "OVERRIDES")}
+    old = {k: getattr(BM, k) for k in ("CHAIN", "NONLIN_TABLE", "LMS_CORR", "OVERRIDES", "RING_CALIB_BY_RT")}
     try:
+        if not ring:
+            BM.RING_CALIB_BY_RT = {}
         if sets:
             BM.take_overrides([x for s in sets for x in ("--set", s)])
         BM.report(str(scan_dir), [], str(report_root))
@@ -65,7 +75,7 @@ def run_report(scan_dir: Path, report_root: Path, bm_rt: str, runs, nproc: int, 
 
 
 def stage2(rt: str, chunk: str, runs, out_root: Path, work_root: Path, tag: str = "", nproc: int = 1, runlist: Path | None = None,
-           chain: str = "v3", nonlin: str = NONLIN_DEFAULT, lms: bool = True) -> Path:
+           chain: str = "v3", nonlin: str = NONLIN_DEFAULT, lms: bool = True, ring: bool = False) -> Path:
     """chain v4: the BM v4 constants (v4_sets) and output report_<chunk>_v4 next to the v3 report_<chunk>; Ta run types run v3 into the v3 directory."""
     eff = chain_for(rt, chain)
     if eff != chain:
@@ -95,7 +105,7 @@ def stage2(rt: str, chunk: str, runs, out_root: Path, work_root: Path, tag: str 
     rdir = rep / bm_rt
     if linked:
         try:
-            rdir = run_report(scan, rep, bm_rt, linked, nproc, sets)
+            rdir = run_report(scan, rep, bm_rt, linked, nproc, sets, ring)
         except (Exception, SystemExit) as exc:        # a failed report gives labelled no_ep rows
             print(f"[stage2] BM.report failed: {exc!r}", flush=True)
     t_rep = time.monotonic() - t0
@@ -106,7 +116,7 @@ def stage2(rt: str, chunk: str, runs, out_root: Path, work_root: Path, tag: str 
     header = fs_io.make_header(None, rt, splits, None, runlist.name if runlist else "",
                                fs_io.sha256_file(runlist) if runlist and runlist.exists() else "", tag=tag, chunk=chunk, runs=[int(r) for r in runs], missing_runs=missing,
                                analysis_rt=bm_rt, report_seconds=round(t_rep, 1), chain=chain, chain_effective=eff,
-                               chain_sets=sets, chain_note="Ta run types are always v3 (user decision)" if eff != chain else "")
+                               chain_sets=sets, ring_calib=ring, chain_note="Ta run types are always v3 (user decision)" if eff != chain else "")
     fs_io.save_npz(out / "energy_mod.npz", header, **mod)
     fs_io.write_tsv(out / "energy_run.tsv", header, rows, ["chunk"] + list(red_energy.COLS))
     files = {}
@@ -130,11 +140,12 @@ def main(argv=None):
     ap.add_argument("--chain", choices=("v3", "v4"), default="v3", help="energy chain of the report (default v3; v4 -> report_<chunk>_v4, Ta stays v3)")
     ap.add_argument("--nonlin-table", default=NONLIN_DEFAULT, help="v4 NONLIN_TABLE (relative: under energy_resolution/v4)")
     ap.add_argument("--no-lms", action="store_true", help="v4: no LMS_CORR at 2p24GeV_H2 (default: on when every run has an LMS file)")
+    ap.add_argument("--ring-calib", action="store_true", help="run the P7 ring calibration (default off: ring rows only, about 4x the memory)")
     ap.add_argument("--runlist", type=Path, default=None, help="run list file (name and sha256 go into the headers)")
     a = ap.parse_args(argv)
     if not (a.out_root and a.work_root):
         ap.error("--out-root and --work-root (or FS_OUT_ROOT and FS_WORK_ROOT) are required")
-    stage2(a.rt, a.chunk, [int(x) for x in a.runs.split(",") if x], Path(a.out_root), Path(a.work_root), a.tag, a.nproc, a.runlist, a.chain, a.nonlin_table, not a.no_lms)
+    stage2(a.rt, a.chunk, [int(x) for x in a.runs.split(",") if x], Path(a.out_root), Path(a.work_root), a.tag, a.nproc, a.runlist, a.chain, a.nonlin_table, not a.no_lms, a.ring_calib)
 
 
 if __name__ == "__main__":

@@ -182,12 +182,16 @@ python3 submit/make_workflow.py --rt 2p24GeV_H2 --stage 2 --dry-run   # check, t
 
 Outputs: `out/<rt>/report_<K>/{energy_mod.npz, energy_run.tsv, manifest.json}`. These are the Table 21 numbers: on the Mac,
 stage 2 over the local runs reproduced the v3 Table 21 split rows exactly (2.24 GeV, 5 runs; 3.49 GeV, 2 runs; 0.73 GeV, 2 runs).
-The stage-1 per-run rows agree with them at 0.73 GeV only: at 2.24 and 3.49 GeV the one-run report skips the H/M ring calibration
-and its pool sigma_E/E is higher by about 0.03 percentage points (25257: 1.774 vs 1.744 %; 24911: 1.492 vs 1.466 %). Quote stage 2.
-Stage-2 rows depend on which runs share a chunk (the ring solve combines them).
-Two runs per chunk is the minimum: BM.report runs the P7 ring calibration (`RING_CALIB_BY_RT`) only when the call holds at least two runs and
-skips it silently for one, so a 1-run chunk reproduces the stage-1 job rows and adds nothing. Memory (sacct MaxRSS, 2026-12-30): 0.73 GeV 5-run
-chunks fit in 10 GB; at 2.24/3.49 GeV completed 2-run chunks used 8.3-15.9 GB and others were killed at 16 GB, hence 2 runs at 32000MB.
+The stage-1 per-run rows agree with them at 0.73 GeV only: at 2.24 and 3.49 GeV the one-run report trains the position correction and its
+shape factor (`PC_SETTING` hybrid, `PC_EXTRA_BY_RT`; 0.73 GeV has none) on one run instead of all runs of the call, and its pool sigma_E/E is
+higher (25257: 1.774 vs 1.744 % against the 5-run local report; 2-run chunks: 0.0127 +- 0.0008 / 0.0228 +- 0.0006 pp below the job rows at
+2.24 / 3.49 GeV, `out/local_pass1_20261219_ring_skip_test_20261230.md`). The P7 ring calibration is not the cause: it changes the ring rows only
+(pool rows bit-identical with and without it, same note). Quote stage 2. Stage-2 rows depend on which runs share a chunk (the position
+correction pools them), so two runs per chunk is the minimum: a 1-run chunk reproduces the stage-1 job rows and adds nothing.
+stage2_report.py runs without the ring calibration by default (`--ring-calib` turns it on): energy_mod.npz and energy_run.tsv are bit-identical
+either way, and the ring clusters were what made 2.24/3.49 GeV chunks large (sacct MaxRSS 2026-12-30 with it: completed 2-run chunks 8.3-15.9 GB,
+others killed at 16 GB; on the Mac a 2-run 2.24 GeV chunk peaks at 9.7 GB with it and about 2 GB without). `FS_RAM_STAGE2` 32000MB is the
+with-ring margin, kept until sacct confirms the lower figure.
 
 `--chain v4` (stage 2 only; the stage-1 jobs and the default stay v3): `python3 job/stage2_report.py ... --chain v4` (or `farm_stage2.sh ... --chain v4`)
 re-runs the report with the v4 constants of `energy_resolution/v4` (`CHAIN="v4"`, `NONLIN_TABLE`, and `LMS_CORR=True` at 2.24 GeV H2 when every run has an
@@ -288,9 +292,10 @@ options (the bad `-stdout`) stay, so it does not fix this failure: regenerate in
 
 ### Stage-2 chunks OUT_OF_MEMORY
 
-A stage-2 chunk killed for memory (sacct `OUT_OF_MEMORY`) needs more RAM: it grows with the runs per chunk (about 1.3 GB per run at 0.73 GeV,
-about 8 GB per run at 2.24/3.49 GeV). Fewer runs per chunk is not a lever below 2 (a 1-run chunk skips the ring calibration, section 6): raise
-`FS_RAM_STAGE2` instead (now chunk 2 at 32000MB; the 0.73 GeV stage 2 ran with chunk 5 / 10 GB; a 1-run layout at 24000MB was tried on 2026-12-30 and abandoned).
+A stage-2 chunk killed for memory (sacct `OUT_OF_MEMORY`) needs more RAM: it grows with the runs per chunk (with the ring calibration, which
+stage2_report.py no longer runs by default, about 8 GB per run at 2.24/3.49 GeV). Fewer runs per chunk is not a lever below 2 (a 1-run chunk
+reproduces the job rows, section 6): raise `FS_RAM_STAGE2` instead (now chunk 2 at 32000MB; the 0.73 GeV stage 2 ran with chunk 5 / 10 GB;
+a 1-run layout at 24000MB was tried on 2026-12-30 and abandoned).
 
 Before regenerating with a different chunk size, the existing `out/<rt>/report_*` directories must be moved aside (chunk numbering changes; e.g. `mv` into `out/<rt>_report_chunk<old>_archive/`), never deleted. The same applies to `WORK/<rt>/report_*`: stage2_report.py only relinks the listed runs into `scan/` and BM.report globs `*.npz` there, so stale links from a previous layout would join the chunk.
 This applies at every change of `FS_STAGE2_CHUNK`, including going back from chunk 1 to chunk 2 (a `report_<K>` left from chunk 1 has a manifest, so the

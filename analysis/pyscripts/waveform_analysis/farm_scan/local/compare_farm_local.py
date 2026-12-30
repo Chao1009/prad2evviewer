@@ -161,10 +161,11 @@ def local_energy_rows(rt: str, run: int, path: str) -> dict:
 
 
 def ring_note(rt: str) -> str:
-    """Diagnosis attached to a failing energy row: the job's single-run report skips the ring calibration the pooled local chain applies."""
-    regions = _bm().RING_CALIB_BY_RT.get(rt)
-    return (f"job report is single-run: BM RING_CALIB_BY_RT {regions} ring calibration skipped (needs >= 2 runs, D13), "
-            f"local Table 21 pools the run type") if regions else ""
+    """Diagnosis attached to a failing energy row: the job's single-run report trains the position correction on one run, the local chain on
+    the run type (the skipped ring calibration changes ring rows only; out/local_pass1_20261219_ring_skip_test_20261230.md)."""
+    pc = _bm().PC_SETTING.get(rt, ("none",))[0]
+    return (f"job report is single-run: position correction ({pc}) and shape factor trained on one run, "
+            f"local Table 21 pools the run type") if pc == "hybrid" else ""
 
 
 def check_energy(job, rows) -> None:

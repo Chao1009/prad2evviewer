@@ -48,18 +48,21 @@ def _f(s):
         return float("nan")
 
 
-def compare(chunks, jobs, quant=QUANT):
-    """Rows per chunk with >= 2 runs plus a pooled row: dict(chunk, runs, n, n_identical, <q>_mean, <q>_se)."""
+def compare(chunks, jobs, quant=QUANT, nruns=None):
+    """Rows per chunk with >= 2 runs (exactly nruns if given; a run set seen in an earlier chunk is skipped) plus a pooled row:
+    dict(chunk, runs, n, n_identical, <q>_mean, <q>_se)."""
     job = {}
     for _, rows in jobs:
         if len({k[0] for k in rows}) == 1:
             job.update(rows)
     out, pooled = [], {q: [] for q in quant}
     pooled_n = pooled_same = 0
+    seen = set()
     for name, rows in chunks:
         runs = sorted({k[0] for k in rows})
-        if len(runs) < 2:
+        if len(runs) < 2 or (nruns and len(runs) != nruns) or tuple(runs) in seen:
             continue
+        seen.add(tuple(runs))
         pairs = [(rows[k], job[k]) for k in sorted(rows) if k in job]
         r = dict(chunk=name, runs=",".join(map(str, runs)), n=len(pairs),
                  n_identical=sum(all(a[q] == b[q] for q in quant) for a, b in pairs))
@@ -81,12 +84,13 @@ def main(argv=None):
     ap.add_argument("--chunks", type=Path, required=True, help="root holding <rt>/report_*/energy_run.tsv of the multi-run chunks")
     ap.add_argument("--jobs", type=Path, required=True, help="root holding <rt>/*/energy_run.tsv of one run each")
     ap.add_argument("--rt", nargs="+", default=["2p24GeV_H2", "3p49GeV_H2"])
+    ap.add_argument("--nruns", type=int, help="only chunks of exactly this many runs (an archive may mix chunk layouts)")
     ap.add_argument("--tsv", type=Path, help="write the rows here")
     a = ap.parse_args(argv)
     cols = ["rt", "chunk", "runs", "n", "n_identical"] + [f"{q}_{s}" for q in QUANT for s in ("mean", "se")]
     allrows = []
     for rt in a.rt:
-        rows = compare(load(a.chunks, rt, "report_*"), load(a.jobs, rt, "*"))
+        rows = compare(load(a.chunks, rt, "report_*"), load(a.jobs, rt, "*"), nruns=a.nruns)
         if rows[-1]["n"] == 0:
             print(f"{rt}: no chunk with two or more runs and matching job rows under {a.chunks / rt}")
             continue

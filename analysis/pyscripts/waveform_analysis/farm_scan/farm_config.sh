@@ -71,11 +71,16 @@ done
 unset _rt
 
 # stage 2 (D13): one job per chunk of FS_STAGE2_CHUNK runs; resources are estimates (no input files are staged)
-FS_STAGE2_CHUNK=1
+FS_STAGE2_CHUNK=2
+# 2 is the minimum: at 2.24/3.49 GeV the position correction and shape factor are trained on all runs of the BM.report call, so a 1-run chunk
+# reproduces the stage-1 job rows, which is what stage 2 exists to avoid (HOWTORUN section 6; out/local_pass1_20261219_ring_skip_test_20261230.md).
+# The P7 ring calibration (also skipped for one run) changes ring rows only; stage2_report.py leaves it off by default (--ring-calib), which
+# removes most of the memory below.
 # measured 2026-12-29: 3-run chunk hit the 4000MB cap (MaxRSS 3.9997 GB, OOM on all 5-run chunks); memory scales with runs per chunk, ~1.3 GB/run + base
 # 2026-12-30: 5-run chunks OOM at 10000MB at 2.24/3.49 GeV (only the 1–2-run tail chunks survived); 0.73 GeV 5-run chunks fit in 10 GB
-# 2026-12-30: at 2.24/3.49 GeV a 2-run chunk needs 8–16+ GB (MaxRSS of completed chunks 8.3–15.9 GB; a third OOM at 16 GB) — ~8 GB per run, memory scales with clusters; 1 run per chunk at 24 GB
-FS_RAM_STAGE2=24000MB
+# 2026-12-30: at 2.24/3.49 GeV a 2-run chunk needs 8–16+ GB (MaxRSS of completed chunks 8.3–15.9 GB; a third OOM at 16 GB), ~8 GB per run,
+# scaling with clusters (those figures are with the ring calibration); 2 runs per chunk at 32000MB keeps that margin until sacct shows the ring-off peak
+FS_RAM_STAGE2=32000MB
 FS_DISK_STAGE2=5GB
 FS_TIME_STAGE2=6h
 FS_CONC=100                                      # max simultaneous Slurm array tasks (D4 fallback)

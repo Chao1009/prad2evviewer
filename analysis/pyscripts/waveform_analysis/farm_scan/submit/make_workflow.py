@@ -5,7 +5,9 @@ Inputs: farm_config.sh (sourced by bash; run types, run lists, resources, roots)
 (`ls $FS_MSS_ROOT/prad_0<run>/` on the farm, or --listing-file: lines `prad_0<run>.evio.<NNNNN>`, e.g. a fake listing for dry runs).
 Outputs under --out-dir (default submit/generated/<tag>/): jobs_<rt>_<tag>.tsv (run, n_avail, splits, mss paths) and swif2_<rt>_<tag>.sh
 (stage 1: workflow farm_scan_<rt>_<tag>, one add-job per run with one -input per split); with --stage 2 jobs_report_<rt>_<tag>.tsv and
-swif2_report_<rt>_<tag>.sh (workflow farm_report_<rt>_<tag>, one job per chunk of FS_STAGE2_CHUNK runs, to be submitted after stage 1).
+swif2_report_<rt>_<tag>.sh (workflow farm_report_<rt>_<tag>, one job per chunk of FS_STAGE2_CHUNK runs, a 1-run tail joined to the previous chunk, to be submitted after stage 1);
+--stage 2 --chain v4 names them jobs_report_<rt>_v4_<tag>.tsv, swif2_report_<rt>_v4_<tag>.sh, workflow farm_report_<rt>_v4_<tag>, jobs fr_<rt>_<k>_v4,
+and passes --chain v4 to farm_stage2.sh (output OUT/<rt>/report_<k>_v4/; the v3 names and outputs are unchanged).
 --dry-run writes the files, prints the script and never calls swif2.  Without it the config must have no SET_ME and the scripts are run.
 """
 from __future__ import annotations
@@ -114,16 +116,17 @@ def stage1_script(cfg: dict, rt: str, jobs: list[tuple[int, list[int]]], runlist
     return "\n".join(L) + "\n"
 
 
-def stage2_script(cfg: dict, rt: str, chunks: list[list[int]], suffix: str) -> str:
-    wf = f"farm_report_{rt}_{cfg['FS_TAG']}{suffix}"
+def stage2_script(cfg: dict, rt: str, chunks: list[list[int]], suffix: str, chain: str = "v3") -> str:
+    cs = "_v4" if chain == "v4" else ""
+    wf = f"farm_report_{rt}{cs}_{cfg['FS_TAG']}{suffix}"
     farm_dir = f"{cfg['FS_CHECKOUT']}/waveform_analysis/farm_scan"
     L = ["#!/bin/bash", "set -euo pipefail", SWIF2_NOTE,
          f"swif2 create -workflow {wf} 2>/dev/null || true", "# submit only after the stage-1 workflow has finished"]
     for k, runs in enumerate(chunks):
-        name = f"fr_{rt}_{k}{suffix}"
+        name = f"fr_{rt}_{k}{cs}{suffix}"
         opts = common_opts(cfg, name, cfg["FS_RAM_STAGE2"], cfg["FS_DISK_STAGE2"], cfg["FS_TIME_STAGE2"])
         L.append(f"swif2 add-job -workflow {wf} {opts} bash {farm_dir}/job/farm_stage2.sh --rt {rt} --chunk {k} "
-                 f"--runs {','.join(str(r) for r in runs)}")
+                 f"--runs {','.join(str(r) for r in runs)}" + (" --chain v4" if chain == "v4" else ""))
     L.append(f"swif2 run -workflow {wf}")
     return "\n".join(L) + "\n"
 
@@ -138,11 +141,14 @@ def main(argv=None) -> int:
     ap.add_argument("--all-splits", action="store_true", help="every split of each run")
     ap.add_argument("--skip-tags", help="space-separated tags to skip (default FS_SKIP_TAGS; '' skips none)")
     ap.add_argument("--stage", type=int, choices=(1, 2), default=1)
+    ap.add_argument("--chain", choices=("v3", "v4"), default="v3", help="stage 2 only: energy chain of the report (v4 -> report_<k>_v4, own workflow)")
     ap.add_argument("--suffix", default="", help="appended to workflow and job names (resubmission of missing runs)")
     ap.add_argument("--out-dir", type=Path, help="default submit/generated/<tag>")
     ap.add_argument("--dry-run", action="store_true")
     a = ap.parse_args(argv)
 
+    if a.chain == "v4" and a.stage != 2:
+        ap.error("--chain v4 needs --stage 2 (stage 1 is always v3)")
     cfg = load_config()
     if not a.dry_run:
         p = subprocess.run(["bash", "-c", 'source "$1"; fs_check_config', "_", str(CONFIG)], capture_output=True, text=True)
@@ -161,10 +167,15 @@ def main(argv=None) -> int:
         runs = [r for r in read_runlist(rl, skip) if only is None or r in only]
         tag = cfg["FS_TAG"] + a.suffix
         if a.stage == 2:
+            if a.chain == "v4" and "_Ta_" in rt:
+                ap.error(f"{rt}: Ta run types are always v3 (farm_stage2.sh would write the v3 report_<k>); submit them without --chain v4")
             k = int(cfg["FS_STAGE2_CHUNK"])
             chunks = [runs[i:i + k] for i in range(0, len(runs), k)]
-            (out / f"jobs_report_{rt}_{tag}.tsv").write_text("chunk\truns\n" + "".join(f"{i}\t{','.join(map(str, c))}\n" for i, c in enumerate(chunks)))
-            script, path = stage2_script(cfg, rt, chunks, a.suffix), out / f"swif2_report_{rt}_{tag}.sh"
+            if k >= 2 and len(chunks) > 1 and len(chunks[-1]) == 1:   # a 1-run chunk reproduces the job rows (position correction of one run): join it to the previous one
+                chunks[-2:] = [chunks[-2] + chunks[-1]]
+            cs = "_v4" if a.chain == "v4" else ""
+            (out / f"jobs_report_{rt}{cs}_{tag}.tsv").write_text("chunk\truns\n" + "".join(f"{i}\t{','.join(map(str, c))}\n" for i, c in enumerate(chunks)))
+            script, path = stage2_script(cfg, rt, chunks, a.suffix, a.chain), out / f"swif2_report_{rt}{cs}_{tag}.sh"
         else:
             jobs, rows = [], []
             for run in runs:

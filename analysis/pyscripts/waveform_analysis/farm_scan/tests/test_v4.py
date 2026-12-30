@@ -73,6 +73,15 @@ def test_run_report_applies_and_restores_sets(tmp_path, bm, monkeypatch):
     assert (bm.CHAIN, bm.NONLIN_TABLE, bm.OVERRIDES) == ("v3", "", "none")
 
 
+def test_run_report_ring_calib_off_by_default(tmp_path, bm, monkeypatch):
+    """Stage 2 runs BM.report without the P7 ring calibration unless asked (ring rows only, pool rows identical); BM's table is restored."""
+    seen, table = [], dict(bm.RING_CALIB_BY_RT)
+    monkeypatch.setattr(bm, "report", lambda *a, **k: seen.append(dict(bm.RING_CALIB_BY_RT)))
+    S2.run_report(tmp_path, tmp_path / "r", RT, [RUN], 1)
+    S2.run_report(tmp_path, tmp_path / "r", RT, [RUN], 1, ring=True)
+    assert seen == [{}, table] and table and bm.RING_CALIB_BY_RT == table
+
+
 @pytest.mark.skipif(not (SRC / RT / f"run_{RUN}" / "manifest.json").exists(), reason="no fetched 24590 output")
 def test_fit_energy_chain_option(tmp_path, monkeypatch):
     """fit_energy --chain v4 reads only the _v4 chunks (Ta the v3 ones), writes <kind>_v4 tables with a chain column; v3 default unchanged."""
