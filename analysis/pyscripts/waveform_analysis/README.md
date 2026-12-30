@@ -45,6 +45,10 @@ nohup waveform_analysis/run_energy_resolution.sh > output/run_energy_resolution.
 python3 waveform_analysis/compare_old_vs_new_3p49.py
 ```
 
+### waveform_timing/
+
+- `waveform_timing/wf_chi2_samples.py` refits the e-p PbWO4 member waveforms of one local split per H2 energy with the scan's matched filter and writes the chi2/dof distribution with 100 good and 100 bad examples per energy to one PDF (`waveform_timing/README.md`).
+
 ### pileup_analysis/
 
 - `pileup_analysis/pileup_generator_stage1.py` writes fully synthetic 2.24 GeV H2 two-pulse waveforms (100 samples, uint16) for five second-ring PbWO4 modules from their own spline templates, cycling over main amplitude (300, 1000, 3000 ADC), secondary/main amplitude ratio (0.05-2) and signed time gap dt = t2 - t1 (symmetric grid, -128 to -8 and 8 to 128 ns; for dt < 0 the secondary arrives first, the main pulse stays the A1 one at t1), with exact truth for matched-filter deconvolution tests; each event's template is smeared by the bank's `shape_sigma` scaled by sqrt(`a_band` / A1) (the measured 1 / sqrt(amplitude) law; `SMEAR_K = 1`; one smooth random spline perturbation per event shared by both pulses, rms-calibrated per module to `shape_sigma`, stored as `smear_k` and per-event `smear_rms`); no waveform reaches 4095 ADC (grid combinations whose noiseless peak exceeds 4095 - 4 sigma are dropped and listed at startup, any event that still reaches 4095 is redrawn); output defaults to `output/pileup_stage1/pileup_stage1.npz`.
