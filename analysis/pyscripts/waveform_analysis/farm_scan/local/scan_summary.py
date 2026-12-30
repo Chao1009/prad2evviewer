@@ -3,9 +3,13 @@
 Writes stability_runs_<date>.tsv, stability_fits_<date>.tsv, stability_<date>.pdf into --out-dir and prints the numbers used in the summary md.
 Usage: scan_summary.py --rt 0p73GeV_H2 --out-dir out/local_pass1_20261219_0p73GeV_H2_22runs --date 20261226 [--exclude 24597 24645]
   --exclude: runs left out of the second ("excl_<runs>") constant fit (anomalous runs; pulls are still reported).  PbWO4 only, as the tables are.
+  Manifest flags (since 20261229): the table21 `calib` column (fit_energy.py: manifest calib flags of the run) drops runs with poscorr skipped, gains unity or a
+  failed report from every resolution fit and mean (value and pull NaN), and the runs whose e-p or all-hits time sample is empty (status not ok / n = 0)
+  are dropped from that timing table; both lists are printed ("NOTE ...") and written to notes_<date>.txt.  Older table21 files without the column: no flags.
 (Promoted from the untracked stability_summary.py of the 0.73 GeV 22-run set; with --rt 0p73GeV_H2 --exclude 24597 24645 the outputs are identical.)
 """
 import argparse
+import sys
 from pathlib import Path
 
 import matplotlib
@@ -14,6 +18,9 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 from matplotlib.backends.backend_pdf import PdfPages
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import fs_common as fc   # noqa: E402  (calib_bad)
 
 ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
 ap.add_argument("--rt", required=True)
@@ -30,9 +37,23 @@ runs = sorted(int(r) for r in rrun[rrun.kind == "run"].run)
 tab = pd.DataFrame({"run": runs}).set_index("run")
 a = t21[t21.kind == "run"].set_index(t21[t21.kind == "run"].run.astype(int))
 tab["res_cb_oos"], tab["res_cb_oos_se"] = a.res_cb_oos, a.res_cb_oos_se
+NOTES = []
+calib = a["calib"].fillna("") if "calib" in a else pd.Series("", index=a.index)
+bad = sorted(int(r) for r in a.index if r in tab.index and fc.calib_bad(calib[r]))
+for r in bad:
+    NOTES.append(f"NOTE run {r}: calibration flags {calib[r]} -> excluded from all resolution fits and means (status {a.status[r]})")
+    tab.loc[r, ["res_cb_oos", "res_cb_oos_se"]] = np.nan
+for r in sorted(int(r) for r in a.index if r in tab.index and calib[r] == "report=unknown"):
+    NOTES.append(f"NOTE run {r}: calib flag report=unknown (flag file unreadable); energy rows present, kept in the resolution fits")
 for s in ("all", "ep"):
     b = trun[trun["sample"] == s].set_index("run")
     tab[f"t_{s}"], tab[f"t_{s}_err"], tab[f"t_{s}_n"] = b.sig_core_ps, b.err_core_ps, b.n
+    st_of = lambda r: b.status.get(r, "missing") if "status" in b else "ok"   # noqa: E731  (older tables: judged by the values)
+    empty = [int(r) for r in tab.index if st_of(r) != "ok" or not (np.isfinite(tab.loc[r, f"t_{s}"]) and np.isfinite(tab.loc[r, f"t_{s}_err"]) and tab.loc[r, f"t_{s}_n"] > 0)]
+    for r in empty:
+        st = st_of(r)
+        NOTES.append(f"NOTE run {r}: no {'e-p' if s == 'ep' else 'all-hits'} time sample (status {st}) -> excluded from the {s} timing fits and means")
+        tab.loc[r, [f"t_{s}", f"t_{s}_err"]] = np.nan
 b = rrun[rrun.kind == "run"].set_index(rrun[rrun.kind == "run"].run.astype(int))
 tab["n_kept"] = b.n_kept
 for q in ("f_any", "f1", "f2", "f3", "cut", "k2"):
@@ -63,6 +84,8 @@ for name, v, e in quant:
         if tag == "all":
             tab[v + "_pull"] = pull
 fits = pd.DataFrame(fits)
+(D / f"notes_{DATE}.txt").write_text("\n".join(NOTES) + ("\n" if NOTES else ""))
+print("\n".join(NOTES) if NOTES else "NOTE no run flagged by manifest calib flags or empty time samples")
 fits.to_csv(D / f"stability_fits_{DATE}.tsv", sep="\t", index=False, float_format="%.6g")
 tab.reset_index().to_csv(D / f"stability_runs_{DATE}.tsv", sep="\t", index=False, float_format="%.6g")
 pd.set_option("display.width", 250); pd.set_option("display.max_columns", 30)

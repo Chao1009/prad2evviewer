@@ -52,6 +52,8 @@ v4 energy chain: the jobs stay on the v3 default. `stage2_report.py --chain v4` 
 (`energy_resolution/v4`: per-ring nonlinearity, LMS correction at 2.24 GeV H2) to the stage-2 energy rows only, written as `report_<K>_v4` and `*_v4` tables so
 v3 and v4 rows coexist; Ta rows are always v3. `compare_farm_local.py v4` checks them against the BM v4 report and `v4_calibration_20261219.tsv`. HOWTORUN.md steps 6 and 8.
 
+Local tools (`local/`): `fit_energy.py --stage2-table` writes only the stage-2 Table 21 (`table21_stage2`); `--allow-mixed-provenance` (all local tools) accepts reruns and chunks made by another commit or runlist version, recording them in the header (`mixed_provenance`); `table21` run rows carry the manifest `calib` flags (the job `energy_module` sums leave those runs out) and `scan_summary.py` excludes poscorr-skipped runs from the resolution fits and runs without a time sample from the timing tables (`notes_<date>.txt`).
+
 ## Not in git, needed at runtime
 
 `waveform_analysis/pulse_templates/<rt>/templates_<rt>.npz` (gitignored `*.npz`): copy them to the clone once (HOWTORUN step 1).

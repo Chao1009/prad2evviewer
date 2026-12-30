@@ -179,6 +179,7 @@ def test_stage2_chunk_kept_apart(tree, tmp_path):
     assert all(x["chunk"] == "1" for x in r.stage2_rows()) and "chunk" not in r.rows("energy_run")[0]
     t21 = fit_energy.table21_rows(r)
     assert {x["source"] for x in t21} == {"job", "stage2"}
+    assert {x["source"] for x in fit_energy.table21_rows(r, ("stage2",))} == {"stage2"}
     assert {x["source"] for x in fit_energy.module_rows(r)} == {"job", "stage2"}
 
 
@@ -195,3 +196,74 @@ def test_sum_mods_axis_majority():
             fc.sum_mods(mods[1:])
     finally:
         fc.AXIS_MAJORITY = False
+
+
+def test_mixed_provenance_opt_in(tree, tmp_path):
+    t = tmp_path / "mixopt"
+    shutil.copytree(tree, t)
+    shutil.copytree(t / RT / f"run_{RUN}", t / RT / "run_99999")
+    mp = t / RT / "run_99999" / "manifest.json"
+    m = json.loads(mp.read_text())
+    m["header"]["git_hash"], m["header"]["runlist_sha256"] = "0" * 40, "1" * 64
+    mp.write_text(json.dumps(m))
+    for fn in m["files"]:                                # the files' own headers must agree with the manifest, or the check sees a third value
+        p = t / RT / "run_99999" / fn
+        if fn.endswith(".tsv"):
+            h, rows = fs_io.read_tsv(p)
+            fs_io.write_tsv(p, dict(h, git_hash="0" * 40, runlist_sha256="1" * 64), rows)
+        else:
+            h, z = fs_io.load_npz(p)
+            fs_io.save_npz(p, dict(h, git_hash="0" * 40, runlist_sha256="1" * 64), **z)
+    fc.ALLOW_MIXED = True
+    try:
+        r = fc.RT(t, RT, quiet=True)
+    finally:
+        fc.ALLOW_MIXED = False
+    assert r.runs == [RUN, 99999]
+    assert set(r.mixed) == {"git_hash", "runlist_sha256"}
+    assert r.header("tag", "x")["mixed_provenance"]["git_hash"]["000000000000"] == ["run 99999"]
+    with pytest.raises(fc.ProvenanceError):              # default unchanged
+        fc.RT(t, RT, quiet=True)
+
+
+def test_calib_flags_in_table21(tree, tmp_path):
+    assert fc.calib_text({"poscorr": "skipped", "gains": "unity"}) == "gains=unity,poscorr=skipped" and fc.calib_text(None) == ""
+    assert fc.calib_bad("gains=unity,poscorr=skipped") and fc.calib_bad("poscorr=skipped_oos") and fc.calib_bad("report=failed")
+    assert not fc.calib_bad("gains=ok,poscorr=ok") and not fc.calib_bad("report=unknown") and not fc.calib_bad("")
+    t = tmp_path / "cal"
+    shutil.copytree(tree, t)
+    mp = t / RT / f"run_{RUN}" / "manifest.json"
+    m = json.loads(mp.read_text())
+    m["calib"] = {"gains": "unity", "poscorr": "skipped"}
+    mp.write_text(json.dumps(m))
+    r = fc.RT(t, RT, quiet=True)
+    run_rows = [x for x in fit_energy.table21_rows(r) if x["kind"] == "run"]
+    assert [x["calib"] for x in run_rows] == ["gains=unity,poscorr=skipped"]
+
+
+def test_scan_summary_honours_flags(tmp_path):
+    """scan_summary on the 0.73 GeV 20261228 products: a poscorr-skipped run (flag in the table21 calib column) leaves the resolution fits, a run with
+    no e-p time leaves the timing table, both with a NOTE; without flags the stability TSVs equal the committed-era products."""
+    src = FS / "out" / "local_pass1_20261219_0p73GeV_H2_23runs"
+    if not (src / "stability_runs_20261228.tsv").exists():
+        pytest.skip("no 0.73 GeV products")
+    d = tmp_path / "p"
+    d.mkdir()
+    for f in src.glob("farm_scan_0p73GeV_H2_*_20261228.tsv"):
+        shutil.copy(f, d / f.name)
+    cmd = [sys.executable, str(FS / "local" / "scan_summary.py"), "--rt", "0p73GeV_H2", "--out-dir", str(d), "--date", "20261228", "--exclude", "24597", "24645"]
+    subprocess.run(cmd, check=True, capture_output=True)
+    assert (d / "stability_runs_20261228.tsv").read_bytes() == (src / "stability_runs_20261228.tsv").read_bytes()
+    assert (d / "stability_fits_20261228.tsv").read_bytes() == (src / "stability_fits_20261228.tsv").read_bytes()
+    assert "24597" in (d / "notes_20261228.txt").read_text() and "24551" not in (d / "notes_20261228.txt").read_text()
+    h, rows = fs_io.read_tsv(d / "farm_scan_0p73GeV_H2_table21_20261228.tsv")
+    for r in rows:
+        r["calib"] = "gains=unity,poscorr=skipped" if r.get("run") == "24551" and r["kind"] == "run" else ""
+    fs_io.write_tsv(d / "farm_scan_0p73GeV_H2_table21_20261228.tsv", h, rows)
+    subprocess.run(cmd, check=True, capture_output=True)
+    import pandas as pd
+    a = pd.read_csv(d / "stability_runs_20261228.tsv", sep="\t").set_index("run")
+    assert math.isnan(a.loc[24551, "res_cb_oos"]) and a.loc[24581, "res_cb_oos"] > 3.0
+    assert "run 24551: calibration flags gains=unity,poscorr=skipped" in (d / "notes_20261228.txt").read_text()
+    f = pd.read_csv(d / "stability_fits_20261228.tsv", sep="\t")
+    assert f[(f.quantity.str.startswith("central")) & (f.fit_set == "all")].n.iloc[0] == 21      # 23 runs - 24597 (no e-p) - 24551 (flagged)

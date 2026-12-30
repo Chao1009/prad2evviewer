@@ -8,6 +8,8 @@ Inputs : <out tree> = <out>/<rt>/run_<run>/{energy_mod.npz, energy_run.tsv, time
 Outputs: none by itself (library).  Tables are named farm_scan_<rt>[_<kind>]_<YYYYMMDD>.{tsv,pdf} and carry an fs_io header (runs, runlist name
          and sha256, tag, job git hash as job_git_hash / job_git_dirty, local code git hash as git_hash).
 Provenance rule: the runs of one run type must carry one runlist_sha256 and one git_hash (ProvenanceError otherwise); git_dirty runs only warn.
+  Opt-in --allow-mixed-provenance (reruns after a code or runlist change, stage-2 chunks of another commit): warns, and the header records
+  mixed_provenance = {key: {value[:12]: [labels]}}.
 No threshold is defined here: Wilson interval (exotic_p4_module_rates.wilson, 68 %) and SMALL_N (exotic_p12_rates_vs_energy) are imported.
 """
 from __future__ import annotations
@@ -31,6 +33,7 @@ WA = fs_io.WA
 CACHE = HERE / "cache"
 WATCH = ("W335", "W613", "W307", "W457", "W398")         # D9: explicit rows in every per-module table, never masked
 AXIS_MAJORITY = False   # set by --axis-majority (3.49 GeV: runs 24529-24532 are at 3488.4 MeV, the rest 3485.4 MeV)
+ALLOW_MIXED = False     # set by --allow-mixed-provenance (reruns and stage-2 chunks made by a later commit / runlist version: warn, record, do not refuse)
 CHECKED = {"modules", "ep_mod", "edges_mod", "edges_pool", "kE", "kS", "slice_edges", "edges", "p_meas"}   # identical over runs, not summed
 NAN = float("nan")
 
@@ -121,6 +124,17 @@ def _first_header(path: Path) -> dict:
     return json.loads(line[len("# fs_header "):])
 
 
+def calib_text(c) -> str:
+    """Manifest calib flags -> 'k=v,...' (sorted); '' when none were recorded."""
+    return ",".join(f"{k}={v}" for k, v in sorted(c.items())) if isinstance(c, dict) else ""
+
+
+def calib_bad(text: str) -> bool:
+    """True when the flags say the energy calibration of the run is not the full one: poscorr skipped, gains unity (in sample or out of sample),
+    or the report failed.  report=unknown (flag file unreadable) is not bad: the rows exist."""
+    return any(x in text.split(",") for x in ("poscorr=skipped", "poscorr=skipped_oos", "gains=unity", "gains=unity_oos", "report=failed"))
+
+
 def is_complete(d: Path) -> bool:
     return (d / "manifest.json").exists()
 
@@ -149,6 +163,7 @@ class RT:
         self.chunks = {d.name[7:len(d.name) - len(sfx)]: d for d in mine if is_complete(d)}
         self.skipped += sorted(d.name for d in mine if not is_complete(d))
         self.headers = {}
+        self.calib = {r: json.loads((d / "manifest.json").read_text()).get("calib") for r, d in self.dirs.items()}   # manifest calib flags (None: not recorded)
         self._check(quiet)
         self._cache = {}
 
@@ -161,11 +176,17 @@ class RT:
             for fn in man.get("files", {}):
                 if fn.endswith((".npz", ".tsv")) and (d / fn).exists():
                     items.append((f"{label}/{fn}", _first_header(d / fn)))
+        self.mixed = {}
         for key in ("runlist_sha256", "git_hash"):
             vals = {}
             for label, h in items:
                 vals.setdefault(h.get(key), []).append(label)
-            if len(vals) > 1:
+            if len(vals) > 1 and ALLOW_MIXED:
+                self.mixed[key] = {str(v)[:12]: sorted({x.split("/")[0] for x in ls}) for v, ls in vals.items()}
+                if not quiet:
+                    short = {v: (ls if len(ls) <= 5 else f"{len(ls)} runs / chunks") for v, ls in self.mixed[key].items()}
+                    print(f"WARNING rt {self.rt}: --allow-mixed-provenance: {key} differs: {short}", file=sys.stderr)
+            elif len(vals) > 1:
                 raise ProvenanceError(f"rt {self.rt}: runs carry different {key}: " + "; ".join(
                     f"{v!r} in {', '.join(sorted({x.split('/')[0] for x in ls}))}" for v, ls in vals.items()))
         dirty = sorted({label.split("/")[0] for label, h in items if h.get("git_dirty")})
@@ -216,7 +237,7 @@ class RT:
         return fs_io.make_header(None, self.rt, [], self.job["n_s"], self.job["runlist_name"], self.job["runlist_sha256"], tag,
                                  table=kind, runs=self.runs, run_splits={str(r): self.run_splits(r) for r in self.runs},
                                  stage2_chunks=sorted(self.chunks), skipped_runs=self.skipped, job_git_hash=self.job["job_git_hash"],
-                                 job_git_dirty=self.job["job_git_dirty"], **extra)
+                                 job_git_dirty=self.job["job_git_dirty"], **({"mixed_provenance": self.mixed} if self.mixed else {}), **extra)
 
 
 def _is_empty(m: dict) -> bool:
@@ -286,11 +307,13 @@ def cli_args(doc: str, extra=None, chain: bool = False):
         ap.add_argument("--chain", choices=("v3", "v4"), default="v3", help="stage-2 chain (v4: report_<K>_v4 chunks, products tagged _v4; Ta stays v3)")
     ap.add_argument("--axis-majority", action="store_true", help="sum the additive *_mod arrays only over the runs sharing the most common axes "
                                                                  "(beam-energy steps change E'_M and the E axis scale); default: refuse")
+    ap.add_argument("--allow-mixed-provenance", action="store_true", help="accept runs / chunks of one run type with different runlist_sha256 or git_hash "
+                                                                          "(warns; recorded in the header as mixed_provenance); default: refuse")
     if extra:
         extra(ap)
     a = ap.parse_args()
-    global AXIS_MAJORITY
-    AXIS_MAJORITY = a.axis_majority
+    global AXIS_MAJORITY, ALLOW_MIXED
+    AXIS_MAJORITY, ALLOW_MIXED = a.axis_majority, a.allow_mixed_provenance
     a.chain = getattr(a, "chain", "v3")
     a.tag = (a.tag or Path(a.out_tree).resolve().name) + ("_v4" if a.chain == "v4" else "")
     a.out_dir = a.out_dir or CACHE / a.tag
