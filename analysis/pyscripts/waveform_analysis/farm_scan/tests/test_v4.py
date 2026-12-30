@@ -56,6 +56,15 @@ def test_stage2_nonlin_table_and_no_lms_option(tmp_path):
     assert "LMS_CORR=True" not in S2.v4_sets("2p24GeV_H2", [25257, 1])
 
 
+def test_stage2_lms_needs_uproot(tmp_path, monkeypatch):
+    """LMS files present but no uproot in the venv: the job stops with a message instead of a report failing into no_ep rows."""
+    (tmp_path / "prad_025257_gain_corr.root").write_bytes(b"")
+    monkeypatch.setattr(R._bm(), "LMS_DIR", str(tmp_path))
+    monkeypatch.setitem(sys.modules, "uproot", None)
+    with pytest.raises(SystemExit, match="uproot"):
+        S2.v4_sets("2p24GeV_H2", [25257])
+
+
 def test_run_report_applies_and_restores_sets(tmp_path, bm, monkeypatch):
     seen = {}
     monkeypatch.setattr(bm, "report", lambda *a, **k: seen.update(chain=bm.CHAIN, nl=bm.NONLIN_TABLE, ov=bm.OVERRIDES))

@@ -173,7 +173,8 @@ Do not also `resubmit.sh retry` these jobs in the original workflow (it would ru
 
 ## 6. Stage 2: run-type energy report (farm: 0.73 GeV chunk of 3 runs 34 min at 4 GB cap)
 
-After stage 1 of a run type is complete (`missing.sh` empty), one job per chunk of 5 runs re-runs the energy report over all runs:
+After stage 1 of a run type is complete (`missing.sh` empty), one job per chunk of `FS_STAGE2_CHUNK` runs (2, at `FS_RAM_STAGE2` 32000MB) re-runs
+the energy report over all runs; a 1-run tail joins the previous chunk:
 
 ```bash
 python3 submit/make_workflow.py --rt 2p24GeV_H2 --stage 2 --dry-run   # check, then without --dry-run
@@ -184,12 +185,28 @@ stage 2 over the local runs reproduced the v3 Table 21 split rows exactly (2.24 
 The stage-1 per-run rows agree with them at 0.73 GeV only: at 2.24 and 3.49 GeV the one-run report skips the H/M ring calibration
 and its pool sigma_E/E is higher by about 0.03 percentage points (25257: 1.774 vs 1.744 %; 24911: 1.492 vs 1.466 %). Quote stage 2.
 Stage-2 rows depend on which runs share a chunk (the ring solve combines them).
+Two runs per chunk is the minimum: BM.report runs the P7 ring calibration (`RING_CALIB_BY_RT`) only when the call holds at least two runs and
+skips it silently for one, so a 1-run chunk reproduces the stage-1 job rows and adds nothing. Memory (sacct MaxRSS, 2026-12-30): 0.73 GeV 5-run
+chunks fit in 10 GB; at 2.24/3.49 GeV completed 2-run chunks used 8.3-15.9 GB and others were killed at 16 GB, hence 2 runs at 32000MB.
 
 `--chain v4` (stage 2 only; the stage-1 jobs and the default stay v3): `python3 job/stage2_report.py ... --chain v4` (or `farm_stage2.sh ... --chain v4`)
 re-runs the report with the v4 constants of `energy_resolution/v4` (`CHAIN="v4"`, `NONLIN_TABLE`, and `LMS_CORR=True` at 2.24 GeV H2 when every run has an
 LMS file; `--nonlin-table`, `--no-lms`) into `report_<K>_v4` beside `report_<K>`. It changes only the stage-2 energy rows (res_cb, mu_ep, per-module
 fits); the job rows, exotic, pile-up and timing are untouched. Ta run types are always v3 (user decision): `--chain v4` on a Ta run type writes the
 plain v3 `report_<K>`. Run one chunk per process (as `farm_stage2.sh` does): BM keeps state between run types in one process. The chunk header records `chain`, `chain_effective` and `chain_sets`.
+
+v4 on the farm: its own workflow beside the v3 one (same chunks, outputs `report_<K>_v4`, so the two never collide and need no move-aside of each other):
+
+```bash
+git pull                                   # in the ifarm clone: v4 inputs are tracked (energy_resolution/v4/nonlin_v4_20261219.json, lms_corr.py,
+                                           # <clone>/database/gain_factor/gain_correction/prad_0<run>_gain_corr.root, 60 files, 14 MB)
+pip install -r env/requirements.txt        # in the job venv: uproot, which lms_corr.py needs at 2.24 GeV (the job stops with a message without it)
+python3 submit/make_workflow.py --rt 2p24GeV_H2 --stage 2 --chain v4 --dry-run   # workflow farm_report_2p24GeV_H2_v4_<tag>, jobs fr_<rt>_<K>_v4,
+python3 submit/make_workflow.py --rt 2p24GeV_H2 --stage 2 --chain v4             # script submit/generated/<tag>/swif2_report_<rt>_v4_<tag>.sh
+```
+
+`LMS_CORR` is on for a 2.24 GeV chunk only when every run of the chunk has an LMS file; 25272, 25285 and 25341 have none, so their chunks
+(with chunk 2: 25268+25272, 25283+25285, 25339+25341) run v4 without LMS (`chain_sets` in the header says which).
 
 ## 7. Fetch out/ to the Mac
 
@@ -217,7 +234,7 @@ a `chain` column (`v3` job rows, `v4` stage-2 rows, `v3 (Ta)` for the Ta run typ
 
 Per run type `<rt>` and date `<YYYYMMDD>`:
 `farm_scan_<rt>_table21_<date>.tsv` (sigma_E/E per run, out of sample, +- SE; rt row),
-`farm_scan_<rt>_energy_module_<date>.tsv` (Crystal Ball sigma/mu per module), `farm_scan_<rt>_time_run_<date>.tsv` and
+`farm_scan_<rt>_energy_module_<date>.tsv` (sigma/mu per module: iterated Gaussian +-2 sigma since 20261230, Crystal Ball columns alongside; README "Per-module energy fit"), `farm_scan_<rt>_time_run_<date>.tsv` and
 `_time_module_` (sigma_core per run and module, all and e-p), `farm_scan_<rt>_rates_run_<date>.tsv`, `_rates_module_`,
 `_rates_slice_` (exotic f1-f5 and pile-up rates with 68 % Wilson intervals, P12 slices, watch-list rows),
 `farm_scan_<rt>_modrun_slice_<date>.npz` (per module per run per slice counts) and `farm_scan_<rt>_<date>.pdf`.
@@ -271,9 +288,22 @@ options (the bad `-stdout`) stay, so it does not fix this failure: regenerate in
 
 ### Stage-2 chunks OUT_OF_MEMORY
 
-A stage-2 chunk killed for memory (sacct `OUT_OF_MEMORY`) needs more RAM: it grows with the runs per chunk, about 1.3 GB per run plus a base. The first lever is fewer runs per chunk: lower `FS_STAGE2_CHUNK` in farm_config.sh (now 1 run per chunk at 24000MB; the 0.73 GeV stage 2 ran with chunk 5 / 10 GB).
+A stage-2 chunk killed for memory (sacct `OUT_OF_MEMORY`) needs more RAM: it grows with the runs per chunk (about 1.3 GB per run at 0.73 GeV,
+about 8 GB per run at 2.24/3.49 GeV). Fewer runs per chunk is not a lever below 2 (a 1-run chunk skips the ring calibration, section 6): raise
+`FS_RAM_STAGE2` instead (now chunk 2 at 32000MB; the 0.73 GeV stage 2 ran with chunk 5 / 10 GB; a 1-run layout at 24000MB was tried on 2026-12-30 and abandoned).
 
 Before regenerating with a different chunk size, the existing `out/<rt>/report_*` directories must be moved aside (chunk numbering changes; e.g. `mv` into `out/<rt>_report_chunk<old>_archive/`), never deleted. The same applies to `WORK/<rt>/report_*`: stage2_report.py only relinks the listed runs into `scan/` and BM.report globs `*.npz` there, so stale links from a previous layout would join the chunk.
+This applies at every change of `FS_STAGE2_CHUNK`, including going back from chunk 1 to chunk 2 (a `report_<K>` left from chunk 1 has a manifest, so the
+chunk-2 job K would skip itself and keep the 1-run rows):
+
+```bash
+V=<FS_VOLATILE>/<FS_TAG>; A=$V/archive_stage2_chunk1
+for rt in 2p24GeV_H2 3p49GeV_H2; do
+  mkdir -p $A/out/$rt $A/work/$rt
+  mv $V/out/$rt/report_* $A/out/$rt/ 2>/dev/null; mv $V/work/$rt/report_* $A/work/$rt/ 2>/dev/null
+done
+ls -d $V/out/*/report_* $V/work/*/report_* 2>/dev/null | grep -E '2p24|3p49'   # nothing left
+```
 
 ```
 swif2 cancel farm_report_<rt>_<tag> -delete          # deletes the failed stage-2 workflow; the name can then be re-used

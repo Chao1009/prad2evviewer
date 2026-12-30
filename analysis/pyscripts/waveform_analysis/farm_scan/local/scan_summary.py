@@ -3,6 +3,10 @@
 Writes stability_runs_<date>.tsv, stability_fits_<date>.tsv, stability_<date>.pdf into --out-dir and prints the numbers used in the summary md.
 Usage: scan_summary.py --rt 0p73GeV_H2 --out-dir out/local_pass1_20261219_0p73GeV_H2_22runs --date 20261226 [--exclude 24597 24645]
   --exclude: runs left out of the second ("excl_<runs>") constant fit (anomalous runs; pulls are still reported).  PbWO4 only, as the tables are.
+  Per-split central Gaussian +-2 sigma (BM res_g2_oos, columns res_g2_oos[_se] of table21; since 20261230 also in the stability products): the central
+  Crystal Ball value (res_cb_oos, Table 21 definition) is unchanged; the Gaussian is listed alongside it.  Per-module section (energy_module since
+  20261230, `fit` column = gauss2s default): per-module median / range of the table's fit and of the Crystal Ball (res_pct_cb_oos) side by side, and the
+  number of modules whose gauss2s value differs from the CB by more than 3 x the gauss2s error (res_err_g2_oos).
   Manifest flags (since 20261229): the table21 `calib` column (fit_energy.py: manifest calib flags of the run) drops runs with poscorr skipped, gains unity or a
   failed report from every resolution fit and mean (value and pull NaN), and the runs whose e-p or all-hits time sample is empty (status not ok / n = 0)
   are dropped from that timing table; both lists are printed ("NOTE ...") and written to notes_<date>.txt.  Older table21 files without the column: no flags.
@@ -37,12 +41,15 @@ runs = sorted(int(r) for r in rrun[rrun.kind == "run"].run)
 tab = pd.DataFrame({"run": runs}).set_index("run")
 a = t21[t21.kind == "run"].set_index(t21[t21.kind == "run"].run.astype(int))
 tab["res_cb_oos"], tab["res_cb_oos_se"] = a.res_cb_oos, a.res_cb_oos_se
+HAVE_G2 = "res_g2_oos" in a and a.res_g2_oos.notna().any()
+if HAVE_G2:
+    tab["res_g2_oos"], tab["res_g2_oos_se"] = a.res_g2_oos, a.res_g2_oos_se
 NOTES = []
 calib = a["calib"].fillna("") if "calib" in a else pd.Series("", index=a.index)
 bad = sorted(int(r) for r in a.index if r in tab.index and fc.calib_bad(calib[r]))
 for r in bad:
     NOTES.append(f"NOTE run {r}: calibration flags {calib[r]} -> excluded from all resolution fits and means (status {a.status[r]})")
-    tab.loc[r, ["res_cb_oos", "res_cb_oos_se"]] = np.nan
+    tab.loc[r, ["res_cb_oos", "res_cb_oos_se"] + (["res_g2_oos", "res_g2_oos_se"] if HAVE_G2 else [])] = np.nan
 for r in sorted(int(r) for r in a.index if r in tab.index and calib[r] == "report=unknown"):
     NOTES.append(f"NOTE run {r}: calib flag report=unknown (flag file unreadable); energy rows present, kept in the resolution fits")
 for s in ("all", "ep"):
@@ -72,7 +79,7 @@ def constfit(x, e, labels, excl=()):
 
 
 labels = np.array(runs)
-quant = [("central e-p sigma_E/E oos (%)", "res_cb_oos", "res_cb_oos_se"), ("time all sigma_core (ps)", "t_all", "t_all_err"),
+quant = [("central e-p sigma_E/E oos (%)", "res_cb_oos", "res_cb_oos_se")] + ([("central e-p sigma_E/E oos, Gaussian 2 sigma (%)", "res_g2_oos", "res_g2_oos_se")] if HAVE_G2 else []) + [("time all sigma_core (ps)", "t_all", "t_all_err"),
          ("time e-p sigma_core (ps)", "t_ep", "t_ep_err"), ("exotic f_any rate (%)", "f_any_pct", "f_any_err"),
          ("pile-up cut rate (%)", "cut_pct", "cut_err"), ("pile-up k>=2 rate (%)", "k2_pct", "k2_err")]
 fits = []
@@ -97,6 +104,12 @@ rng = np.random.default_rng(1)
 def boot_median(x, n=2000):
     x = np.asarray(x); return np.median(x), np.std([np.median(rng.choice(x, len(x))) for _ in range(n)])
 e = emod[emod.N > 0]
+FIT = str(e["fit"].iloc[0]) if "fit" in e and len(e) else "cb"          # tables before 20261230: Crystal Ball
+if "fit_status_oos" in e and FIT == "gauss2s":
+    nc = e[e.fit_status_oos == "nonconv"]
+    print(f"ENERGY modules, fit {FIT}: {len(nc)} not converged (flagged in the table, last-iteration values kept in the numbers below): {' '.join(nc.module)}")
+    e = e[e.fit_status_oos.isin(["ok", "nonconv"])]
+e = e[np.isfinite(e.res_pct_oos)]
 m, s = boot_median(e.res_pct_oos)
 wm = np.sum(e.N * e.res_pct_oos) / e.N.sum()
 print(f"\nENERGY modules: {len(e)} PbWO4 modules with e-p fit; median res_oos {m:.3f} +- {s:.3f} (bootstrap over modules) %, N-weighted mean {wm:.3f} %, "
@@ -105,6 +118,16 @@ cen = e.sort_values("N", ascending=False).head(25)
 mc, sc = boot_median(cen.res_pct_oos)
 print(f"  25 highest-N modules: median {mc:.3f} +- {sc:.3f} %, range {cen.res_pct_oos.min():.2f}-{cen.res_pct_oos.max():.2f}")
 e = e.assign(res_err_approx=e.res_pct_oos / np.sqrt(2 * e.N))     # Gaussian-limit sigma error: sigma/sqrt(2N); the table has no per-module error
+if "res_pct_cb_oos" in e:
+    d = e[np.isfinite(e.res_pct_cb_oos) & (e.res_err_g2_oos > 0)]
+    mcb, scb = boot_median(d.res_pct_cb_oos); mg, sg = boot_median(d.res_pct_g2_oos)
+    dd = d.res_pct_g2_oos - d.res_pct_cb_oos
+    print(f"  CB vs gauss2s on the {len(d)} modules with both: median CB {mcb:.3f} +- {scb:.3f} %, range {d.res_pct_cb_oos.min():.2f}-{d.res_pct_cb_oos.max():.2f}; "
+          f"gauss2s {mg:.3f} +- {sg:.3f} %, range {d.res_pct_g2_oos.min():.2f}-{d.res_pct_g2_oos.max():.2f}; median shift (g2 - CB) {dd.median():+.3f} %, "
+          f"modules |g2 - CB| > 3 x err(g2): {int((dd.abs() > 3 * d.res_err_g2_oos).sum())} of {len(d)}, median g2 error {d.res_err_g2_oos.median():.3f} %, median chi2/ndf (g2) "
+          f"{(d.chi2_g2_oos / d.ndf_g2_oos).median():.1f}")
+    top = d.assign(dd=dd, pull=dd / d.res_err_g2_oos).reindex(dd.abs().sort_values(ascending=False).index).head(8)
+    print("  most affected (g2 - CB, % / pull): " + "; ".join(f"{r.module} {r.dd:+.3f} ({r.pull:+.1f} s; CB {r.res_pct_cb_oos:.3f}, g2 {r.res_pct_g2_oos:.3f})" for r in top.itertuples()))
 print(f"  approx per-module stat error res/sqrt(2N): median {e.res_err_approx.median():.3f} %, range {e.res_err_approx.min():.3f}-{e.res_err_approx.max():.3f}")
 for s_ in ("all", "ep"):
     t = tmod[(tmod["sample"] == s_) & (tmod.status == "ok")]
@@ -150,8 +173,10 @@ def panel(ax, v, e, ylabel, fit_row, logy=False):
             ax.annotate(f"{p:+.0f}s", (i, yy), fontsize=6, color="r", xytext=(2, 4), textcoords="offset points")
 
 with PdfPages(D / f"stability_{DATE}.pdf") as pdf:
-    fig, ax = plt.subplots(3, 2, figsize=(14, 14))
+    fig, ax = plt.subplots((len(quant) + 1) // 2, 2, figsize=(14, 4.7 * ((len(quant) + 1) // 2)))
     fa = fits[fits.fit_set == "all"].set_index("quantity")
+    for a_ in ax.ravel()[len(quant):]:
+        a_.axis("off")
     for a_, (name, v, e_) in zip(ax.ravel(), quant):
         panel(a_, v, e_, name, fa.loc[name].to_dict() | {"quantity": name}, logy=v in ("f_any_pct",))
     fig.suptitle(f"{RT}, {len(runs)} farm runs: run-to-run stability (line: weighted constant fit over all runs; red: >3 sigma pulls)")
@@ -188,7 +213,7 @@ for q in ("f_any", "f1", "f2", "f3", "f4", "f5", "cut", "k2"):
     p, lo, hi = wilson(b[f"{q}_n"].sum(), b.n_kept.sum())
     v = b[f"{q}_pct"]
     print(f"  {q:6s} merged {p:.4f} [{lo:.4f}, {hi:.4f}] %; run-to-run mean {v.mean():.4f} +- {v.std(ddof=1) / np.sqrt(len(v)):.4f} (SE of values), rms {v.std(ddof=1):.4f}, min {v.min():.4f}, max {v.max():.4f}")
-for name, v in (("central sigma_E/E oos (%)", "res_cb_oos"), ("time all (ps)", "t_all"), ("time e-p (ps)", "t_ep")):
+for name, v in (("central sigma_E/E oos (%)", "res_cb_oos"),) + ((("central sigma_E/E oos, Gaussian 2 sigma (%)", "res_g2_oos"),) if HAVE_G2 else ()) + (("time all (ps)", "t_all"), ("time e-p (ps)", "t_ep")):
     x = nm[v].dropna(); x = x[np.isfinite(x)]
     print(f"  {name}: {len(x)} runs, unweighted mean {x.mean():.4f} +- {x.std(ddof=1) / np.sqrt(len(x)):.4f}, rms {x.std(ddof=1):.4f}, min {x.min():.3f} (run {x.idxmin()}), max {x.max():.3f} (run {x.idxmax()})")
 rm_ = rmod[rmod.n_kept >= 100000].sort_values("f_any_pct", ascending=False).head(5)

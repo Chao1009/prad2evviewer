@@ -77,8 +77,35 @@ def test_dry_run(tmp_path, capsys):
 def test_stage2_dry_run(tmp_path, capsys):
     assert mw.main(["--dry-run", "--stage", "2", "--rt", "2p24GeV_H2", "--out-dir", str(tmp_path)]) == 0
     jobs = [ln for ln in capsys.readouterr().out.splitlines() if ln.startswith("swif2 add-job")]
-    assert len(jobs) == 56 and "farm_stage2.sh --rt 2p24GeV_H2 --chunk 0 --runs 25205" in jobs[0]
+    k = int(CFG["FS_STAGE2_CHUNK"])
+    assert len(jobs) == -(-56 // k) and "farm_stage2.sh --rt 2p24GeV_H2 --chunk 0 --runs 25205" in jobs[0]
     assert all("-stdout /dev/null -stderr /dev/null" in ln and "/volatile" not in ln.split(" bash ")[0] for ln in jobs)
+    assert not any("--chain" in ln or "_v4" in ln for ln in jobs)
+    assert (tmp_path / f"swif2_report_2p24GeV_H2_{CFG['FS_TAG']}.sh").exists()
+
+
+def test_stage2_v4_dry_run(tmp_path, capsys):
+    tag = CFG["FS_TAG"]
+    assert mw.main(["--dry-run", "--stage", "2", "--chain", "v4", "--rt", "2p24GeV_H2", "--out-dir", str(tmp_path)]) == 0
+    lines = capsys.readouterr().out.splitlines()
+    jobs = [ln for ln in lines if ln.startswith("swif2 add-job")]
+    k = int(CFG["FS_STAGE2_CHUNK"])
+    assert len(jobs) == -(-56 // k)
+    assert all(f"-workflow farm_report_2p24GeV_H2_v4_{tag} " in ln and ln.endswith(" --chain v4") for ln in jobs)
+    assert "-name fr_2p24GeV_H2_0_v4 " in jobs[0] and "farm_stage2.sh --rt 2p24GeV_H2 --chunk 0 --runs 25205" in jobs[0]
+    assert lines[-1] == f"swif2 run -workflow farm_report_2p24GeV_H2_v4_{tag}"
+    assert (tmp_path / f"swif2_report_2p24GeV_H2_v4_{tag}.sh").exists() and (tmp_path / f"jobs_report_2p24GeV_H2_v4_{tag}.tsv").exists()
+    assert not (tmp_path / f"swif2_report_2p24GeV_H2_{tag}.sh").exists()
+    with pytest.raises(SystemExit):
+        mw.main(["--dry-run", "--chain", "v4", "--rt", "2p24GeV_H2", "--out-dir", str(tmp_path)])        # stage 1 is always v3
+
+
+def test_stage2_no_single_run_tail(tmp_path, capsys, monkeypatch):
+    rl, _ = _fake_listing(tmp_path)                                    # 3 runs, chunk 2 -> one chunk of 3 (no 1-run chunk without ring calibration)
+    monkeypatch.setattr(mw, "load_config", lambda: dict(CFG, FS_STAGE2_CHUNK="2"))
+    assert mw.main(["--dry-run", "--stage", "2", "--rt", "2p24GeV_H2", "--runlist", str(rl), "--out-dir", str(tmp_path / "g")]) == 0
+    jobs = [ln for ln in capsys.readouterr().out.splitlines() if ln.startswith("swif2 add-job")]
+    assert len(jobs) == 1 and "--runs 25205,25211,25213" in jobs[0]
 
 
 def _fake_listing(tmp_path, runs=(25205, 25211, 25213)):

@@ -54,13 +54,35 @@ v3 and v4 rows coexist; Ta rows are always v3. `compare_farm_local.py v4` checks
 
 Local tools (`local/`): `fit_energy.py --stage2-table` writes only the stage-2 Table 21 (`table21_stage2`); `--allow-mixed-provenance` (all local tools) accepts reruns and chunks made by another commit or runlist version, recording them in the header (`mixed_provenance`); `table21` run rows carry the manifest `calib` flags (the job `energy_module` sums leave those runs out) and `scan_summary.py` excludes poscorr-skipped runs from the resolution fits and runs without a time sample from the timing tables (`notes_<date>.txt`).
 
+### Per-module energy fit (`local/fit_energy.py --module-fit gauss2s|cb`, default `gauss2s` since 2026-12-30)
+
+User decision 2026-12-30: the Moller (e-e) peak sits below the elastic e-p peak in some modules and biases the single Crystal Ball, so the per-module
+energy resolution is the **iterated Gaussian within +-2 sigma of the elastic peak** (`fit_energy.gauss2s`) on the run-summed histogram of x = E - E'_M
+(in sample for `res_pct`, out of sample for `res_pct_oos`), sigma/mu = 100 sigma / (E'_M + mu_x).
+* Seed (`g2_seed`): 3-bin running mean of the histogram; the elastic peak is the highest-x local maximum with smoothed height >= 20 % of the largest bin
+  (the Moller peak is below it, so a larger Moller peak does not capture the seed); mu0 = its bin centre, sigma0 = half-maximum crossing on its HIGH-x side / 1.1774
+  (the low-x side carries the Moller peak and tail), sigma0 >= 1.25 bins. No interior maximum: the argmax.
+* Valley rule: when a prominent peak lies below the elastic one, the fit window never extends below the minimum of the smoothed histogram between the two
+  (at 0.73 GeV the Moller hump lies about 2-3 sigma below the elastic one and an unrestricted window runs onto it).
+* Iteration: a bin-integrated Gaussian (N, mu, sigma; unweighted `curve_fit`, as `BM.fit_curve`) is fitted to the bins whose centres lie in mu +- 2 sigma of the
+  previous fit; stop when |d mu| < 0.05 sigma and |d sigma| < 1 % sigma (or the window repeats the previous bin set), at most 10 iterations. Not converged
+  (`fit_status_oos = nonconv`, `conv_g2_oos = 0`: values of the last fit kept, red frame in the spectra PDF; typically a two-bin-set limit cycle with
+  |d sigma| ~ 1 %), fewer than 50 counts or 5 bins in the window (`few`, NaN) and a failed least-squares (`nofit`) are flagged, never masked.
+* Errors: sigma/mu error from the `curve_fit` covariance scaled by the residual variance (`res_err_g2_oos`), chi2/ndf Pearson in the final window (variance
+  max(model, 1), ndf = bins - 3), `n_win_g2_oos`, `iter_g2_oos`. chi2/ndf is large at high N: the peak is not exactly Gaussian.
+`energy_module` carries the chosen fit in `res_pct[_oos]` / `mu_x[_oos]` / `sigma[_oos]` (column `fit`) and always the two fits side by side
+(`res_pct_cb[_oos]`, `res_pct_g2[_oos]`). The Table 21 central per-split resolution stays on the Crystal Ball definition (`res_cb_oos`, comparable with the
+earlier results); the Gaussian within 2 sigma of the same splits (`res_g2_oos`, `BM.gauss_2sigma`, seeded from the CB fit, 5 iterations) is listed alongside it in
+`table21` and, since 20261230, in `stability_{runs,fits}` (`scan_summary.py`: constant fit and pulls per run, per-module CB-versus-Gaussian comparison).
+
 ### Per-module spectra (`local/module_spectra.py`)
 
 `module_spectra.py --rt <rt> --in-dir out/local_pass1_<tag>_<rt>_<N>runs [--tree out/pass1_20261219] [--date YYYYMMDD] [--axis-majority] [--allow-mixed-provenance]`
 writes `module_spectra_<rt>_<date>.pdf` into the products directory: a cover page (run set, fit definitions, colour code, counts of failed and excluded
 modules), then A4 pages of 4 x 6 panels ordered by module number, energy pages first and time pages after. Energy panel: the run-summed out-of-sample
-histogram of x = E - E'_M that `fit_energy.py` fits (`res_pct_oos`), Crystal Ball overlaid, mu_x, sigma/mu with error and chi2/ndf. Time panel: the e-p RF
-residual with the `fit_time.py` core Gaussian, sigma_t with error. The fits are the tables' own functions (`cb_single`, `gauss_core`), the run set comes from
+histogram of x = E - E'_M that `fit_energy.py` fits (`res_pct_oos`), the table's fit overlaid (Gaussian +-2 sigma with its window shaded since 20261230, Crystal Ball
+before), mu_x, sigma/mu with error and chi2/ndf. Time panel: the e-p RF
+residual with the `fit_time.py` core Gaussian, sigma_t with error. The fits are the tables' own functions (`gauss2s` or `cb_single` as the table's `fit` column says, `gauss_core`), the run set comes from
 the table header and each panel number is checked against the table entry (cover page; `--strict` exits 1 on a difference). Modules without events are counted,
 not drawn; red frames mark failed or excluded fits, grey frames empty ones. About 15 s per energy, about 1.2 MB, 18 pages. Needs `prad2py` on `PYTHONPATH`.
 

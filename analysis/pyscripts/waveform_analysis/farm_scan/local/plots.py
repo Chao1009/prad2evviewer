@@ -165,7 +165,8 @@ def page_maps(rt, emod, tmod, rmod):
     t = {r["module"]: fc.fl(r["sig_core_ps"]) for r in sel(tmod, sample="all")}
     f = {r["module"]: fc.fl(r["f_any_pct"]) for r in rmod}
     o = {r["module"]: fc.fl(r["occ_rel_median"]) for r in rmod}
-    draw_map(ax[0, 0], geo, e, "energy resolution (CB, in sample)", "sigma_M / mu_M (%)")
+    meth = next((r.get("fit") for r in sel(emod, source="job") if r.get("fit")), "cb")           # tables before 20261230 carry no `fit` column: Crystal Ball
+    draw_map(ax[0, 0], geo, e, "energy resolution (%s, in sample)" % ("Gaussian +-2 sigma" if meth == "gauss2s" else "CB"), "sigma_M / mu_M (%)")
     draw_map(ax[0, 1], geo, t, "time resolution (all clusters)", "sigma_core (ps)")
     draw_map(ax[1, 0], geo, f, "exotic rate f1..f5", "% of kept channels", log=True)
     draw_map(ax[1, 1], geo, o, "occupancy / rt median", "relative occupancy", log=True)

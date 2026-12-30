@@ -253,15 +253,20 @@ def test_scan_summary_honours_flags(tmp_path):
         shutil.copy(f, d / f.name)
     cmd = [sys.executable, str(FS / "local" / "scan_summary.py"), "--rt", "0p73GeV_H2", "--out-dir", str(d), "--date", "20261228", "--exclude", "24597", "24645"]
     subprocess.run(cmd, check=True, capture_output=True)
-    assert (d / "stability_runs_20261228.tsv").read_bytes() == (src / "stability_runs_20261228.tsv").read_bytes()
-    assert (d / "stability_fits_20261228.tsv").read_bytes() == (src / "stability_fits_20261228.tsv").read_bytes()
+    import pandas as pd
+    # since 20261230 the stability products also carry the per-split Gaussian +-2 sigma (res_g2_oos): everything else equals the committed-era products
+    rn, ro = (pd.read_csv(x / "stability_runs_20261228.tsv", sep="\t") for x in (d, src))
+    assert set(ro.columns) <= set(rn.columns) and set(rn.columns) - set(ro.columns) == {"res_g2_oos", "res_g2_oos_se", "res_g2_oos_pull"}
+    pd.testing.assert_frame_equal(rn[ro.columns], ro)
+    fn, fo = (pd.read_csv(x / "stability_fits_20261228.tsv", sep="\t") for x in (d, src))
+    pd.testing.assert_frame_equal(fn[~fn.quantity.str.contains("Gaussian")].reset_index(drop=True), fo)
+    assert fn.quantity.str.contains("Gaussian").sum() == 2
     assert "24597" in (d / "notes_20261228.txt").read_text() and "24551" not in (d / "notes_20261228.txt").read_text()
     h, rows = fs_io.read_tsv(d / "farm_scan_0p73GeV_H2_table21_20261228.tsv")
     for r in rows:
         r["calib"] = "gains=unity,poscorr=skipped" if r.get("run") == "24551" and r["kind"] == "run" else ""
     fs_io.write_tsv(d / "farm_scan_0p73GeV_H2_table21_20261228.tsv", h, rows)
     subprocess.run(cmd, check=True, capture_output=True)
-    import pandas as pd
     a = pd.read_csv(d / "stability_runs_20261228.tsv", sep="\t").set_index("run")
     assert math.isnan(a.loc[24551, "res_cb_oos"]) and a.loc[24581, "res_cb_oos"] > 3.0
     assert "run 24551: calibration flags gains=unity,poscorr=skipped" in (d / "notes_20261228.txt").read_text()

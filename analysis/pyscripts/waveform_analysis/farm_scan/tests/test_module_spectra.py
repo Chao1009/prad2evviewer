@@ -52,15 +52,17 @@ def synth():
 
 def test_energy_fit_equals_fit_energy():
     mod, _ = synth()
-    ref = fit_energy.fit_hists(mod)
-    fits = [ms.energy_fit(mod, j) for j in range(4)]
-    for j, r in enumerate(fits):
-        assert (math.isnan(r["mu"]) and math.isnan(ref["mu_x_oos"][j])) or r["mu"] == ref["mu_x_oos"][j]
-        assert (math.isnan(r["sigma"]) and math.isnan(ref["sigma_oos"][j])) or r["sigma"] == ref["sigma_oos"][j]
-    assert [r["status"] for r in fits] == ["ok", "ok", "fail", "no_data"]
-    assert fits[0]["res"] == pytest.approx(100 * ref["sigma_oos"][0] / (700.0 + ref["mu_x_oos"][0]))
-    assert fits[0]["res_err"] > 0 and fits[0]["ndf"] > 0 and fits[0]["curve"] is not None
-    assert fits[2]["curve"] is None and math.isnan(fits[2]["res"])
+    for method, ok_status in (("cb", ["ok", "ok", "fail", "no_data"]), ("gauss2s", ["ok", "ok", "fail", "no_data"])):
+        ref = fit_energy.fit_hists(mod, method)
+        fits = [ms.energy_fit(mod, j, method=method) for j in range(4)]
+        for j, r in enumerate(fits):
+            assert (math.isnan(r["mu"]) and math.isnan(ref["mu_x_oos"][j])) or r["mu"] == ref["mu_x_oos"][j]
+            assert (math.isnan(r["sigma"]) and math.isnan(ref["sigma_oos"][j])) or r["sigma"] == ref["sigma_oos"][j]
+        assert [r["status"] for r in fits] == ok_status
+        assert fits[0]["res"] == pytest.approx(100 * ref["sigma_oos"][0] / (700.0 + ref["mu_x_oos"][0]))
+        assert fits[0]["res_err"] > 0 and fits[0]["ndf"] > 0 and fits[0]["curve"] is not None
+        assert fits[2]["curve"] is None and math.isnan(fits[2]["res"])
+    assert ms.energy_fit(mod, 0)["method"] == "gauss2s" and ms.energy_fit(mod, 0)["window"] is not None      # default fit = gauss2s
 
 
 def test_time_fit_equals_fit_time():
@@ -101,7 +103,9 @@ def test_panel_numbers_equal_table_entries():
     names = np.asarray(emod["modules"]).astype(str)
     live = [j for j in range(len(names)) if emod["n_pool_mod"][j] > 0]
     sample = sorted(set(live[::25] + [int(np.flatnonzero(names == w)[0]) for w in fc.WATCH]))
-    ef = [ms.energy_fit(emod, j) for j in sample]
+    method = next(iter(er.values())).get("fit", "cb")             # the table's own fit (gauss2s since 20261230)
+    ef = [ms.energy_fit(emod, j, method=method) for j in sample]
     tf = [ms.time_fit(tmod, j) for j in sample]
     n, bad, msg = ms.check_tables(ef, tf, er, tr)
-    assert n == 6 * len(sample) and bad == 0, msg
+    assert n == (7 if method == "gauss2s" else 6) * len(sample)
+    assert bad == 0, msg
