@@ -16,12 +16,15 @@ import matplotlib.pyplot as plt
 
 WA = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 OUT = os.path.join(WA, "farm_scan", "out")
-SETS = [  # rt, directory, flagged runs, dropped runs (no kept channels)
-    ("0p73GeV_H2", "local_pass1_20261219_0p73GeV_H2_23runs", {24597, 24645}, set()),
-    ("2p24GeV_H2", "local_pass1_20261219_2p24GeV_H2_55runs", {25319, 25332, 25357}, set()),
-    ("3p49GeV_H2", "local_pass1_20261219_3p49GeV_H2_88runs", {24689, 24730, 24838, 24856, 24920},
-     {24798, 24799, 24801, 24805, 24806, 24807, 24812}),
+SETS = [  # rt, directory, product date, flagged runs, dropped runs (no kept channels)
+    ("0p73GeV_H2", "local_pass1_20261219_0p73GeV_H2_23runs", "20261228", {24597, 24645}, set()),
+    ("2p24GeV_H2", "local_pass1_20261219_2p24GeV_H2_56runs", "20261229", {25319, 25332, 25357},
+     set()),
+    ("3p49GeV_H2", "local_pass1_20261219_3p49GeV_H2_82runs", "20261229",
+     {24689, 24730, 24838, 24856, 24918, 24920}, set()),
 ]
+# stage-2 Table 21 rows (rt row of fit_energy --stage2-table), where they exist
+STAGE2 = {"0p73GeV_H2": "farm_scan_0p73GeV_H2_table21_stage2_20261229.tsv"}
 COLORS = {"0p73GeV_H2": "#2a78d6", "2p24GeV_H2": "#eb6834", "3p49GeV_H2": "#1baf7a"}
 BOUNDARIES = {"0p73GeV_H2": [24581, 24603, 24633], "3p49GeV_H2": [24671, 24817, 24835]}
 REF_T21 = os.path.join(WA, "energy_resolution", "improvement", "control_phase2_v3_final.tsv")
@@ -53,9 +56,10 @@ def fnum(s):
 def record(e, q, v, err, src):
     NUMBERS.append((e, q, v, err, os.path.relpath(src, WA)))
 
-def load(date):
+def load(date_override=None):
     data = []
-    for rt, d, flagged, dropped in SETS:
+    for rt, d, date, flagged, dropped in SETS:
+        date = date_override or date
         base = os.path.join(OUT, d)
         p_fit = os.path.join(base, f"stability_fits_{date}.tsv")
         p_runs = os.path.join(base, f"stability_runs_{date}.tsv")
@@ -67,10 +71,23 @@ def load(date):
         runs = [r for r in read_tsv(p_runs) if int(r["run"]) not in dropped]
         rates = [r for r in read_tsv(p_rates)
                  if r["kind"] == "run" and int(r["run"]) not in dropped | flagged]
+        p_s2 = os.path.join(base, STAGE2[rt]) if rt in STAGE2 else None
         data.append(dict(rt=rt, E=ep_mev / 1000.0, flagged=flagged, fits=fits, runs=runs,
-                         rates=rates, p_fit=p_fit, p_runs=p_runs, p_rates=p_rates, p_t21=p_t21))
+                         rates=rates, p_fit=p_fit, p_runs=p_runs, p_rates=p_rates, p_t21=p_t21,
+                         p_s2=p_s2))
         record(ep_mev / 1000.0, "E' majority (GeV)", ep_mev / 1000.0, "", p_t21)
     return data
+
+def stage2_point(D):
+    """Stage-2 Table 21 rt row (mean +- SE over the split rows of all chunks), or None."""
+    if not D["p_s2"] or not os.path.exists(D["p_s2"]):
+        return None
+    rows = [r for r in read_tsv(D["p_s2"]) if r["kind"] == "rt"]
+    if not rows:
+        return None
+    v, e = fnum(rows[0]["res_cb_oos"]), fnum(rows[0]["res_cb_oos_se"])
+    record(D["E"], "stage-2 Table 21 res_cb_oos (%) [rt row, mean over splits]", v, e, D["p_s2"])
+    return v, e
 
 def fit_point(D, q):
     r = D["fits"][q]
@@ -136,6 +153,10 @@ def fig_resolution(data, ref, path):
         if D["rt"] in ref:
             ax.errorbar(D["E"] + 0.06, *ref[D["rt"]], fmt="D", ms=5, mfc="white",
                         color=COLORS[D["rt"]], capsize=2, zorder=3)
+        s2pt = stage2_point(D)
+        if s2pt:
+            ax.errorbar(D["E"] - 0.06, *s2pt, fmt="s", ms=5, mfc="white", color=COLORS[D["rt"]],
+                        capsize=2, zorder=3)
     (E2, s2), (E3, s3) = pts["2p24GeV_H2"], pts["3p49GeV_H2"]
     a2 = (s2 ** 2 - s3 ** 2) / (1 / E2 - 1 / E3)
     b2 = s2 ** 2 - a2 / E2
@@ -150,8 +171,10 @@ def fig_resolution(data, ref, path):
     ax.plot(E, np.sqrt(a2 / E + b2), "--", color="#6b6b66", lw=1.2, zorder=2)
     h = [ax.errorbar([], [], [], fmt="o", color="#444441"),
          ax.errorbar([], [], [], fmt="D", mfc="white", color="#444441"),
+         ax.errorbar([], [], [], fmt="s", mfc="white", color="#444441"),
          plt.Line2D([], [], ls="--", color="#6b6b66")]
     ax.legend(h, ["farm pass 1, normal runs, constant fit", "local Table 21 (v3)",
+                  "stage-2 Table 21 (mean over splits)",
                   rf"$\sigma^2=a^2/E'+b^2$ through 2.24, 3.49 GeV: a={a:.2f}% GeV$^{{1/2}}$, b={b:.2f}%"],
               frameon=False, loc="upper right")
     energy_axis(ax)
@@ -259,7 +282,8 @@ def fig_runs(data, path):
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--out-dir", default="farm_scan/results/waveform_analysis_full_scan/figures")
-    ap.add_argument("--date", default="20261228")
+    ap.add_argument("--date", default=None,
+                    help="product date for every energy (default: per-energy dates in SETS)")
     args = ap.parse_args()
     out = args.out_dir if os.path.isabs(args.out_dir) else os.path.join(WA, args.out_dir)
     os.makedirs(out, exist_ok=True)
