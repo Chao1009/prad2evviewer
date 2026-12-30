@@ -1,688 +1,691 @@
 energy_GeV	quantity	value	error	source
-0.7267	E' majority (GeV)	0.7267		farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/farm_scan_0p73GeV_H2_table21_20261228.tsv
-2.2359	E' majority (GeV)	2.2359		farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/farm_scan_2p24GeV_H2_table21_20261229.tsv
-3.4796	E' majority (GeV)	3.4796		farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/farm_scan_3p49GeV_H2_table21_20261229.tsv
+0.7267	E' majority (GeV)	0.7267		farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/farm_scan_0p73GeV_H2_table21_20261230.tsv
+2.2359	E' majority (GeV)	2.2359		farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/farm_scan_2p24GeV_H2_table21_20261230.tsv
+3.4796	E' majority (GeV)	3.4796		farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/farm_scan_3p49GeV_H2_table21_20261230.tsv
 0.7267	local Table 21 v3 res_cb_oos (%)	3.15998	0.0184859	energy_resolution/improvement/control_phase2_v3_final.tsv
 2.2359	local Table 21 v3 res_cb_oos (%)	1.74583	0.00429129	energy_resolution/improvement/control_phase2_v3_final.tsv
 3.4796	local Table 21 v3 res_cb_oos (%)	1.4698	0.00711084	energy_resolution/improvement/control_phase2_v3_final.tsv
 0.7267	local e-p seed time sig_core_ps	129.24	0.24	cluster_time/ct_seed_resolution_ep_20261219.tsv
 2.2359	local e-p seed time sig_core_ps	83.92	0.07	cluster_time/ct_seed_resolution_ep_20261219.tsv
 3.4796	local e-p seed time sig_core_ps	75.27	0.1	cluster_time/ct_seed_resolution_ep_20261219.tsv
-0.7267	central e-p sigma_E/E oos (%) [excl_24597_24645 constant fit]	3.17414	0.00506257	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/stability_fits_20261228.tsv
+0.7267	central e-p sigma_E/E oos, Gaussian 2 sigma (%) [excl_24597_24645 constant fit]	3.64974	0.0116513	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/stability_fits_20261230.tsv
+0.7267	central e-p sigma_E/E oos (%) [excl_24597_24645 constant fit]	3.17414	0.00506257	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/stability_fits_20261230.tsv
 0.7267	stage-2 Table 21 res_cb_oos (%) [rt row, mean over splits]	3.17597	0.00484888	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/farm_scan_0p73GeV_H2_table21_stage2_20261229.tsv
-2.2359	central e-p sigma_E/E oos (%) [excl_25319_25332_25357 constant fit]	1.76716	0.00106732	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_fits_20261229.tsv
-3.4796	central e-p sigma_E/E oos (%) [excl_24689_24730_24838_24856_24918_24920 constant fit]	1.48071	0.00109027	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_fits_20261229.tsv
-	curve a (% sqrt(GeV)) through 2.24/3.49 farm points	2.41244		farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_fits_20261229.tsv
-	curve b (%) through 2.24/3.49 farm points	0.721063		farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_fits_20261229.tsv
-0.7267	curve prediction sigma_E/E (%) at 0.73 GeV E'	2.92037		farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_fits_20261229.tsv
-0.7267	time e-p sigma_core (ps) [excl_24597_24645 constant fit]	128.986	0.143662	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/stability_fits_20261228.tsv
-2.2359	time e-p sigma_core (ps) [excl_25319_25332_25357 constant fit]	84.0276	0.0325461	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_fits_20261229.tsv
-3.4796	time e-p sigma_core (ps) [excl_24689_24730_24838_24856_24918_24920 constant fit]	75.5082	0.0293942	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_fits_20261229.tsv
-0.7267	time all sigma_core (ps) [excl_24597_24645 constant fit]	141.938	0.503146	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/stability_fits_20261228.tsv
-2.2359	time all sigma_core (ps) [excl_25319_25332_25357 constant fit]	96.8476	0.0384061	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_fits_20261229.tsv
-3.4796	time all sigma_core (ps) [excl_24689_24730_24838_24856_24918_24920 constant fit]	81.8555	0.0661543	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_fits_20261229.tsv
-0.7267	f_any_pct run mean (n=21)	0.0745837	0.00220423	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/stability_runs_20261228.tsv
-0.7267	f_any merged (%) [Wilson68 lo=0.0742301 hi=0.0745644]	0.0743971	0.000167132	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/farm_scan_0p73GeV_H2_rates_run_20261228.tsv
-2.2359	f_any_pct run mean (n=53)	0.0919372	0.00105873	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	f_any merged (%) [Wilson68 lo=0.0917306 hi=0.0919021]	0.0918163	8.57071e-05	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/farm_scan_2p24GeV_H2_rates_run_20261229.tsv
-3.4796	f_any_pct run mean (n=76)	0.0815672	0.00215025	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	f_any merged (%) [Wilson68 lo=0.0812768 hi=0.0813996]	0.0813382	6.14009e-05	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/farm_scan_3p49GeV_H2_rates_run_20261229.tsv
-0.7267	cut_pct run mean (n=21)	0.25813	0.00199867	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/stability_runs_20261228.tsv
-0.7267	cut merged (%) [Wilson68 lo=0.258601 hi=0.259224]	0.258912	0.000311498	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/farm_scan_0p73GeV_H2_rates_run_20261228.tsv
-2.2359	cut_pct run mean (n=53)	0.0715325	0.000444226	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	cut merged (%) [Wilson68 lo=0.0713703 hi=0.0715215]	0.0714459	7.56118e-05	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/farm_scan_2p24GeV_H2_rates_run_20261229.tsv
-3.4796	cut_pct run mean (n=76)	0.0295489	0.000512639	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	cut merged (%) [Wilson68 lo=0.0294607 hi=0.0295346]	0.0294976	3.69857e-05	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/farm_scan_3p49GeV_H2_rates_run_20261229.tsv
-0.7267	k2_pct run mean (n=21)	1.90902	0.0190212	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/stability_runs_20261228.tsv
-0.7267	k2 merged (%) [Wilson68 lo=1.91435 hi=1.91603]	1.91519	0.000840135	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/farm_scan_0p73GeV_H2_rates_run_20261228.tsv
-2.2359	k2_pct run mean (n=53)	2.84992	0.00768117	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	k2 merged (%) [Wilson68 lo=2.84963 hi=2.85057]	2.8501	0.000470877	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/farm_scan_2p24GeV_H2_rates_run_20261229.tsv
-3.4796	k2_pct run mean (n=76)	3.09851	0.0349719	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	k2 merged (%) [Wilson68 lo=3.09877 hi=3.09951]	3.09914	0.00037324	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/farm_scan_3p49GeV_H2_rates_run_20261229.tsv
-0.7267	run 24551 res_cb_oos	3.20253	0.0249675	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/stability_runs_20261228.tsv
-0.7267	run 24581 res_cb_oos	3.17029	0.0125676	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/stability_runs_20261228.tsv
-0.7267	run 24583 res_cb_oos	3.16128	0.0171632	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/stability_runs_20261228.tsv
-0.7267	run 24584 res_cb_oos	3.1242	0.01869	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/stability_runs_20261228.tsv
-0.7267	run 24586 res_cb_oos	3.18548	0.0193056	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/stability_runs_20261228.tsv
-0.7267	run 24588 res_cb_oos	3.18117	0.0147893	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/stability_runs_20261228.tsv
-0.7267	run 24589 res_cb_oos	3.17073	0.022678	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/stability_runs_20261228.tsv
-0.7267	run 24590 res_cb_oos	3.15162	0.0245376	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/stability_runs_20261228.tsv
-0.7267	run 24597 res_cb_oos (flagged)	nan	nan	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/stability_runs_20261228.tsv
-0.7267	run 24603 res_cb_oos	3.1723	0.0250487	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/stability_runs_20261228.tsv
-0.7267	run 24604 res_cb_oos	3.17294	0.010656	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/stability_runs_20261228.tsv
-0.7267	run 24605 res_cb_oos	3.1413	0.0259789	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/stability_runs_20261228.tsv
-0.7267	run 24633 res_cb_oos	3.1457	0.0205916	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/stability_runs_20261228.tsv
-0.7267	run 24635 res_cb_oos	3.21038	0.0205145	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/stability_runs_20261228.tsv
-0.7267	run 24637 res_cb_oos	3.16656	0.0211794	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/stability_runs_20261228.tsv
-0.7267	run 24640 res_cb_oos	3.1738	0.0384166	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/stability_runs_20261228.tsv
-0.7267	run 24641 res_cb_oos	3.20871	0.0177326	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/stability_runs_20261228.tsv
-0.7267	run 24642 res_cb_oos	3.23244	0.0264386	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/stability_runs_20261228.tsv
-0.7267	run 24645 res_cb_oos (flagged)	3.18444	0.0208378	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/stability_runs_20261228.tsv
-0.7267	run 24648 res_cb_oos	3.21031	0.0256037	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/stability_runs_20261228.tsv
-0.7267	run 24653 res_cb_oos	3.16369	0.0244222	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/stability_runs_20261228.tsv
-0.7267	run 24655 res_cb_oos	3.18379	0.0249014	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/stability_runs_20261228.tsv
-0.7267	run 24662 res_cb_oos	3.15795	0.0203085	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/stability_runs_20261228.tsv
-0.7267	run 24551 t_ep	128.622	0.364563	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/stability_runs_20261228.tsv
-0.7267	run 24581 t_ep	130.471	0.293003	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/stability_runs_20261228.tsv
-0.7267	run 24583 t_ep	129.337	0.284926	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/stability_runs_20261228.tsv
-0.7267	run 24584 t_ep	129.149	0.277382	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/stability_runs_20261228.tsv
-0.7267	run 24586 t_ep	129.074	0.275976	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/stability_runs_20261228.tsv
-0.7267	run 24588 t_ep	128.003	0.281251	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/stability_runs_20261228.tsv
-0.7267	run 24589 t_ep	128.76	0.287169	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/stability_runs_20261228.tsv
-0.7267	run 24590 t_ep	128.929	0.281493	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/stability_runs_20261228.tsv
-0.7267	run 24597 t_ep (flagged)	nan	nan	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/stability_runs_20261228.tsv
-0.7267	run 24603 t_ep	128.363	0.321292	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/stability_runs_20261228.tsv
-0.7267	run 24604 t_ep	128.639	0.311374	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/stability_runs_20261228.tsv
-0.7267	run 24605 t_ep	128.183	0.306512	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/stability_runs_20261228.tsv
-0.7267	run 24633 t_ep	129.555	0.321931	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/stability_runs_20261228.tsv
-0.7267	run 24635 t_ep	129.428	0.316303	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/stability_runs_20261228.tsv
-0.7267	run 24637 t_ep	128.557	0.320972	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/stability_runs_20261228.tsv
-0.7267	run 24640 t_ep	129.533	0.323291	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/stability_runs_20261228.tsv
-0.7267	run 24641 t_ep	129.275	0.323761	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/stability_runs_20261228.tsv
-0.7267	run 24642 t_ep	130.372	0.333123	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/stability_runs_20261228.tsv
-0.7267	run 24645 t_ep (flagged)	128.313	0.317687	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/stability_runs_20261228.tsv
-0.7267	run 24648 t_ep	128.617	0.320137	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/stability_runs_20261228.tsv
-0.7267	run 24653 t_ep	129.059	0.328935	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/stability_runs_20261228.tsv
-0.7267	run 24655 t_ep	128.078	0.325306	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/stability_runs_20261228.tsv
-0.7267	run 24662 t_ep	128.688	0.326071	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/stability_runs_20261228.tsv
-0.7267	run 24551 t_all	131.333	0.128314	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/stability_runs_20261228.tsv
-0.7267	run 24581 t_all	140.999	0.078245	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/stability_runs_20261228.tsv
-0.7267	run 24583 t_all	141.039	0.0783406	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/stability_runs_20261228.tsv
-0.7267	run 24584 t_all	140.893	0.078398	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/stability_runs_20261228.tsv
-0.7267	run 24586 t_all	140.951	0.0783155	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/stability_runs_20261228.tsv
-0.7267	run 24588 t_all	140.993	0.0782972	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/stability_runs_20261228.tsv
-0.7267	run 24589 t_all	141.066	0.0781138	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/stability_runs_20261228.tsv
-0.7267	run 24590 t_all	140.874	0.0780219	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/stability_runs_20261228.tsv
-0.7267	run 24597 t_all (flagged)	144.333	2.42653	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/stability_runs_20261228.tsv
-0.7267	run 24603 t_all	146.506	0.08354	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/stability_runs_20261228.tsv
-0.7267	run 24604 t_all	146.281	0.0834564	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/stability_runs_20261228.tsv
-0.7267	run 24605 t_all	146.39	0.083719	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/stability_runs_20261228.tsv
-0.7267	run 24633 t_all	141.767	0.0782438	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/stability_runs_20261228.tsv
-0.7267	run 24635 t_all	141.76	0.078344	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/stability_runs_20261228.tsv
-0.7267	run 24637 t_all	141.679	0.0783122	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/stability_runs_20261228.tsv
-0.7267	run 24640 t_all	141.893	0.0784981	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/stability_runs_20261228.tsv
-0.7267	run 24641 t_all	142.029	0.0786236	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/stability_runs_20261228.tsv
-0.7267	run 24642 t_all	141.791	0.0784817	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/stability_runs_20261228.tsv
-0.7267	run 24645 t_all (flagged)	141.816	0.0785767	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/stability_runs_20261228.tsv
-0.7267	run 24648 t_all	141.683	0.078643	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/stability_runs_20261228.tsv
-0.7267	run 24653 t_all	141.987	0.0788264	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/stability_runs_20261228.tsv
-0.7267	run 24655 t_all	141.707	0.0786509	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/stability_runs_20261228.tsv
-0.7267	run 24662 t_all	142.056	0.0790687	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/stability_runs_20261228.tsv
-0.7267	run 24551 k2_pct	1.73993	0.00660238	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/stability_runs_20261228.tsv
-0.7267	run 24581 k2_pct	1.86681	0.00375294	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/stability_runs_20261228.tsv
-0.7267	run 24583 k2_pct	1.89676	0.00378811	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/stability_runs_20261228.tsv
-0.7267	run 24584 k2_pct	1.85671	0.00375371	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/stability_runs_20261228.tsv
-0.7267	run 24586 k2_pct	1.82117	0.00371656	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/stability_runs_20261228.tsv
-0.7267	run 24588 k2_pct	1.82981	0.00372154	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/stability_runs_20261228.tsv
-0.7267	run 24589 k2_pct	1.82855	0.00371118	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/stability_runs_20261228.tsv
-0.7267	run 24590 k2_pct	1.89567	0.00377807	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/stability_runs_20261228.tsv
-0.7267	run 24597 k2_pct (flagged)	3.7889	0.0321931	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/stability_runs_20261228.tsv
-0.7267	run 24603 k2_pct	1.82697	0.0036873	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/stability_runs_20261228.tsv
-0.7267	run 24604 k2_pct	1.80918	0.00367547	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/stability_runs_20261228.tsv
-0.7267	run 24605 k2_pct	1.88894	0.00375213	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/stability_runs_20261228.tsv
-0.7267	run 24633 k2_pct	1.87047	0.00372816	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/stability_runs_20261228.tsv
-0.7267	run 24635 k2_pct	1.99424	0.00384739	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/stability_runs_20261228.tsv
-0.7267	run 24637 k2_pct	1.9896	0.00384267	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/stability_runs_20261228.tsv
-0.7267	run 24640 k2_pct	2.01413	0.00387027	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/stability_runs_20261228.tsv
-0.7267	run 24641 k2_pct	1.90923	0.00377172	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/stability_runs_20261228.tsv
-0.7267	run 24642 k2_pct	1.97432	0.00383142	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/stability_runs_20261228.tsv
-0.7267	run 24645 k2_pct (flagged)	11.2654	0.00828878	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/stability_runs_20261228.tsv
-0.7267	run 24648 k2_pct	1.99332	0.00385409	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/stability_runs_20261228.tsv
-0.7267	run 24653 k2_pct	2.00444	0.00386017	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/stability_runs_20261228.tsv
-0.7267	run 24655 k2_pct	2.04622	0.00389734	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/stability_runs_20261228.tsv
-0.7267	run 24662 k2_pct	2.03296	0.00388986	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/stability_runs_20261228.tsv
-0.7267	pile-up k>=2 rate (%) [excl_24597_24645 constant fit]	1.91189	0.0179453	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/stability_fits_20261228.tsv
-2.2359	run 25205 res_cb_oos	1.7704	0.00374513	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25211 res_cb_oos	1.76913	0.00498225	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25213 res_cb_oos	1.7681	0.00887987	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25216 res_cb_oos	1.75935	0.0100153	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25217 res_cb_oos	1.76561	0.005589	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25218 res_cb_oos	1.75419	0.00871451	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25226 res_cb_oos	1.75453	0.00861577	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25228 res_cb_oos	1.75061	0.0105206	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25255 res_cb_oos	1.75908	0.00825315	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25257 res_cb_oos	1.7688	0.00727079	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25258 res_cb_oos	1.77835	0.00722394	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25260 res_cb_oos	1.76354	0.00684475	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25261 res_cb_oos	1.77269	0.00626893	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25264 res_cb_oos	1.77006	0.00394444	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25266 res_cb_oos	1.76077	0.00854769	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25267 res_cb_oos	1.76657	0.00799599	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25268 res_cb_oos	1.75959	0.00426813	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25272 res_cb_oos	1.76099	0.00644957	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25276 res_cb_oos	1.75763	0.00745652	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25281 res_cb_oos	1.76081	0.00846873	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25283 res_cb_oos	1.75053	0.0100471	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25285 res_cb_oos	1.75322	0.00673478	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25292 res_cb_oos	1.7578	0.0113572	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25293 res_cb_oos	1.76337	0.00594984	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25294 res_cb_oos	1.77702	0.00486083	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25295 res_cb_oos	1.76939	0.00540027	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25298 res_cb_oos	1.79442	0.0271657	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25299 res_cb_oos	1.76033	0.0101754	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25301 res_cb_oos	1.76034	0.00794495	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25311 res_cb_oos	1.7714	0.00687786	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25313 res_cb_oos	1.76679	0.00984505	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25315 res_cb_oos	1.76569	0.00620687	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25316 res_cb_oos	1.76072	0.00978262	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25317 res_cb_oos	1.771	0.00517731	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25319 res_cb_oos (flagged)	1.82259	0.00492191	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25320 res_cb_oos	1.75155	0.00914259	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25323 res_cb_oos	1.77721	0.00625537	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25324 res_cb_oos	1.77217	0.00280499	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25326 res_cb_oos	1.76639	0.00735166	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25328 res_cb_oos	1.7749	0.00783374	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25332 res_cb_oos (flagged)	1.76425	0.00860931	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25333 res_cb_oos	1.7626	0.0048606	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25334 res_cb_oos	1.75914	0.00879352	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25336 res_cb_oos	1.76636	0.00528507	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25337 res_cb_oos	1.76175	0.00795436	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25338 res_cb_oos	1.77272	0.00849233	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25339 res_cb_oos	1.75718	0.0104597	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25341 res_cb_oos	1.78098	0.00317422	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25349 res_cb_oos	1.76147	0.0121769	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25352 res_cb_oos	1.76662	0.0105378	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25353 res_cb_oos	1.75825	0.0152922	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25354 res_cb_oos	1.76025	0.00488179	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25357 res_cb_oos (flagged)	1.77718	0.00464865	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25358 res_cb_oos	1.75815	0.00653627	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25361 res_cb_oos	1.75179	0.00686084	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25367 res_cb_oos	1.77527	0.007377	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25205 t_ep	83.9755	0.146846	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25211 t_ep	83.5178	0.14837	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25213 t_ep	83.9769	0.148623	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25216 t_ep	84.3217	0.149591	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25217 t_ep	84.3782	0.150226	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25218 t_ep	83.8744	0.144538	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25226 t_ep	84.0161	0.149341	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25228 t_ep	83.7902	0.148801	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25255 t_ep	84.1346	0.146149	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25257 t_ep	84.1392	0.146201	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25258 t_ep	84.4113	0.145368	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25260 t_ep	84.0068	0.145115	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25261 t_ep	83.8569	0.14544	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25264 t_ep	84.0866	0.14468	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25266 t_ep	84.1571	0.145528	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25267 t_ep	83.9536	0.144342	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25268 t_ep	84.4175	0.145591	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25272 t_ep	83.6035	0.144253	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25276 t_ep	84.0264	0.144692	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25281 t_ep	83.7161	0.144473	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25283 t_ep	84.1057	0.145904	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25285 t_ep	nan	nan	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25292 t_ep	84.2904	0.146577	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25293 t_ep	83.8705	0.14596	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25294 t_ep	84.3202	0.147318	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25295 t_ep	83.8407	0.146378	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25298 t_ep	84.0871	0.152837	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25299 t_ep	83.9512	0.145376	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25301 t_ep	83.9159	0.145027	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25311 t_ep	83.7335	0.145247	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25313 t_ep	83.8868	0.146003	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25315 t_ep	84.231	0.146686	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25316 t_ep	84.4264	0.145888	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25317 t_ep	84.2858	0.146123	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25319 t_ep (flagged)	83.0708	0.280888	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25320 t_ep	84.0418	0.146244	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25323 t_ep	84.0007	0.147479	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25324 t_ep	84.1527	0.14051	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25326 t_ep	84.0738	0.147132	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25328 t_ep	83.6179	0.14568	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25332 t_ep (flagged)	84.2002	0.145851	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25333 t_ep	84.443	0.147109	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25334 t_ep	84.0892	0.145986	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25336 t_ep	84.2088	0.146261	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25337 t_ep	83.9049	0.14583	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25338 t_ep	83.801	0.14602	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25339 t_ep	84.0855	0.14558	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25341 t_ep	83.6921	0.145314	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25349 t_ep	84.2272	0.149489	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25352 t_ep	83.646	0.145606	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25353 t_ep	83.9847	0.147685	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25354 t_ep	83.7301	0.145203	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25357 t_ep (flagged)	84.2592	0.147557	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25358 t_ep	83.9389	0.154811	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25361 t_ep	84.3079	0.147008	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25367 t_ep	84.2303	0.144976	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25205 t_all	96.8495	0.0746857	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25211 t_all	96.9676	0.0754046	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25213 t_all	97.1089	0.0753906	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25216 t_all	97.1881	0.0755245	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25217 t_all	97.2732	0.0755731	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25218 t_all	96.7186	0.0742632	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25226 t_all	97.2174	0.0756846	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25228 t_all	96.7956	0.0753643	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25255 t_all	97.1222	0.0740649	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25257 t_all	96.944	0.0738113	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25258 t_all	96.9488	0.0735086	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25260 t_all	97.0441	0.0736437	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25261 t_all	96.9486	0.0738	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25264 t_all	97.035	0.0736007	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25266 t_all	97.3262	0.0738698	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25267 t_all	96.5647	0.073251	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25268 t_all	96.8467	0.0734208	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25272 t_all	96.7869	0.0732836	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25276 t_all	96.9321	0.0733241	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25281 t_all	96.8356	0.0734409	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25283 t_all	96.9052	0.0738412	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25285 t_all	nan	nan	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25292 t_all	96.9308	0.0740708	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25293 t_all	96.7089	0.07395	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25294 t_all	96.7608	0.0742432	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25295 t_all	96.6883	0.0740901	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25298 t_all	96.8985	0.0772703	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25299 t_all	96.8178	0.0738141	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25301 t_all	96.9913	0.0736842	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25311 t_all	96.6929	0.0738221	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25313 t_all	96.7533	0.0740973	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25315 t_all	96.7402	0.0740086	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25316 t_all	96.8186	0.0737338	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25317 t_all	96.7417	0.0737696	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25319 t_all (flagged)	98.4036	0.138442	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25320 t_all	96.9064	0.0740304	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25323 t_all	97.0734	0.0747947	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25324 t_all	95.395	0.0717457	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25326 t_all	96.8231	0.0743501	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25328 t_all	96.4738	0.0737608	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25332 t_all (flagged)	96.7722	0.0739586	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25333 t_all	96.8501	0.0741469	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25334 t_all	97.0531	0.0741648	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25336 t_all	96.9399	0.0739674	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25337 t_all	96.6987	0.0739537	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25338 t_all	96.6977	0.0740415	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25339 t_all	96.7403	0.0739644	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25341 t_all	96.6086	0.0739417	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25349 t_all	97.0792	0.0753345	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25352 t_all	96.8148	0.0740667	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25353 t_all	96.8033	0.0746373	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25354 t_all	96.6908	0.0738605	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25357 t_all (flagged)	96.9986	0.0744426	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25358 t_all	96.8893	0.0784103	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25361 t_all	97.0448	0.0743547	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25367 t_all	96.7664	0.0733059	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25205 k2_pct	2.94721	0.00359242	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25211 k2_pct	2.89335	0.00357285	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25213 k2_pct	2.81365	0.00352028	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25216 k2_pct	2.84044	0.00352945	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25217 k2_pct	2.88011	0.00355324	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25218 k2_pct	3.0652	0.00365915	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25226 k2_pct	2.92374	0.00358117	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25228 k2_pct	2.89226	0.00356304	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25255 k2_pct	2.95429	0.00352444	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25257 k2_pct	2.8335	0.00345337	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25258 k2_pct	2.86087	0.00345808	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25260 k2_pct	2.89001	0.00347641	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25261 k2_pct	2.85041	0.00346556	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25264 k2_pct	2.86655	0.00346111	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25266 k2_pct	2.80921	0.00343276	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25267 k2_pct	2.90745	0.00348159	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25268 k2_pct	2.8358	0.00343706	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25272 k2_pct	2.87145	0.0034607	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25276 k2_pct	2.84927	0.0034462	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25281 k2_pct	2.83669	0.00344212	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25283 k2_pct	2.81337	0.00344247	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25285 k2_pct	2.86861	0.0020536	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25292 k2_pct	2.84464	0.00347484	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25293 k2_pct	2.88934	0.00350115	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25294 k2_pct	2.80018	0.00346457	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25295 k2_pct	2.81236	0.0034591	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25298 k2_pct	2.88908	0.0036457	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25299 k2_pct	2.86568	0.00347543	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25301 k2_pct	2.84592	0.00345419	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25311 k2_pct	2.77245	0.00343225	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25313 k2_pct	2.80074	0.00345366	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25315 k2_pct	2.85599	0.00348854	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25316 k2_pct	2.79976	0.00344095	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25317 k2_pct	2.85962	0.00347685	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25319 k2_pct (flagged)	2.87608	0.00600905	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25320 k2_pct	2.78989	0.00344083	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25323 k2_pct	2.82471	0.00349491	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25324 k2_pct	2.90617	0.00352111	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25326 k2_pct	2.823	0.00347947	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25328 k2_pct	2.76944	0.00343125	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25332 k2_pct (flagged)	6.34534	0.00499856	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25333 k2_pct	2.80987	0.00345843	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25334 k2_pct	2.81057	0.00345204	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25336 k2_pct	2.76978	0.00342679	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25337 k2_pct	2.81854	0.00345737	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25338 k2_pct	2.81116	0.00346305	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25339 k2_pct	2.86445	0.00348704	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25341 k2_pct	2.84292	0.00347406	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25349 k2_pct	2.86244	0.00353134	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25352 k2_pct	2.78411	0.00343659	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25353 k2_pct	2.75907	0.00345189	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25354 k2_pct	2.87552	0.00348778	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25357 k2_pct (flagged)	5.87871	0.00485252	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25358 k2_pct	2.96193	0.00374207	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25361 k2_pct	2.8278	0.00346775	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	run 25367 k2_pct	2.79514	0.00342958	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261229.tsv
-2.2359	pile-up k>=2 rate (%) [excl_25319_25332_25357 constant fit]	2.84912	0.00742712	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_fits_20261229.tsv
-3.4796	run 24529 res_cb_oos	1.47602	0.00569444	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24531 res_cb_oos	1.47081	0.00689946	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24532 res_cb_oos	1.47533	0.0045844	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24671 res_cb_oos	1.4845	0.00626948	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24673 res_cb_oos	1.48026	0.00891648	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24674 res_cb_oos	1.46974	0.00709271	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24681 res_cb_oos	1.47123	0.00706335	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24682 res_cb_oos	1.50615	0.010412	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24685 res_cb_oos	1.46335	0.00750477	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24686 res_cb_oos	1.47898	0.0063506	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24689 res_cb_oos (flagged)	1.47694	0.00611713	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24691 res_cb_oos	1.45871	0.00798953	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24692 res_cb_oos	1.46618	0.00748152	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24694 res_cb_oos	1.4936	0.00518979	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24698 res_cb_oos	1.48054	0.00870172	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24700 res_cb_oos	1.45899	0.00781663	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24712 res_cb_oos	1.49437	0.00520472	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24713 res_cb_oos	1.4789	0.00801395	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24717 res_cb_oos	1.46672	0.00952649	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24719 res_cb_oos	1.47668	0.0069678	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24720 res_cb_oos	1.48727	0.00674835	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24728 res_cb_oos	1.4942	0.00569342	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24730 res_cb_oos (flagged)	1.47969	0.00524006	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24735 res_cb_oos	1.49661	0.00417593	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24736 res_cb_oos	1.4896	0.0074131	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24739 res_cb_oos	1.4846	0.0101785	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24741 res_cb_oos	1.48107	0.00636079	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24750 res_cb_oos	1.47314	0.008121	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24752 res_cb_oos	1.47912	0.00834159	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24753 res_cb_oos	1.48678	0.00687819	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24759 res_cb_oos	1.49007	0.00509729	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24762 res_cb_oos	1.48555	0.00838525	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24771 res_cb_oos	1.48474	0.00710724	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24817 res_cb_oos	1.45152	0.00862483	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24818 res_cb_oos	1.48041	0.00423129	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24819 res_cb_oos	1.47968	0.00639922	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24824 res_cb_oos	1.46254	0.00936536	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24827 res_cb_oos	1.47488	0.00906637	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24835 res_cb_oos	1.48739	0.0031141	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24837 res_cb_oos	1.47612	0.00527002	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24838 res_cb_oos (flagged)	1.48801	0.00773681	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24840 res_cb_oos	1.48505	0.00785078	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24841 res_cb_oos	1.47218	0.00849179	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24842 res_cb_oos	1.46134	0.0101881	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24843 res_cb_oos	1.47656	0.00511085	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24848 res_cb_oos	1.47934	0.00559693	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24850 res_cb_oos	1.47128	0.00973078	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24851 res_cb_oos	1.47404	0.00628995	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24854 res_cb_oos	1.47549	0.00592463	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24856 res_cb_oos (flagged)	1.47109	0.0058445	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24863 res_cb_oos	1.47694	0.00834104	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24864 res_cb_oos	1.46911	0.00772106	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24865 res_cb_oos	1.47316	0.00830214	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24869 res_cb_oos	1.47437	0.00792111	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24884 res_cb_oos	1.46573	0.00759816	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24885 res_cb_oos	1.46645	0.00947854	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24888 res_cb_oos	1.49281	0.00649113	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24889 res_cb_oos	1.49903	0.0201565	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24901 res_cb_oos	1.48819	0.00546159	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24903 res_cb_oos	1.4917	0.00367345	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24911 res_cb_oos	1.48517	0.00717378	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24913 res_cb_oos	1.48864	0.009652	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24915 res_cb_oos	1.48745	0.012744	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24917 res_cb_oos	1.48428	0.00786375	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24918 res_cb_oos (flagged)	nan	nan	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24919 res_cb_oos	1.47603	0.00991767	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24920 res_cb_oos (flagged)	3.70679	2.21897	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24923 res_cb_oos	1.47325	0.00897046	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24924 res_cb_oos	1.46946	0.0059565	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24929 res_cb_oos	1.47932	0.00767885	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24931 res_cb_oos	1.48725	0.00614852	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24932 res_cb_oos	1.48843	0.0056431	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24936 res_cb_oos	1.47817	0.00555697	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24938 res_cb_oos	1.48412	0.00726762	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24940 res_cb_oos	1.48074	0.0079112	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24941 res_cb_oos	1.48777	0.00876881	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24947 res_cb_oos	1.48707	0.00790955	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24948 res_cb_oos	1.47421	0.010408	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24949 res_cb_oos	1.46529	0.00756292	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24950 res_cb_oos	1.47638	0.00520176	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24955 res_cb_oos	1.47412	0.00710038	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24962 res_cb_oos	1.47624	0.00570677	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24529 t_ep	75.2858	0.118266	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24531 t_ep	75.5819	0.114367	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24532 t_ep	75.167	0.118219	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24671 t_ep	75.5111	0.127423	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24673 t_ep	75.2829	0.126035	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24674 t_ep	75.522	0.126272	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24681 t_ep	75.6174	0.126302	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24682 t_ep	75.3864	0.131233	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24685 t_ep	75.4731	0.126506	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24686 t_ep	75.6134	0.128082	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24689 t_ep (flagged)	97.8591	0.20162	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24691 t_ep	75.5816	0.123825	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24692 t_ep	75.4924	0.126463	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24694 t_ep	75.5832	0.127349	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24698 t_ep	75.3928	0.126538	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24700 t_ep	75.4107	0.126562	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24712 t_ep	75.8597	0.130526	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24713 t_ep	75.3989	0.127495	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24717 t_ep	75.3884	0.127463	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24719 t_ep	75.5003	0.12771	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24720 t_ep	75.8895	0.128161	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24728 t_ep	75.5436	0.127361	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24730 t_ep (flagged)	75.4764	0.127398	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24735 t_ep	75.1271	0.126917	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24736 t_ep	75.4157	0.127139	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24739 t_ep	75.5638	0.127332	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24741 t_ep	75.3364	0.127221	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24750 t_ep	75.655	0.128878	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24752 t_ep	75.4884	0.129307	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24753 t_ep	75.4597	0.132073	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24759 t_ep	75.4835	0.130695	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24762 t_ep	75.5091	0.129099	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24771 t_ep	77.0924	0.139332	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24817 t_ep	75.6423	0.126786	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24818 t_ep	75.4851	0.126642	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24819 t_ep	75.1511	0.125963	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24824 t_ep	75.3687	0.126353	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24827 t_ep	75.2758	0.127281	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24835 t_ep	75.7783	0.131709	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24837 t_ep	75.3838	0.126007	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24838 t_ep (flagged)	79.0707	0.15061	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24840 t_ep	75.3921	0.128199	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24841 t_ep	75.2621	0.127713	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24842 t_ep	75.4255	0.127779	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24843 t_ep	75.5106	0.127594	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24848 t_ep	75.4453	0.127255	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24850 t_ep	75.9057	0.127509	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24851 t_ep	75.8182	0.127975	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24854 t_ep	75.739	0.132728	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24856 t_ep (flagged)	84.2286	0.174362	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24863 t_ep	75.1056	0.127466	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24864 t_ep	75.474	0.127933	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24865 t_ep	75.4185	0.127934	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24869 t_ep	75.4496	0.128151	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24884 t_ep	75.482	0.127344	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24885 t_ep	75.4803	0.127861	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24888 t_ep	75.5301	0.127813	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24889 t_ep	75.5662	0.132238	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24901 t_ep	75.1701	0.128152	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24903 t_ep	75.2245	0.12787	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24911 t_ep	75.5362	0.128577	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24913 t_ep	75.3954	0.129106	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24915 t_ep	75.501	0.134855	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24917 t_ep	75.3623	0.128735	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24918 t_ep (flagged)	nan	nan	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24919 t_ep	75.824	0.129106	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24920 t_ep (flagged)	75.0502	0.134794	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24923 t_ep	75.4739	0.128366	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24924 t_ep	75.8181	0.129132	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24929 t_ep	75.5661	0.128866	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24931 t_ep	75.2414	0.127788	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24932 t_ep	75.2759	0.127877	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24936 t_ep	75.4892	0.128468	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24938 t_ep	75.4619	0.128327	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24940 t_ep	76.0608	0.128988	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24941 t_ep	75.7709	0.128928	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24947 t_ep	75.6126	0.129078	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24948 t_ep	75.255	0.128067	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24949 t_ep	75.717	0.128851	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24950 t_ep	75.7056	0.128973	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24955 t_ep	75.3364	0.12818	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24962 t_ep	75.5518	0.128696	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24529 t_all	80.7165	0.0673016	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24531 t_all	80.8107	0.065013	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24532 t_all	80.6032	0.0673591	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24671 t_all	82.314	0.0725745	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24673 t_all	82.1292	0.0717827	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24674 t_all	82.0946	0.071577	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24681 t_all	82.4421	0.071863	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24682 t_all	82.1412	0.0743719	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24685 t_all	82.1404	0.0717848	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24686 t_all	82.2072	0.0726309	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24689 t_all (flagged)	118.195	0.127679	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24691 t_all	81.6574	0.0703585	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24692 t_all	82.2482	0.071835	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24694 t_all	82.2906	0.0724137	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24698 t_all	82.2938	0.0719332	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24700 t_all	82.2552	0.0719591	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24712 t_all	82.763	0.0739573	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24713 t_all	82.2501	0.0725851	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24717 t_all	82.5675	0.0727902	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24719 t_all	82.3809	0.0728271	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24720 t_all	82.741	0.0730036	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24728 t_all	82.4785	0.0725484	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24730 t_all (flagged)	82.2858	0.0725975	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24735 t_all	82.197	0.0724968	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24736 t_all	82.1693	0.0725363	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24739 t_all	82.3674	0.0726291	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24741 t_all	82.2909	0.0726589	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24750 t_all	82.1359	0.073177	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24752 t_all	82.2429	0.073807	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24753 t_all	82.8076	0.0756294	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24759 t_all	82.4732	0.0746185	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24762 t_all	82.0859	0.0735472	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24771 t_all	84.2307	0.0796946	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24817 t_all	81.2749	0.0721329	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24818 t_all	81.3599	0.0722673	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24819 t_all	81.1103	0.0717565	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24824 t_all	81.3785	0.0720244	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24827 t_all	81.3262	0.0726186	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24835 t_all	83.9372	0.0740953	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24837 t_all	81.5822	0.0718572	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24838 t_all (flagged)	84.8116	0.0847717	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24840 t_all	81.596	0.0730516	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24841 t_all	81.4873	0.0727853	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24842 t_all	81.5518	0.0728547	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24843 t_all	81.7101	0.0727564	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24848 t_all	81.5218	0.0723997	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24850 t_all	81.6053	0.0724552	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24851 t_all	81.7187	0.0726826	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24854 t_all	81.6237	0.0754754	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24856 t_all (flagged)	89.7286	0.0975644	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24863 t_all	81.5308	0.0729571	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24864 t_all	81.5338	0.072743	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24865 t_all	81.6329	0.0728513	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24869 t_all	81.5373	0.0727896	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24884 t_all	81.5128	0.0724251	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24885 t_all	81.4536	0.0724844	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24888 t_all	81.4573	0.0725652	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24889 t_all	81.6083	0.075027	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24901 t_all	81.3432	0.0729307	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24903 t_all	81.6463	0.0730334	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24911 t_all	81.6509	0.0732186	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24913 t_all	81.6061	0.0735356	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24915 t_all	81.8942	0.0768093	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24917 t_all	81.4487	0.0730334	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24918 t_all (flagged)	192.886	1.64842	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24919 t_all	81.8622	0.0734409	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24920 t_all (flagged)	81.5057	0.0771744	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24923 t_all	81.382	0.07314	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24924 t_all	81.7926	0.0734535	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24929 t_all	81.512	0.0730461	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24931 t_all	81.7063	0.073298	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24932 t_all	81.6045	0.0731799	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24936 t_all	81.752	0.0733368	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24938 t_all	81.5834	0.0731878	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24940 t_all	82.0824	0.0734212	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24941 t_all	81.8052	0.073435	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24947 t_all	81.7032	0.0736354	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24948 t_all	81.7004	0.0732908	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24949 t_all	81.8065	0.0734374	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24950 t_all	81.5534	0.0733214	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24955 t_all	81.6629	0.0733785	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24962 t_all	81.5599	0.073416	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24529 k2_pct	2.35969	0.00284152	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24531 k2_pct	2.29345	0.00281212	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24532 k2_pct	2.27514	0.00279058	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24671 k2_pct	2.73284	0.00306311	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24673 k2_pct	2.86837	0.00309511	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24674 k2_pct	2.85643	0.00308064	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24681 k2_pct	2.85378	0.00307968	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24682 k2_pct	2.87914	0.00321092	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24685 k2_pct	2.8706	0.00309115	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24686 k2_pct	2.85088	0.00311383	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24689 k2_pct (flagged)	3.68793	0.00369897	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24691 k2_pct	3.0168	0.00317481	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24692 k2_pct	3.05069	0.00317193	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24694 k2_pct	3.0361	0.00318296	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24698 k2_pct	3.02486	0.00316106	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24700 k2_pct	3.02186	0.00315677	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24712 k2_pct	3.16047	0.00327854	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24713 k2_pct	3.24401	0.00327499	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24717 k2_pct	3.26267	0.00328291	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24719 k2_pct	3.24561	0.00327619	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24720 k2_pct	3.24982	0.0032798	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24728 k2_pct	3.16886	0.00323819	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24730 k2_pct (flagged)	7.10034	0.00465238	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24735 k2_pct	3.27399	0.0032888	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24736 k2_pct	3.24212	0.00327176	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24739 k2_pct	3.24583	0.00327569	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24741 k2_pct	3.28019	0.00329215	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24750 k2_pct	3.31268	0.00332482	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24752 k2_pct	3.34675	0.00333575	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24753 k2_pct	3.26895	0.00331455	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24759 k2_pct	3.36681	0.00336236	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24762 k2_pct	3.34109	0.00334315	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24771 k2_pct	3.50896	0.00341849	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24817 k2_pct	2.52689	0.00298767	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24818 k2_pct	2.5401	0.00299196	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24819 k2_pct	2.5504	0.00298458	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24824 k2_pct	2.63982	0.00303576	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24827 k2_pct	2.63616	0.00306399	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24835 k2_pct	2.77443	0.00311014	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24837 k2_pct	2.71879	0.00307423	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24838 k2_pct (flagged)	2.65731	0.00310019	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24840 k2_pct	2.8158	0.00313019	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24841 k2_pct	2.80624	0.00312047	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24842 k2_pct	2.92404	0.003184	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24843 k2_pct	2.90886	0.00317427	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24848 k2_pct	2.88965	0.00316159	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24850 k2_pct	2.93507	0.0031868	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24851 k2_pct	2.92316	0.00317979	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24854 k2_pct	2.99005	0.00322418	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24856 k2_pct (flagged)	2.52856	0.00302758	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24863 k2_pct	3.04244	0.00324625	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24864 k2_pct	3.04906	0.00325144	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24865 k2_pct	3.05285	0.0032538	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24869 k2_pct	3.09209	0.0032721	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24884 k2_pct	3.08788	0.00325671	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24885 k2_pct	3.11803	0.00327174	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24888 k2_pct	3.12437	0.00327783	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24889 k2_pct	3.13776	0.00338376	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24901 k2_pct	3.37321	0.00340438	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24903 k2_pct	3.22754	0.00333384	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24911 k2_pct	3.37953	0.00340466	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24913 k2_pct	3.32117	0.0033984	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24915 k2_pct	3.42885	0.00358046	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24917 k2_pct	3.35131	0.00339542	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24918 k2_pct (flagged)	3.30939	0.0134616	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24919 k2_pct	3.40961	0.00342082	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24920 k2_pct (flagged)	3.50869	0.00365284	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24923 k2_pct	3.40015	0.00341572	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24924 k2_pct	3.36414	0.00340015	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24929 k2_pct	3.41387	0.00341916	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24931 k2_pct	3.39809	0.00341081	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24932 k2_pct	3.39009	0.00340599	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24936 k2_pct	3.44732	0.00343403	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24938 k2_pct	3.38323	0.00341147	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24940 k2_pct	3.39244	0.00340616	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24941 k2_pct	3.36211	0.00340024	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24947 k2_pct	3.45938	0.00345854	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24948 k2_pct	3.41784	0.00342309	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24949 k2_pct	3.38456	0.00340684	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24950 k2_pct	3.4737	0.00345051	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24955 k2_pct	3.46609	0.00344697	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	run 24962 k2_pct	3.44937	0.00344104	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261229.tsv
-3.4796	pile-up k>=2 rate (%) [excl_24689_24730_24838_24856_24918_24920 constant fit]	3.06768	0.036406	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_fits_20261229.tsv
+2.2359	central e-p sigma_E/E oos, Gaussian 2 sigma (%) [excl_25319_25332_25357 constant fit]	1.80752	0.000832368	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_fits_20261230.tsv
+2.2359	central e-p sigma_E/E oos (%) [excl_25319_25332_25357 constant fit]	1.76716	0.00106732	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_fits_20261230.tsv
+3.4796	central e-p sigma_E/E oos, Gaussian 2 sigma (%) [excl_24689_24730_24838_24856_24918_24920 constant fit]	1.52259	0.000780903	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_fits_20261230.tsv
+3.4796	central e-p sigma_E/E oos (%) [excl_24689_24730_24838_24856_24918_24920 constant fit]	1.48071	0.00109027	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_fits_20261230.tsv
+	curve a (% sqrt(GeV)) through 2.24/3.49 farm Gaussian points	2.4363		farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_fits_20261230.tsv
+	curve b (%) through 2.24/3.49 farm Gaussian points	0.782598		farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_fits_20261230.tsv
+0.7267	curve prediction sigma_E/E Gaussian (%) at 0.73 GeV E'	2.96316		farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_fits_20261230.tsv
+0.7267	time e-p sigma_core (ps) [excl_24597_24645 constant fit]	128.986	0.143662	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/stability_fits_20261230.tsv
+2.2359	time e-p sigma_core (ps) [excl_25319_25332_25357 constant fit]	84.0276	0.0325461	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_fits_20261230.tsv
+3.4796	time e-p sigma_core (ps) [excl_24689_24730_24838_24856_24918_24920 constant fit]	75.5082	0.0293942	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_fits_20261230.tsv
+0.7267	time all sigma_core (ps) [excl_24597_24645 constant fit]	141.938	0.503146	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/stability_fits_20261230.tsv
+2.2359	time all sigma_core (ps) [excl_25319_25332_25357 constant fit]	96.8476	0.0384061	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_fits_20261230.tsv
+3.4796	time all sigma_core (ps) [excl_24689_24730_24838_24856_24918_24920 constant fit]	81.8555	0.0661543	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_fits_20261230.tsv
+0.7267	f_any_pct run mean (n=21)	0.0745837	0.00220423	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/stability_runs_20261230.tsv
+0.7267	f_any merged (%) [Wilson68 lo=0.0742301 hi=0.0745644]	0.0743971	0.000167132	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/farm_scan_0p73GeV_H2_rates_run_20261230.tsv
+2.2359	f_any_pct run mean (n=53)	0.0919372	0.00105873	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	f_any merged (%) [Wilson68 lo=0.0917306 hi=0.0919021]	0.0918163	8.57071e-05	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/farm_scan_2p24GeV_H2_rates_run_20261230.tsv
+3.4796	f_any_pct run mean (n=76)	0.0815672	0.00215025	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	f_any merged (%) [Wilson68 lo=0.0812768 hi=0.0813996]	0.0813382	6.14009e-05	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/farm_scan_3p49GeV_H2_rates_run_20261230.tsv
+0.7267	cut_pct run mean (n=21)	0.25813	0.00199867	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/stability_runs_20261230.tsv
+0.7267	cut merged (%) [Wilson68 lo=0.258601 hi=0.259224]	0.258912	0.000311498	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/farm_scan_0p73GeV_H2_rates_run_20261230.tsv
+2.2359	cut_pct run mean (n=53)	0.0715325	0.000444226	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	cut merged (%) [Wilson68 lo=0.0713703 hi=0.0715215]	0.0714459	7.56118e-05	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/farm_scan_2p24GeV_H2_rates_run_20261230.tsv
+3.4796	cut_pct run mean (n=76)	0.0295489	0.000512639	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	cut merged (%) [Wilson68 lo=0.0294607 hi=0.0295346]	0.0294976	3.69857e-05	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/farm_scan_3p49GeV_H2_rates_run_20261230.tsv
+0.7267	k2_pct run mean (n=21)	1.90902	0.0190212	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/stability_runs_20261230.tsv
+0.7267	k2 merged (%) [Wilson68 lo=1.91435 hi=1.91603]	1.91519	0.000840135	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/farm_scan_0p73GeV_H2_rates_run_20261230.tsv
+2.2359	k2_pct run mean (n=53)	2.84992	0.00768117	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	k2 merged (%) [Wilson68 lo=2.84963 hi=2.85057]	2.8501	0.000470877	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/farm_scan_2p24GeV_H2_rates_run_20261230.tsv
+3.4796	k2_pct run mean (n=76)	3.09851	0.0349719	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	k2 merged (%) [Wilson68 lo=3.09877 hi=3.09951]	3.09914	0.00037324	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/farm_scan_3p49GeV_H2_rates_run_20261230.tsv
+0.7267	run 24551 res_g2_oos	3.50203	0.0285923	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/stability_runs_20261230.tsv
+0.7267	run 24581 res_g2_oos	3.67805	0.0136494	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/stability_runs_20261230.tsv
+0.7267	run 24583 res_g2_oos	3.63008	0.0136524	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/stability_runs_20261230.tsv
+0.7267	run 24584 res_g2_oos	3.63634	0.0199282	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/stability_runs_20261230.tsv
+0.7267	run 24586 res_g2_oos	3.61634	0.0169181	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/stability_runs_20261230.tsv
+0.7267	run 24588 res_g2_oos	3.65886	0.0158237	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/stability_runs_20261230.tsv
+0.7267	run 24589 res_g2_oos	3.6728	0.0159199	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/stability_runs_20261230.tsv
+0.7267	run 24590 res_g2_oos	3.66425	0.0151674	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/stability_runs_20261230.tsv
+0.7267	run 24597 res_g2_oos (flagged)	nan	nan	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/stability_runs_20261230.tsv
+0.7267	run 24603 res_g2_oos	3.73134	0.0446031	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/stability_runs_20261230.tsv
+0.7267	run 24604 res_g2_oos	3.64661	0.019336	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/stability_runs_20261230.tsv
+0.7267	run 24605 res_g2_oos	3.6067	0.020066	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/stability_runs_20261230.tsv
+0.7267	run 24633 res_g2_oos	4.01472	0.177592	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/stability_runs_20261230.tsv
+0.7267	run 24635 res_g2_oos	4.02554	0.202615	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/stability_runs_20261230.tsv
+0.7267	run 24637 res_g2_oos	3.85123	0.0691214	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/stability_runs_20261230.tsv
+0.7267	run 24640 res_g2_oos	3.85298	0.124253	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/stability_runs_20261230.tsv
+0.7267	run 24641 res_g2_oos	3.80922	0.0686839	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/stability_runs_20261230.tsv
+0.7267	run 24642 res_g2_oos	4.0487	0.236673	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/stability_runs_20261230.tsv
+0.7267	run 24645 res_g2_oos (flagged)	4.02619	0.200194	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/stability_runs_20261230.tsv
+0.7267	run 24648 res_g2_oos	4.11993	0.187676	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/stability_runs_20261230.tsv
+0.7267	run 24653 res_g2_oos	3.85788	0.113885	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/stability_runs_20261230.tsv
+0.7267	run 24655 res_g2_oos	4.05526	0.207766	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/stability_runs_20261230.tsv
+0.7267	run 24662 res_g2_oos	4.45275	0.251527	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/stability_runs_20261230.tsv
+0.7267	run 24551 t_ep	128.622	0.364563	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/stability_runs_20261230.tsv
+0.7267	run 24581 t_ep	130.471	0.293003	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/stability_runs_20261230.tsv
+0.7267	run 24583 t_ep	129.337	0.284926	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/stability_runs_20261230.tsv
+0.7267	run 24584 t_ep	129.149	0.277382	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/stability_runs_20261230.tsv
+0.7267	run 24586 t_ep	129.074	0.275976	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/stability_runs_20261230.tsv
+0.7267	run 24588 t_ep	128.003	0.281251	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/stability_runs_20261230.tsv
+0.7267	run 24589 t_ep	128.76	0.287169	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/stability_runs_20261230.tsv
+0.7267	run 24590 t_ep	128.929	0.281493	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/stability_runs_20261230.tsv
+0.7267	run 24597 t_ep (flagged)	nan	nan	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/stability_runs_20261230.tsv
+0.7267	run 24603 t_ep	128.363	0.321292	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/stability_runs_20261230.tsv
+0.7267	run 24604 t_ep	128.639	0.311374	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/stability_runs_20261230.tsv
+0.7267	run 24605 t_ep	128.183	0.306512	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/stability_runs_20261230.tsv
+0.7267	run 24633 t_ep	129.555	0.321931	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/stability_runs_20261230.tsv
+0.7267	run 24635 t_ep	129.428	0.316303	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/stability_runs_20261230.tsv
+0.7267	run 24637 t_ep	128.557	0.320972	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/stability_runs_20261230.tsv
+0.7267	run 24640 t_ep	129.533	0.323291	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/stability_runs_20261230.tsv
+0.7267	run 24641 t_ep	129.275	0.323761	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/stability_runs_20261230.tsv
+0.7267	run 24642 t_ep	130.372	0.333123	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/stability_runs_20261230.tsv
+0.7267	run 24645 t_ep (flagged)	128.313	0.317687	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/stability_runs_20261230.tsv
+0.7267	run 24648 t_ep	128.617	0.320137	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/stability_runs_20261230.tsv
+0.7267	run 24653 t_ep	129.059	0.328935	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/stability_runs_20261230.tsv
+0.7267	run 24655 t_ep	128.078	0.325306	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/stability_runs_20261230.tsv
+0.7267	run 24662 t_ep	128.688	0.326071	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/stability_runs_20261230.tsv
+0.7267	run 24551 t_all	131.333	0.128314	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/stability_runs_20261230.tsv
+0.7267	run 24581 t_all	140.999	0.078245	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/stability_runs_20261230.tsv
+0.7267	run 24583 t_all	141.039	0.0783406	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/stability_runs_20261230.tsv
+0.7267	run 24584 t_all	140.893	0.078398	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/stability_runs_20261230.tsv
+0.7267	run 24586 t_all	140.951	0.0783155	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/stability_runs_20261230.tsv
+0.7267	run 24588 t_all	140.993	0.0782972	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/stability_runs_20261230.tsv
+0.7267	run 24589 t_all	141.066	0.0781138	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/stability_runs_20261230.tsv
+0.7267	run 24590 t_all	140.874	0.0780219	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/stability_runs_20261230.tsv
+0.7267	run 24597 t_all (flagged)	144.333	2.42653	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/stability_runs_20261230.tsv
+0.7267	run 24603 t_all	146.506	0.08354	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/stability_runs_20261230.tsv
+0.7267	run 24604 t_all	146.281	0.0834564	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/stability_runs_20261230.tsv
+0.7267	run 24605 t_all	146.39	0.083719	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/stability_runs_20261230.tsv
+0.7267	run 24633 t_all	141.767	0.0782438	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/stability_runs_20261230.tsv
+0.7267	run 24635 t_all	141.76	0.078344	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/stability_runs_20261230.tsv
+0.7267	run 24637 t_all	141.679	0.0783122	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/stability_runs_20261230.tsv
+0.7267	run 24640 t_all	141.893	0.0784981	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/stability_runs_20261230.tsv
+0.7267	run 24641 t_all	142.029	0.0786236	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/stability_runs_20261230.tsv
+0.7267	run 24642 t_all	141.791	0.0784817	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/stability_runs_20261230.tsv
+0.7267	run 24645 t_all (flagged)	141.816	0.0785767	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/stability_runs_20261230.tsv
+0.7267	run 24648 t_all	141.683	0.078643	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/stability_runs_20261230.tsv
+0.7267	run 24653 t_all	141.987	0.0788264	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/stability_runs_20261230.tsv
+0.7267	run 24655 t_all	141.707	0.0786509	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/stability_runs_20261230.tsv
+0.7267	run 24662 t_all	142.056	0.0790687	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/stability_runs_20261230.tsv
+0.7267	run 24551 k2_pct	1.73993	0.00660238	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/stability_runs_20261230.tsv
+0.7267	run 24581 k2_pct	1.86681	0.00375294	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/stability_runs_20261230.tsv
+0.7267	run 24583 k2_pct	1.89676	0.00378811	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/stability_runs_20261230.tsv
+0.7267	run 24584 k2_pct	1.85671	0.00375371	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/stability_runs_20261230.tsv
+0.7267	run 24586 k2_pct	1.82117	0.00371656	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/stability_runs_20261230.tsv
+0.7267	run 24588 k2_pct	1.82981	0.00372154	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/stability_runs_20261230.tsv
+0.7267	run 24589 k2_pct	1.82855	0.00371118	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/stability_runs_20261230.tsv
+0.7267	run 24590 k2_pct	1.89567	0.00377807	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/stability_runs_20261230.tsv
+0.7267	run 24597 k2_pct (flagged)	3.7889	0.0321931	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/stability_runs_20261230.tsv
+0.7267	run 24603 k2_pct	1.82697	0.0036873	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/stability_runs_20261230.tsv
+0.7267	run 24604 k2_pct	1.80918	0.00367547	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/stability_runs_20261230.tsv
+0.7267	run 24605 k2_pct	1.88894	0.00375213	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/stability_runs_20261230.tsv
+0.7267	run 24633 k2_pct	1.87047	0.00372816	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/stability_runs_20261230.tsv
+0.7267	run 24635 k2_pct	1.99424	0.00384739	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/stability_runs_20261230.tsv
+0.7267	run 24637 k2_pct	1.9896	0.00384267	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/stability_runs_20261230.tsv
+0.7267	run 24640 k2_pct	2.01413	0.00387027	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/stability_runs_20261230.tsv
+0.7267	run 24641 k2_pct	1.90923	0.00377172	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/stability_runs_20261230.tsv
+0.7267	run 24642 k2_pct	1.97432	0.00383142	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/stability_runs_20261230.tsv
+0.7267	run 24645 k2_pct (flagged)	11.2654	0.00828878	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/stability_runs_20261230.tsv
+0.7267	run 24648 k2_pct	1.99332	0.00385409	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/stability_runs_20261230.tsv
+0.7267	run 24653 k2_pct	2.00444	0.00386017	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/stability_runs_20261230.tsv
+0.7267	run 24655 k2_pct	2.04622	0.00389734	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/stability_runs_20261230.tsv
+0.7267	run 24662 k2_pct	2.03296	0.00388986	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/stability_runs_20261230.tsv
+0.7267	pile-up k>=2 rate (%) [excl_24597_24645 constant fit]	1.91189	0.0179453	farm_scan/out/local_pass1_20261219_0p73GeV_H2_23runs/stability_fits_20261230.tsv
+2.2359	run 25205 res_g2_oos	1.8083	0.00512916	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25211 res_g2_oos	1.80475	0.006334	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25213 res_g2_oos	1.80757	0.00721606	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25216 res_g2_oos	1.80788	0.00662095	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25217 res_g2_oos	1.81083	0.00373121	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25218 res_g2_oos	1.80637	0.00623511	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25226 res_g2_oos	1.79794	0.00629249	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25228 res_g2_oos	1.80242	0.00526302	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25255 res_g2_oos	1.80062	0.00522716	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25257 res_g2_oos	1.81409	0.005853	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25258 res_g2_oos	1.81491	0.00549673	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25260 res_g2_oos	1.80368	0.00581544	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25261 res_g2_oos	1.81167	0.00395788	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25264 res_g2_oos	1.80738	0.00369174	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25266 res_g2_oos	1.80994	0.00519075	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25267 res_g2_oos	1.80834	0.00561201	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25268 res_g2_oos	1.79938	0.00457348	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25272 res_g2_oos	1.80379	0.00640889	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25276 res_g2_oos	1.7971	0.00700426	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25281 res_g2_oos	1.80075	0.00621827	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25283 res_g2_oos	1.79558	0.00566893	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25285 res_g2_oos	1.80031	0.00333085	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25292 res_g2_oos	1.80409	0.0066092	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25293 res_g2_oos	1.8083	0.00267868	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25294 res_g2_oos	1.81274	0.00369187	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25295 res_g2_oos	1.8116	0.00590282	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25298 res_g2_oos	1.84224	0.0318729	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25299 res_g2_oos	1.80293	0.00605415	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25301 res_g2_oos	1.80848	0.00650394	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25311 res_g2_oos	1.80627	0.00574248	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25313 res_g2_oos	1.81357	0.00767243	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25315 res_g2_oos	1.80426	0.00638292	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25316 res_g2_oos	1.80246	0.00659551	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25317 res_g2_oos	1.80658	0.0050325	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25319 res_g2_oos (flagged)	1.84852	0.00857299	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25320 res_g2_oos	1.79955	0.00636233	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25323 res_g2_oos	1.81547	0.00588114	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25324 res_g2_oos	1.80868	0.00435254	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25326 res_g2_oos	1.80238	0.00561534	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25328 res_g2_oos	1.81666	0.00737095	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25332 res_g2_oos (flagged)	1.81055	0.00449644	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25333 res_g2_oos	1.80496	0.00426583	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25334 res_g2_oos	1.79972	0.00768506	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25336 res_g2_oos	1.80685	0.00493654	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25337 res_g2_oos	1.80379	0.0058541	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25338 res_g2_oos	1.81565	0.00461546	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25339 res_g2_oos	1.80716	0.0082977	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25341 res_g2_oos	1.81897	0.00260317	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25349 res_g2_oos	1.8051	0.00783777	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25352 res_g2_oos	1.81451	0.00565902	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25353 res_g2_oos	1.8047	0.00870296	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25354 res_g2_oos	1.80249	0.00368575	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25357 res_g2_oos (flagged)	1.81292	0.00420339	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25358 res_g2_oos	1.80015	0.00474069	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25361 res_g2_oos	1.80176	0.00746052	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25367 res_g2_oos	1.81767	0.00574769	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25205 t_ep	83.9755	0.146846	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25211 t_ep	83.5178	0.14837	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25213 t_ep	83.9769	0.148623	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25216 t_ep	84.3217	0.149591	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25217 t_ep	84.3782	0.150226	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25218 t_ep	83.8744	0.144538	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25226 t_ep	84.0161	0.149341	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25228 t_ep	83.7902	0.148801	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25255 t_ep	84.1346	0.146149	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25257 t_ep	84.1392	0.146201	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25258 t_ep	84.4113	0.145368	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25260 t_ep	84.0068	0.145115	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25261 t_ep	83.8569	0.14544	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25264 t_ep	84.0866	0.14468	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25266 t_ep	84.1571	0.145528	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25267 t_ep	83.9536	0.144342	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25268 t_ep	84.4175	0.145591	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25272 t_ep	83.6035	0.144253	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25276 t_ep	84.0264	0.144692	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25281 t_ep	83.7161	0.144473	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25283 t_ep	84.1057	0.145904	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25285 t_ep	nan	nan	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25292 t_ep	84.2904	0.146577	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25293 t_ep	83.8705	0.14596	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25294 t_ep	84.3202	0.147318	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25295 t_ep	83.8407	0.146378	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25298 t_ep	84.0871	0.152837	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25299 t_ep	83.9512	0.145376	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25301 t_ep	83.9159	0.145027	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25311 t_ep	83.7335	0.145247	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25313 t_ep	83.8868	0.146003	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25315 t_ep	84.231	0.146686	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25316 t_ep	84.4264	0.145888	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25317 t_ep	84.2858	0.146123	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25319 t_ep (flagged)	83.0708	0.280888	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25320 t_ep	84.0418	0.146244	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25323 t_ep	84.0007	0.147479	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25324 t_ep	84.1527	0.14051	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25326 t_ep	84.0738	0.147132	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25328 t_ep	83.6179	0.14568	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25332 t_ep (flagged)	84.2002	0.145851	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25333 t_ep	84.443	0.147109	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25334 t_ep	84.0892	0.145986	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25336 t_ep	84.2088	0.146261	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25337 t_ep	83.9049	0.14583	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25338 t_ep	83.801	0.14602	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25339 t_ep	84.0855	0.14558	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25341 t_ep	83.6921	0.145314	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25349 t_ep	84.2272	0.149489	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25352 t_ep	83.646	0.145606	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25353 t_ep	83.9847	0.147685	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25354 t_ep	83.7301	0.145203	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25357 t_ep (flagged)	84.2592	0.147557	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25358 t_ep	83.9389	0.154811	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25361 t_ep	84.3079	0.147008	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25367 t_ep	84.2303	0.144976	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25205 t_all	96.8495	0.0746857	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25211 t_all	96.9676	0.0754046	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25213 t_all	97.1089	0.0753906	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25216 t_all	97.1881	0.0755245	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25217 t_all	97.2732	0.0755731	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25218 t_all	96.7186	0.0742632	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25226 t_all	97.2174	0.0756846	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25228 t_all	96.7956	0.0753643	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25255 t_all	97.1222	0.0740649	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25257 t_all	96.944	0.0738113	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25258 t_all	96.9488	0.0735086	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25260 t_all	97.0441	0.0736437	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25261 t_all	96.9486	0.0738	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25264 t_all	97.035	0.0736007	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25266 t_all	97.3262	0.0738698	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25267 t_all	96.5647	0.073251	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25268 t_all	96.8467	0.0734208	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25272 t_all	96.7869	0.0732836	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25276 t_all	96.9321	0.0733241	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25281 t_all	96.8356	0.0734409	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25283 t_all	96.9052	0.0738412	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25285 t_all	nan	nan	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25292 t_all	96.9308	0.0740708	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25293 t_all	96.7089	0.07395	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25294 t_all	96.7608	0.0742432	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25295 t_all	96.6883	0.0740901	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25298 t_all	96.8985	0.0772703	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25299 t_all	96.8178	0.0738141	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25301 t_all	96.9913	0.0736842	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25311 t_all	96.6929	0.0738221	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25313 t_all	96.7533	0.0740973	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25315 t_all	96.7402	0.0740086	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25316 t_all	96.8186	0.0737338	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25317 t_all	96.7417	0.0737696	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25319 t_all (flagged)	98.4036	0.138442	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25320 t_all	96.9064	0.0740304	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25323 t_all	97.0734	0.0747947	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25324 t_all	95.395	0.0717457	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25326 t_all	96.8231	0.0743501	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25328 t_all	96.4738	0.0737608	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25332 t_all (flagged)	96.7722	0.0739586	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25333 t_all	96.8501	0.0741469	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25334 t_all	97.0531	0.0741648	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25336 t_all	96.9399	0.0739674	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25337 t_all	96.6987	0.0739537	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25338 t_all	96.6977	0.0740415	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25339 t_all	96.7403	0.0739644	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25341 t_all	96.6086	0.0739417	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25349 t_all	97.0792	0.0753345	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25352 t_all	96.8148	0.0740667	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25353 t_all	96.8033	0.0746373	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25354 t_all	96.6908	0.0738605	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25357 t_all (flagged)	96.9986	0.0744426	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25358 t_all	96.8893	0.0784103	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25361 t_all	97.0448	0.0743547	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25367 t_all	96.7664	0.0733059	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25205 k2_pct	2.94721	0.00359242	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25211 k2_pct	2.89335	0.00357285	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25213 k2_pct	2.81365	0.00352028	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25216 k2_pct	2.84044	0.00352945	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25217 k2_pct	2.88011	0.00355324	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25218 k2_pct	3.0652	0.00365915	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25226 k2_pct	2.92374	0.00358117	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25228 k2_pct	2.89226	0.00356304	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25255 k2_pct	2.95429	0.00352444	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25257 k2_pct	2.8335	0.00345337	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25258 k2_pct	2.86087	0.00345808	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25260 k2_pct	2.89001	0.00347641	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25261 k2_pct	2.85041	0.00346556	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25264 k2_pct	2.86655	0.00346111	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25266 k2_pct	2.80921	0.00343276	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25267 k2_pct	2.90745	0.00348159	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25268 k2_pct	2.8358	0.00343706	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25272 k2_pct	2.87145	0.0034607	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25276 k2_pct	2.84927	0.0034462	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25281 k2_pct	2.83669	0.00344212	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25283 k2_pct	2.81337	0.00344247	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25285 k2_pct	2.86861	0.0020536	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25292 k2_pct	2.84464	0.00347484	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25293 k2_pct	2.88934	0.00350115	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25294 k2_pct	2.80018	0.00346457	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25295 k2_pct	2.81236	0.0034591	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25298 k2_pct	2.88908	0.0036457	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25299 k2_pct	2.86568	0.00347543	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25301 k2_pct	2.84592	0.00345419	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25311 k2_pct	2.77245	0.00343225	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25313 k2_pct	2.80074	0.00345366	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25315 k2_pct	2.85599	0.00348854	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25316 k2_pct	2.79976	0.00344095	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25317 k2_pct	2.85962	0.00347685	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25319 k2_pct (flagged)	2.87608	0.00600905	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25320 k2_pct	2.78989	0.00344083	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25323 k2_pct	2.82471	0.00349491	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25324 k2_pct	2.90617	0.00352111	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25326 k2_pct	2.823	0.00347947	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25328 k2_pct	2.76944	0.00343125	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25332 k2_pct (flagged)	6.34534	0.00499856	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25333 k2_pct	2.80987	0.00345843	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25334 k2_pct	2.81057	0.00345204	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25336 k2_pct	2.76978	0.00342679	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25337 k2_pct	2.81854	0.00345737	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25338 k2_pct	2.81116	0.00346305	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25339 k2_pct	2.86445	0.00348704	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25341 k2_pct	2.84292	0.00347406	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25349 k2_pct	2.86244	0.00353134	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25352 k2_pct	2.78411	0.00343659	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25353 k2_pct	2.75907	0.00345189	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25354 k2_pct	2.87552	0.00348778	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25357 k2_pct (flagged)	5.87871	0.00485252	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25358 k2_pct	2.96193	0.00374207	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25361 k2_pct	2.8278	0.00346775	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	run 25367 k2_pct	2.79514	0.00342958	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_runs_20261230.tsv
+2.2359	pile-up k>=2 rate (%) [excl_25319_25332_25357 constant fit]	2.84912	0.00742712	farm_scan/out/local_pass1_20261219_2p24GeV_H2_56runs/stability_fits_20261230.tsv
+3.4796	run 24529 res_g2_oos	1.51965	0.00381352	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24531 res_g2_oos	1.51658	0.00403446	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24532 res_g2_oos	1.519	0.00466706	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24671 res_g2_oos	1.52073	0.00449356	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24673 res_g2_oos	1.52187	0.00705451	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24674 res_g2_oos	1.52	0.00299666	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24681 res_g2_oos	1.5162	0.00429971	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24682 res_g2_oos	1.5542	0.0101361	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24685 res_g2_oos	1.51479	0.00438512	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24686 res_g2_oos	1.52402	0.00381401	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24689 res_g2_oos (flagged)	1.52521	0.00521581	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24691 res_g2_oos	1.51881	0.00521634	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24692 res_g2_oos	1.51575	0.00474541	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24694 res_g2_oos	1.53599	0.00474381	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24698 res_g2_oos	1.52865	0.00471008	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24700 res_g2_oos	1.51963	0.00394513	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24712 res_g2_oos	1.53886	0.00588503	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24713 res_g2_oos	1.52135	0.00838625	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24717 res_g2_oos	1.52403	0.0064336	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24719 res_g2_oos	1.52755	0.00250309	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24720 res_g2_oos	1.53473	0.00371017	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24728 res_g2_oos	1.53637	0.00619431	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24730 res_g2_oos (flagged)	1.52071	0.00404363	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24735 res_g2_oos	1.53254	0.00404356	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24736 res_g2_oos	1.53253	0.0049973	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24739 res_g2_oos	1.52787	0.00582905	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24741 res_g2_oos	1.52222	0.00433747	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24750 res_g2_oos	1.51972	0.00448484	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24752 res_g2_oos	1.51883	0.00699745	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24753 res_g2_oos	1.52716	0.006264	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24759 res_g2_oos	1.52935	0.00702726	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24762 res_g2_oos	1.52953	0.00417663	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24771 res_g2_oos	1.52151	0.00532735	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24817 res_g2_oos	1.48844	0.00555997	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24818 res_g2_oos	1.516	0.00327553	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24819 res_g2_oos	1.52078	0.00578119	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24824 res_g2_oos	1.51849	0.00478422	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24827 res_g2_oos	1.51996	0.0061159	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24835 res_g2_oos	1.52657	0.0039908	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24837 res_g2_oos	1.52254	0.00546586	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24838 res_g2_oos (flagged)	1.53068	0.00895361	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24840 res_g2_oos	1.52117	0.00610252	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24841 res_g2_oos	1.51241	0.00554355	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24842 res_g2_oos	1.52011	0.00503457	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24843 res_g2_oos	1.51661	0.00364827	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24848 res_g2_oos	1.52246	0.00372037	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24850 res_g2_oos	1.52636	0.00670474	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24851 res_g2_oos	1.51623	0.00320192	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24854 res_g2_oos	1.51343	0.00421578	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24856 res_g2_oos (flagged)	1.51706	0.00605669	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24863 res_g2_oos	1.52617	0.00285167	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24864 res_g2_oos	1.51149	0.00611872	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24865 res_g2_oos	1.5122	0.00596365	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24869 res_g2_oos	1.51691	0.00637422	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24884 res_g2_oos	1.51377	0.00579934	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24885 res_g2_oos	1.51467	0.0047675	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24888 res_g2_oos	1.5296	0.00395122	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24889 res_g2_oos	1.53728	0.0171529	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24901 res_g2_oos	1.52016	0.00511348	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24903 res_g2_oos	1.52798	0.00308544	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24911 res_g2_oos	1.5268	0.00452075	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24913 res_g2_oos	1.53041	0.00818444	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24915 res_g2_oos	1.53115	0.00613713	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24917 res_g2_oos	1.52523	0.00521747	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24918 res_g2_oos (flagged)	nan	nan	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24919 res_g2_oos	1.51855	0.0059846	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24920 res_g2_oos (flagged)	1.71305	0.185648	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24923 res_g2_oos	1.52006	0.00518051	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24924 res_g2_oos	1.52085	0.00434835	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24929 res_g2_oos	1.51826	0.00417924	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24931 res_g2_oos	1.52802	0.00382521	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24932 res_g2_oos	1.5276	0.00210451	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24936 res_g2_oos	1.52119	0.00359913	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24938 res_g2_oos	1.51934	0.00501989	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24940 res_g2_oos	1.52413	0.00291555	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24941 res_g2_oos	1.52779	0.00738281	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24947 res_g2_oos	1.52704	0.00588234	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24948 res_g2_oos	1.51497	0.00771352	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24949 res_g2_oos	1.52019	0.00503986	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24950 res_g2_oos	1.51957	0.0038902	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24955 res_g2_oos	1.51894	0.00462287	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24962 res_g2_oos	1.51716	0.00426174	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24529 t_ep	75.2858	0.118266	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24531 t_ep	75.5819	0.114367	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24532 t_ep	75.167	0.118219	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24671 t_ep	75.5111	0.127423	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24673 t_ep	75.2829	0.126035	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24674 t_ep	75.522	0.126272	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24681 t_ep	75.6174	0.126302	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24682 t_ep	75.3864	0.131233	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24685 t_ep	75.4731	0.126506	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24686 t_ep	75.6134	0.128082	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24689 t_ep (flagged)	97.8591	0.20162	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24691 t_ep	75.5816	0.123825	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24692 t_ep	75.4924	0.126463	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24694 t_ep	75.5832	0.127349	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24698 t_ep	75.3928	0.126538	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24700 t_ep	75.4107	0.126562	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24712 t_ep	75.8597	0.130526	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24713 t_ep	75.3989	0.127495	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24717 t_ep	75.3884	0.127463	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24719 t_ep	75.5003	0.12771	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24720 t_ep	75.8895	0.128161	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24728 t_ep	75.5436	0.127361	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24730 t_ep (flagged)	75.4764	0.127398	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24735 t_ep	75.1271	0.126917	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24736 t_ep	75.4157	0.127139	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24739 t_ep	75.5638	0.127332	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24741 t_ep	75.3364	0.127221	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24750 t_ep	75.655	0.128878	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24752 t_ep	75.4884	0.129307	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24753 t_ep	75.4597	0.132073	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24759 t_ep	75.4835	0.130695	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24762 t_ep	75.5091	0.129099	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24771 t_ep	77.0924	0.139332	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24817 t_ep	75.6423	0.126786	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24818 t_ep	75.4851	0.126642	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24819 t_ep	75.1511	0.125963	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24824 t_ep	75.3687	0.126353	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24827 t_ep	75.2758	0.127281	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24835 t_ep	75.7783	0.131709	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24837 t_ep	75.3838	0.126007	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24838 t_ep (flagged)	79.0707	0.15061	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24840 t_ep	75.3921	0.128199	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24841 t_ep	75.2621	0.127713	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24842 t_ep	75.4255	0.127779	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24843 t_ep	75.5106	0.127594	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24848 t_ep	75.4453	0.127255	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24850 t_ep	75.9057	0.127509	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24851 t_ep	75.8182	0.127975	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24854 t_ep	75.739	0.132728	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24856 t_ep (flagged)	84.2286	0.174362	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24863 t_ep	75.1056	0.127466	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24864 t_ep	75.474	0.127933	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24865 t_ep	75.4185	0.127934	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24869 t_ep	75.4496	0.128151	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24884 t_ep	75.482	0.127344	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24885 t_ep	75.4803	0.127861	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24888 t_ep	75.5301	0.127813	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24889 t_ep	75.5662	0.132238	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24901 t_ep	75.1701	0.128152	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24903 t_ep	75.2245	0.12787	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24911 t_ep	75.5362	0.128577	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24913 t_ep	75.3954	0.129106	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24915 t_ep	75.501	0.134855	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24917 t_ep	75.3623	0.128735	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24918 t_ep (flagged)	nan	nan	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24919 t_ep	75.824	0.129106	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24920 t_ep (flagged)	75.0502	0.134794	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24923 t_ep	75.4739	0.128366	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24924 t_ep	75.8181	0.129132	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24929 t_ep	75.5661	0.128866	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24931 t_ep	75.2414	0.127788	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24932 t_ep	75.2759	0.127877	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24936 t_ep	75.4892	0.128468	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24938 t_ep	75.4619	0.128327	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24940 t_ep	76.0608	0.128988	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24941 t_ep	75.7709	0.128928	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24947 t_ep	75.6126	0.129078	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24948 t_ep	75.255	0.128067	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24949 t_ep	75.717	0.128851	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24950 t_ep	75.7056	0.128973	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24955 t_ep	75.3364	0.12818	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24962 t_ep	75.5518	0.128696	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24529 t_all	80.7165	0.0673016	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24531 t_all	80.8107	0.065013	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24532 t_all	80.6032	0.0673591	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24671 t_all	82.314	0.0725745	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24673 t_all	82.1292	0.0717827	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24674 t_all	82.0946	0.071577	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24681 t_all	82.4421	0.071863	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24682 t_all	82.1412	0.0743719	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24685 t_all	82.1404	0.0717848	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24686 t_all	82.2072	0.0726309	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24689 t_all (flagged)	118.195	0.127679	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24691 t_all	81.6574	0.0703585	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24692 t_all	82.2482	0.071835	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24694 t_all	82.2906	0.0724137	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24698 t_all	82.2938	0.0719332	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24700 t_all	82.2552	0.0719591	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24712 t_all	82.763	0.0739573	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24713 t_all	82.2501	0.0725851	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24717 t_all	82.5675	0.0727902	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24719 t_all	82.3809	0.0728271	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24720 t_all	82.741	0.0730036	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24728 t_all	82.4785	0.0725484	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24730 t_all (flagged)	82.2858	0.0725975	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24735 t_all	82.197	0.0724968	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24736 t_all	82.1693	0.0725363	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24739 t_all	82.3674	0.0726291	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24741 t_all	82.2909	0.0726589	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24750 t_all	82.1359	0.073177	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24752 t_all	82.2429	0.073807	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24753 t_all	82.8076	0.0756294	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24759 t_all	82.4732	0.0746185	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24762 t_all	82.0859	0.0735472	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24771 t_all	84.2307	0.0796946	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24817 t_all	81.2749	0.0721329	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24818 t_all	81.3599	0.0722673	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24819 t_all	81.1103	0.0717565	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24824 t_all	81.3785	0.0720244	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24827 t_all	81.3262	0.0726186	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24835 t_all	83.9372	0.0740953	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24837 t_all	81.5822	0.0718572	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24838 t_all (flagged)	84.8116	0.0847717	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24840 t_all	81.596	0.0730516	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24841 t_all	81.4873	0.0727853	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24842 t_all	81.5518	0.0728547	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24843 t_all	81.7101	0.0727564	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24848 t_all	81.5218	0.0723997	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24850 t_all	81.6053	0.0724552	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24851 t_all	81.7187	0.0726826	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24854 t_all	81.6237	0.0754754	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24856 t_all (flagged)	89.7286	0.0975644	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24863 t_all	81.5308	0.0729571	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24864 t_all	81.5338	0.072743	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24865 t_all	81.6329	0.0728513	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24869 t_all	81.5373	0.0727896	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24884 t_all	81.5128	0.0724251	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24885 t_all	81.4536	0.0724844	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24888 t_all	81.4573	0.0725652	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24889 t_all	81.6083	0.075027	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24901 t_all	81.3432	0.0729307	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24903 t_all	81.6463	0.0730334	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24911 t_all	81.6509	0.0732186	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24913 t_all	81.6061	0.0735356	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24915 t_all	81.8942	0.0768093	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24917 t_all	81.4487	0.0730334	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24918 t_all (flagged)	192.886	1.64842	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24919 t_all	81.8622	0.0734409	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24920 t_all (flagged)	81.5057	0.0771744	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24923 t_all	81.382	0.07314	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24924 t_all	81.7926	0.0734535	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24929 t_all	81.512	0.0730461	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24931 t_all	81.7063	0.073298	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24932 t_all	81.6045	0.0731799	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24936 t_all	81.752	0.0733368	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24938 t_all	81.5834	0.0731878	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24940 t_all	82.0824	0.0734212	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24941 t_all	81.8052	0.073435	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24947 t_all	81.7032	0.0736354	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24948 t_all	81.7004	0.0732908	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24949 t_all	81.8065	0.0734374	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24950 t_all	81.5534	0.0733214	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24955 t_all	81.6629	0.0733785	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24962 t_all	81.5599	0.073416	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24529 k2_pct	2.35969	0.00284152	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24531 k2_pct	2.29345	0.00281212	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24532 k2_pct	2.27514	0.00279058	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24671 k2_pct	2.73284	0.00306311	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24673 k2_pct	2.86837	0.00309511	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24674 k2_pct	2.85643	0.00308064	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24681 k2_pct	2.85378	0.00307968	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24682 k2_pct	2.87914	0.00321092	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24685 k2_pct	2.8706	0.00309115	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24686 k2_pct	2.85088	0.00311383	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24689 k2_pct (flagged)	3.68793	0.00369897	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24691 k2_pct	3.0168	0.00317481	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24692 k2_pct	3.05069	0.00317193	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24694 k2_pct	3.0361	0.00318296	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24698 k2_pct	3.02486	0.00316106	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24700 k2_pct	3.02186	0.00315677	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24712 k2_pct	3.16047	0.00327854	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24713 k2_pct	3.24401	0.00327499	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24717 k2_pct	3.26267	0.00328291	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24719 k2_pct	3.24561	0.00327619	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24720 k2_pct	3.24982	0.0032798	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24728 k2_pct	3.16886	0.00323819	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24730 k2_pct (flagged)	7.10034	0.00465238	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24735 k2_pct	3.27399	0.0032888	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24736 k2_pct	3.24212	0.00327176	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24739 k2_pct	3.24583	0.00327569	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24741 k2_pct	3.28019	0.00329215	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24750 k2_pct	3.31268	0.00332482	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24752 k2_pct	3.34675	0.00333575	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24753 k2_pct	3.26895	0.00331455	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24759 k2_pct	3.36681	0.00336236	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24762 k2_pct	3.34109	0.00334315	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24771 k2_pct	3.50896	0.00341849	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24817 k2_pct	2.52689	0.00298767	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24818 k2_pct	2.5401	0.00299196	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24819 k2_pct	2.5504	0.00298458	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24824 k2_pct	2.63982	0.00303576	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24827 k2_pct	2.63616	0.00306399	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24835 k2_pct	2.77443	0.00311014	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24837 k2_pct	2.71879	0.00307423	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24838 k2_pct (flagged)	2.65731	0.00310019	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24840 k2_pct	2.8158	0.00313019	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24841 k2_pct	2.80624	0.00312047	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24842 k2_pct	2.92404	0.003184	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24843 k2_pct	2.90886	0.00317427	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24848 k2_pct	2.88965	0.00316159	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24850 k2_pct	2.93507	0.0031868	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24851 k2_pct	2.92316	0.00317979	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24854 k2_pct	2.99005	0.00322418	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24856 k2_pct (flagged)	2.52856	0.00302758	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24863 k2_pct	3.04244	0.00324625	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24864 k2_pct	3.04906	0.00325144	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24865 k2_pct	3.05285	0.0032538	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24869 k2_pct	3.09209	0.0032721	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24884 k2_pct	3.08788	0.00325671	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24885 k2_pct	3.11803	0.00327174	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24888 k2_pct	3.12437	0.00327783	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24889 k2_pct	3.13776	0.00338376	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24901 k2_pct	3.37321	0.00340438	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24903 k2_pct	3.22754	0.00333384	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24911 k2_pct	3.37953	0.00340466	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24913 k2_pct	3.32117	0.0033984	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24915 k2_pct	3.42885	0.00358046	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24917 k2_pct	3.35131	0.00339542	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24918 k2_pct (flagged)	3.30939	0.0134616	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24919 k2_pct	3.40961	0.00342082	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24920 k2_pct (flagged)	3.50869	0.00365284	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24923 k2_pct	3.40015	0.00341572	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24924 k2_pct	3.36414	0.00340015	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24929 k2_pct	3.41387	0.00341916	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24931 k2_pct	3.39809	0.00341081	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24932 k2_pct	3.39009	0.00340599	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24936 k2_pct	3.44732	0.00343403	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24938 k2_pct	3.38323	0.00341147	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24940 k2_pct	3.39244	0.00340616	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24941 k2_pct	3.36211	0.00340024	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24947 k2_pct	3.45938	0.00345854	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24948 k2_pct	3.41784	0.00342309	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24949 k2_pct	3.38456	0.00340684	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24950 k2_pct	3.4737	0.00345051	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24955 k2_pct	3.46609	0.00344697	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	run 24962 k2_pct	3.44937	0.00344104	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_runs_20261230.tsv
+3.4796	pile-up k>=2 rate (%) [excl_24689_24730_24838_24856_24918_24920 constant fit]	3.06768	0.036406	farm_scan/out/local_pass1_20261219_3p49GeV_H2_82runs/stability_fits_20261230.tsv

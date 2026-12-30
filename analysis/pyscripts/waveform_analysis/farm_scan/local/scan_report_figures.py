@@ -17,10 +17,10 @@ import matplotlib.pyplot as plt
 WA = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 OUT = os.path.join(WA, "farm_scan", "out")
 SETS = [  # rt, directory, product date, flagged runs, dropped runs (no kept channels)
-    ("0p73GeV_H2", "local_pass1_20261219_0p73GeV_H2_23runs", "20261228", {24597, 24645}, set()),
-    ("2p24GeV_H2", "local_pass1_20261219_2p24GeV_H2_56runs", "20261229", {25319, 25332, 25357},
+    ("0p73GeV_H2", "local_pass1_20261219_0p73GeV_H2_23runs", "20261230", {24597, 24645}, set()),
+    ("2p24GeV_H2", "local_pass1_20261219_2p24GeV_H2_56runs", "20261230", {25319, 25332, 25357},
      set()),
-    ("3p49GeV_H2", "local_pass1_20261219_3p49GeV_H2_82runs", "20261229",
+    ("3p49GeV_H2", "local_pass1_20261219_3p49GeV_H2_82runs", "20261230",
      {24689, 24730, 24838, 24856, 24918, 24920}, set()),
 ]
 # stage-2 Table 21 rows (rt row of fit_energy --stage2-table), where they exist
@@ -29,7 +29,8 @@ COLORS = {"0p73GeV_H2": "#2a78d6", "2p24GeV_H2": "#eb6834", "3p49GeV_H2": "#1baf
 BOUNDARIES = {"0p73GeV_H2": [24581, 24603, 24633], "3p49GeV_H2": [24671, 24817, 24835]}
 REF_T21 = os.path.join(WA, "energy_resolution", "improvement", "control_phase2_v3_final.tsv")
 REF_TIME = os.path.join(WA, "cluster_time", "ct_seed_resolution_ep_20261219.tsv")
-Q_RES = "central e-p sigma_E/E oos (%)"
+Q_RES = "central e-p sigma_E/E oos (%)"  # Crystal Ball, the Table 21 definition
+Q_RESG = "central e-p sigma_E/E oos, Gaussian 2 sigma (%)"  # report definition (20261230)
 Q_TEP = "time e-p sigma_core (ps)"
 Q_TALL = "time all sigma_core (ps)"
 Q_FANY = "exotic f_any rate (%)"
@@ -144,19 +145,24 @@ def energy_axis(ax):
     ax.set_xlim(0.4, 4.0)
 
 def fig_resolution(data, ref, path):
-    fig, ax = plt.subplots(figsize=(6, 4))
+    """Left: the report's central resolution (iterated Gaussian +-2 sigma, res_g2_oos) with the
+    two-parameter curve through the 2.24 and 3.49 GeV points. Right: the Crystal Ball value of
+    the same splits (Table 21 definition) against the local Table 21 v3 and the stage-2 row."""
+    fig, (axg, axc) = plt.subplots(1, 2, figsize=(11, 4))
     pts = {}
     for D in data:
-        v, e = fit_point(D, Q_RES)
+        v, e = fit_point(D, Q_RESG)
         pts[D["rt"]] = (D["E"], v)
-        ax.errorbar(D["E"], v, e, fmt="o", ms=6, color=COLORS[D["rt"]], capsize=2, zorder=3)
+        axg.errorbar(D["E"], v, e, fmt="o", ms=6, color=COLORS[D["rt"]], capsize=2, zorder=3)
+        vc, ec = fit_point(D, Q_RES)
+        axc.errorbar(D["E"], vc, ec, fmt="o", ms=6, color=COLORS[D["rt"]], capsize=2, zorder=3)
         if D["rt"] in ref:
-            ax.errorbar(D["E"] + 0.06, *ref[D["rt"]], fmt="D", ms=5, mfc="white",
-                        color=COLORS[D["rt"]], capsize=2, zorder=3)
+            axc.errorbar(D["E"] + 0.06, *ref[D["rt"]], fmt="D", ms=5, mfc="white",
+                         color=COLORS[D["rt"]], capsize=2, zorder=3)
         s2pt = stage2_point(D)
         if s2pt:
-            ax.errorbar(D["E"] - 0.06, *s2pt, fmt="s", ms=5, mfc="white", color=COLORS[D["rt"]],
-                        capsize=2, zorder=3)
+            axc.errorbar(D["E"] - 0.06, *s2pt, fmt="s", ms=5, mfc="white", color=COLORS[D["rt"]],
+                         capsize=2, zorder=3)
     (E2, s2), (E3, s3) = pts["2p24GeV_H2"], pts["3p49GeV_H2"]
     a2 = (s2 ** 2 - s3 ** 2) / (1 / E2 - 1 / E3)
     b2 = s2 ** 2 - a2 / E2
@@ -164,23 +170,28 @@ def fig_resolution(data, ref, path):
     E0 = data[0]["E"]
     pred = math.sqrt(a2 / E0 + b2)
     src = data[1]["p_fit"]
-    record("", "curve a (% sqrt(GeV)) through 2.24/3.49 farm points", a, "", src)
-    record("", "curve b (%) through 2.24/3.49 farm points", b, "", src)
-    record(E0, "curve prediction sigma_E/E (%) at 0.73 GeV E'", pred, "", src)
+    record("", "curve a (% sqrt(GeV)) through 2.24/3.49 farm Gaussian points", a, "", src)
+    record("", "curve b (%) through 2.24/3.49 farm Gaussian points", b, "", src)
+    record(E0, "curve prediction sigma_E/E Gaussian (%) at 0.73 GeV E'", pred, "", src)
     E = np.linspace(0.5, 4.0, 200)
-    ax.plot(E, np.sqrt(a2 / E + b2), "--", color="#6b6b66", lw=1.2, zorder=2)
-    h = [ax.errorbar([], [], [], fmt="o", color="#444441"),
-         ax.errorbar([], [], [], fmt="D", mfc="white", color="#444441"),
-         ax.errorbar([], [], [], fmt="s", mfc="white", color="#444441"),
+    axg.plot(E, np.sqrt(a2 / E + b2), "--", color="#6b6b66", lw=1.2, zorder=2)
+    h = [axg.errorbar([], [], [], fmt="o", color="#444441"),
          plt.Line2D([], [], ls="--", color="#6b6b66")]
-    ax.legend(h, ["farm pass 1, normal runs, constant fit", "local Table 21 (v3)",
-                  "stage-2 Table 21 (mean over splits)",
-                  rf"$\sigma^2=a^2/E'+b^2$ through 2.24, 3.49 GeV: a={a:.2f}% GeV$^{{1/2}}$, b={b:.2f}%"],
-              frameon=False, loc="upper right")
-    energy_axis(ax)
-    ax.set_ylim(1.2, 4.2)
-    ax.set_ylabel(r"central e-p $\sigma_E/E$ (%)")
-    save(fig, path)
+    axg.legend(h, ["farm pass 1, Gaussian $\\pm2\\sigma$, normal runs, constant fit",
+                   rf"$\sigma^2=a^2/E'+b^2$ through 2.24, 3.49 GeV: a={a:.2f}% GeV$^{{1/2}}$, b={b:.2f}%"],
+               frameon=False, loc="upper right")
+    axg.set_title("report definition: iterated Gaussian $\\pm2\\sigma$", fontsize=9)
+    h = [axc.errorbar([], [], [], fmt="o", color="#444441"),
+         axc.errorbar([], [], [], fmt="D", mfc="white", color="#444441"),
+         axc.errorbar([], [], [], fmt="s", mfc="white", color="#444441")]
+    axc.legend(h, ["farm pass 1, Crystal Ball, normal runs, constant fit", "local Table 21 (v3)",
+                   "stage-2 Table 21 (mean over splits)"], frameon=False, loc="upper right")
+    axc.set_title("Table 21 definition: Crystal Ball (comparison)", fontsize=9)
+    for ax in (axg, axc):
+        energy_axis(ax)
+        ax.set_ylim(1.2, 4.2)
+        ax.set_ylabel(r"central e-p $\sigma_E/E$ (%)")
+    save(fig, path, tight=True)
 
 def fig_time(data, ref, path):
     fig, ax = plt.subplots(figsize=(6, 4))
@@ -234,7 +245,7 @@ def fig_rates(data, path):
     save(fig, path, tight=True)
 
 def fig_runs(data, path):
-    rows = [("res_cb_oos", "res_cb_oos_se", Q_RES, r"$\sigma_E/E$ (%)"),
+    rows = [("res_g2_oos", "res_g2_oos_se", Q_RESG, r"$\sigma_E/E$ (%)"),
             ("t_ep", "t_ep_err", Q_TEP, "e-p time (ps)"),
             ("t_all", "t_all_err", Q_TALL, "all-hits time (ps)"),
             ("k2_pct", "k2_err", Q_K2, r"k$\geq$2 (%)")]

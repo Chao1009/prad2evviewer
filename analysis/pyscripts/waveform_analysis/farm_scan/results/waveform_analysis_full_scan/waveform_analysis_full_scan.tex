@@ -2,6 +2,7 @@
 \usepackage[margin=2.2cm]{geometry}
 \usepackage{graphicx}
 \usepackage{booktabs}
+\usepackage{longtable}
 \usepackage{amsmath}
 \usepackage{siunitx}
 \usepackage[hidelinks]{hyperref}
@@ -12,23 +13,24 @@
 \newcommand{\sE}{\sigma_E/E}
 \newcommand{\pct}{\,\%}
 \newcommand{\ep}{$e$-$p$}
+\input{tables/modules_counts.tex}
 
 \title{Waveform analysis of HyCal PbWO$_4$ at 0.73, 2.24 and 3.49\,GeV:\\farm scan pass 1, full-scan report}
 \author{J.~Zhou}
-\date{29 December 2026, pass 1 complete}
+\date{30 December 2026, pass 1 complete}
 
 \begin{document}
 \maketitle
 
 \section*{Summary}
 
-Pass 1 of the farm scan has processed every run on the good-run lists of the three H$_2$ beam energies with the v3 waveform chain, one job per run, on a stride sample of 10 evio files per run; the stage-2 Table 21 row, a multi-run energy report with the ring calibration, is complete at \SI{0.73}{GeV}. This report compares the three energies on the per-run job products: the central \ep{} energy resolution, the cluster time resolution, the exotic-waveform fraction and the pile-up fractions, all for PbWO$_4$ modules only. Table~\ref{tab:headline} collects the headline numbers; Section~\ref{sec:money} names the figures that would carry a publication and what still stands in their way.
+Pass 1 of the farm scan has processed every run on the good-run lists of the three H$_2$ beam energies with the v3 waveform chain, one job per run, on a stride sample of 10 evio files per run. This report compares the three energies on the per-run job products: the central \ep{} energy resolution, the cluster time resolution, the exotic-waveform fraction and the pile-up fractions, all for PbWO$_4$ modules only. The energy resolution is the iterated Gaussian within $\pm 2\sigma$ of the elastic peak throughout (Section~\ref{sec:energy}); the Crystal Ball value of the same splits appears only where the local Table 21 is compared. Table~\ref{tab:headline} collects the headline numbers, Appendix~\ref{app:modules} lists the energy and time resolution of every module with \ep{} events, and Section~\ref{sec:money} names the figures that would carry a publication and what still stands in their way.
 
-Three results hold across the data set. The \ep{} energy resolution and the \ep{} time resolution are constant run to run within the per-run ranges of Sections~\ref{sec:energy} and \ref{sec:timing} ($\chi^2/\mathrm{ndf}$ 1.4 to 4.6). They differ from the local reference runs by $+0.013 \pm 0.006\pct$ (energy, on the runs the local Table 21 used; $2.3\sigma$ at \SI{2.24}{GeV}, an open pipeline difference) and by less than 0.3\,ps (time, $2.4\sigma$ at \SI{3.49}{GeV}). At \SI{0.73}{GeV} the stage-2 Table 21 row equals the job rows to $10^{-5}$, as the v3 control predicts. The all-hits time resolution and the pile-up fractions are not stable: they step between run periods and, at \SI{3.49}{GeV}, drift with beam current. The exotic fraction is below \SI{0.1}{\percent} of kept channels at all three energies, with a run-to-run scatter 12 to 35 times the binomial error.
+Three results hold across the data set. The \ep{} energy resolution is $3.650 \pm 0.012$, $1.8075 \pm 0.0008$ and $1.5226 \pm 0.0008\pct$ at 0.73, 2.24 and \SI{3.49}{GeV}, and the \ep{} time resolution is $129.0$, $84.0$ and $75.5$\,ps. Both are constant run to run at 2.24 and \SI{3.49}{GeV} within the per-run ranges of Sections~\ref{sec:energy} and \ref{sec:timing}; at \SI{0.73}{GeV} the energy resolution splits into two run groups (Section~\ref{sec:energy}). The stage-1 values are single-run job rows. Pooling runs in one energy report moves the resolution at 2.24 and \SI{3.49}{GeV} down by $0.0119 \pm 0.0006$ and $0.0190 \pm 0.0004\pct$ through the position correction; the same shift in the Crystal Ball ($0.0127 \pm 0.0008$ and $0.0228 \pm 0.0006\pct$) explains the offset of the farm rows from the local Table 21. The stage-2 pooled rows now running on the farm will lower the central values at these two energies by at least this 2-run shift; \SI{0.73}{GeV} is unaffected. The all-hits time resolution and the pile-up fractions are not stable: they step between run periods and, at \SI{3.49}{GeV}, drift with beam current. The exotic fraction is below \SI{0.1}{\percent} of kept channels at all three energies, with a run-to-run scatter 12 to 35 times the binomial error.
 
 \begin{table}[htbp]
 \centering\small
-\caption{Headline numbers of farm pass 1, PbWO$_4$ only. Central $\sE$ and times are weighted constant fits over the normal runs (SE scaled by $\sqrt{\chi^2/\mathrm{ndf}}$ where that exceeds one); merged rates carry 68\pct{} Wilson intervals; run-to-run rates are unweighted means with the SE of the run values. Sources: \texttt{stability\_fits\_<date>.tsv}, \texttt{farm\_scan\_<rt>\_*\_<date>.tsv} (date 20261228 at \SI{0.73}{GeV}, 20261229 at the other two), the stage-2 table \texttt{farm\_scan\_0p73GeV\_H2\_table21\_stage2\_20261229.tsv} and the per-energy and cross-energy summaries of 2026-12-29.}
+\caption{Headline numbers of farm pass 1, PbWO$_4$ only. Central $\sE$ and times are weighted constant fits over the normal runs (SE scaled by $\sqrt{\chi^2/\mathrm{ndf}}$ where that exceeds one). $\sE$ is the iterated Gaussian within $\pm 2\sigma$ (Section~\ref{sec:energy}) except in the rows marked CB, which carry the Crystal Ball value of the same splits for the comparison with the local Table 21. Merged rates carry 68\pct{} Wilson intervals; run-to-run rates are unweighted means with the SE of the run values. Sources: \texttt{stability\_fits\_20261230.tsv}, \texttt{farm\_scan\_<rt>\_*\_20261230.tsv} and the per-energy and cross-energy summaries of 2026-12-30.}
 \label{tab:headline}
 \resizebox{\textwidth}{!}{\begin{tabular}{lccc}
 \toprule
@@ -36,14 +38,17 @@ Three results hold across the data set. The \ep{} energy resolution and the \ep{
 \midrule
 runs with HyCal data / normal / with \ep{} time & 23 / 21 / 22 & 56 / 53 / 55 & 82 / 76 / 81$^{a}$ \\
 \addlinespace
-central \ep{} $\sE$, normal-run fit (\%) & $3.1741 \pm 0.0051$ & $1.7672 \pm 0.0011$ & $1.4807 \pm 0.0011$ \\
-\quad $\chi^2/\mathrm{ndf}$ & 28.9/20 & 79.1/52 & 155/75 \\
-central \ep{} $\sE$, mean over splits (\%) & $3.176 \pm 0.005$ & $1.7652 \pm 0.0012$ & $1.4790 \pm 0.0009$ \\
-stage-2 Table 21, v3 (\%) & $3.1760 \pm 0.0048$ & on the farm & on the farm \\
+central \ep{} $\sE$, normal-run fit (\%) & $3.650 \pm 0.012$ & $1.8075 \pm 0.0008$ & $1.5226 \pm 0.0008$ \\
+\quad $\chi^2/\mathrm{ndf}$ & 99.4/20 & 72.9/52 & 175/75 \\
+central \ep{} $\sE$, mean over splits (\%) & $3.825 \pm 0.030$ & $1.8076 \pm 0.0010$ & $1.5227 \pm 0.0007$ \\
+per-module $\sE$ median (\%) & $3.280 \pm 0.011$ & $1.825 \pm 0.005$ & $1.595 \pm 0.008$ \\
+per-module $\sE$, $N$-weighted mean (\%) & 4.64 & 1.784 & 1.522 \\
+\addlinespace
+CB (Table 21 definition), normal-run fit (\%) & $3.1741 \pm 0.0051$ & $1.7672 \pm 0.0011$ & $1.4807 \pm 0.0011$ \\
 local Table 21, v3 (\%) & $3.160 \pm 0.018$ & $1.746 \pm 0.004$ & $1.470 \pm 0.007$ \\
-farm $-$ local on the local runs (\%) & $+0.002 \pm 0.025$ & $+0.013 \pm 0.006$ & $+0.013 \pm 0.009$ \\
-per-module $\sE$ median (\%) & $3.071 \pm 0.027$ & $1.803 \pm 0.004$ & $1.556 \pm 0.010$ \\
-per-module $\sE$, $N$-weighted mean (\%) & 4.78 & 1.764 & 1.494 \\
+farm $-$ local on the local runs, CB (\%) & $+0.002 \pm 0.025$ & $+0.013 \pm 0.006$ & $+0.013 \pm 0.009$ \\
+pooling shift, stage-2 chunk $-$ job rows, CB (\%)$^{b}$ & $0.0000$ & $-0.0127 \pm 0.0008$ & $-0.0228 \pm 0.0006$ \\
+\quad same, Gaussian $\pm 2\sigma$ (\%) & $0.0000$ & $-0.0119 \pm 0.0006$ & $-0.0190 \pm 0.0004$ \\
 \addlinespace
 \ep{} time $\sigma_\mathrm{core}$ (ps) & $128.99 \pm 0.14$ & $84.03 \pm 0.03$ & $75.51 \pm 0.03$ \\
 all-hits time $\sigma_\mathrm{core}$ per run (ps) & 131.3 to 146.5 (4 groups) & $96.85 \pm 0.04$ & 80.6 to 84.2 (4 periods) \\
@@ -58,44 +63,44 @@ $k \ge 2$ pulses, run-to-run (\%) & $1.909 \pm 0.019$ & $2.850 \pm 0.008$ & $3.0
 hottest module, $f_\mathrm{any}$ (\%) & W335: 20.11 [19.91, 20.32] & W613: 4.87 [4.82, 4.93] & W613: 10.25 [10.15, 10.36] \\
 \bottomrule
 \end{tabular}}
-\par\smallskip{\footnotesize $^{a}$ 89 on the list, 7 GEM-only runs dropped (Section~\ref{sec:scope}); run 24918 has HyCal data but no \ep{} sample and is flagged; 30 runs 24671 to 24771 processed 3\,MeV below the RCDB beam energy, which shifts $\mu_{ep}$ and $E'$ only (Section~\ref{sec:open}).\par}
+\par\smallskip{\footnotesize $^{a}$ 89 on the list, 7 GEM-only runs dropped (Section~\ref{sec:scope}); run 24918 has HyCal data but no \ep{} sample and is flagged; 30 runs 24671 to 24771 processed 3\,MeV below the RCDB beam energy, which shifts $\mu_{ep}$ and $E'$ only (Section~\ref{sec:open}). $^{b}$ Farm stage-2 chunks against the job rows of the same splits: 2-run chunks at 2.24 and \SI{3.49}{GeV} (16 and 24 chunks, 320 and 480 split pairs), chunks of 3 to 5 runs at \SI{0.73}{GeV} (230 pairs).\par}
 \end{table}
 
 \section{Scope and data set}
 \label{sec:scope}
 
-\paragraph{Runs.} The good-run lists hold 23 runs at \SI{0.73}{GeV}, 56 at \SI{2.24}{GeV} and 89 production runs at \SI{3.49}{GeV} (23 further entries of the \SI{3.49}{GeV} list are tagged \texttt{old\_window} and are not processed). Pass 1 delivered all of them, two of them in a rerun (25285 at \SI{2.24}{GeV}, 24918 at \SI{3.49}{GeV}). Seven of the 89 runs at \SI{3.49}{GeV} (24798, 24799, 24801, 24805, 24806, 24807, 24812) are GEM-only runs (RCDB run configuration \texttt{prad\_v2\_scint}) with zero kept HyCal channels in every split; they are excluded from every fit and table and are now tagged \texttt{gem\_only} in the run list. The \SI{3.49}{GeV} sample of this report is therefore 82 runs. The two rerun runs are unusual: 25285 has energy and rates ($\sE = 1.7532 \pm 0.0067\pct$) but no cluster with an RF edge, so no time sample; 24918 is near-empty (calibration flags \texttt{gains=unity}, \texttt{poscorr=skipped}) and is excluded from every resolution fit and from the normal-run time and rate fits. Both are open data questions (Section~\ref{sec:open}). Within each energy a few further runs are flagged and left out of the run-to-run fits: at \SI{0.73}{GeV} 24597 (very short, no \ep{} events) and 24645 (hot channels); at \SI{2.24}{GeV} 25319 (short), 25332 and 25357 (hot channels); at \SI{3.49}{GeV} 24689, 24838, 24856 (time outliers), 24730 (hot channels), 24918 and 24920 (one failed split). The normal-run counts in Table~\ref{tab:headline} follow from these exclusions.
+\paragraph{Runs.} The good-run lists hold 23 runs at \SI{0.73}{GeV}, 56 at \SI{2.24}{GeV} and 89 production runs at \SI{3.49}{GeV} (23 further entries of the \SI{3.49}{GeV} list are tagged \texttt{old\_window} and are not processed). Pass 1 delivered all of them, two of them in a rerun (25285 at \SI{2.24}{GeV}, 24918 at \SI{3.49}{GeV}). Seven of the 89 runs at \SI{3.49}{GeV} (24798, 24799, 24801, 24805, 24806, 24807, 24812) are GEM-only runs (RCDB run configuration \texttt{prad\_v2\_scint}) with zero kept HyCal channels in every split; they are excluded from every fit and table and are now tagged \texttt{gem\_only} in the run list. The \SI{3.49}{GeV} sample of this report is therefore 82 runs. The two rerun runs are unusual: 25285 has energy and rates but no cluster with an RF edge, so no time sample; 24918 is near-empty (calibration flags \texttt{gains=unity}, \texttt{poscorr=skipped}) and is excluded from every resolution fit and from the normal-run time and rate fits. Both are open data questions (Section~\ref{sec:open}). Within each energy a few further runs are flagged and left out of the run-to-run fits: at \SI{0.73}{GeV} 24597 (very short, no \ep{} events) and 24645 (hot channels); at \SI{2.24}{GeV} 25319 (short), 25332 and 25357 (hot channels); at \SI{3.49}{GeV} 24689, 24838, 24856 (time outliers), 24730 (hot channels), 24918 and 24920 (one failed split). The normal-run counts in Table~\ref{tab:headline} follow from these exclusions.
 
-\paragraph{What pass 1 computes.} Stage 1 runs one swif2 job per run on the ifarm. Each job reads ten evenly spaced splits of the run from tape (about 1.5 million events, matching the statistics of the local Table 21 samples), runs the exotic scan, the RF dump and the energy scan per split, and the control-v3 energy report over the run alone, and writes small per-run reductions without plots. The local stages on the Mac then merge the per-module histograms and per-run tables over runs (\texttt{merge.py}) and fit a Crystal Ball per module, taking the in-job out-of-sample resolution per run as the Table 21 quantity (\texttt{fit\_energy.py}). \texttt{fit\_time.py} fits the core of the seed-time minus RF distribution per module and per run for the \ep{} sample and for all hits. \texttt{rates.py} counts the exclusive exotic types $f_1$ to $f_5$, the channels with $k \ge 2$ fitted pulses and the PR-cut pile-up per run, module and energy slice, with 68\pct{} Wilson intervals. \texttt{plots.py} and \texttt{scan\_summary.py} draw the per-energy pages. The watch-list modules W335, W613, W307, W457 and W398 are separate rows in every merged table and nothing is masked. At \SI{3.49}{GeV} the per-module energy table sums the 78 runs on the majority $E'$ axis (\SI{3479.6}{MeV}); runs 24529, 24531 and 24532 carry $E' = \SI{3482.6}{MeV}$, a different histogram axis, and enter only the run-level tables. The 30 runs 24671 to 24771 carry a 3\,MeV beam-energy caveat that shifts $\mu_{ep}$ and $E'$ only (Section~\ref{sec:open}); they stay in every table and are marked where $E'$ or $\mu_{ep}$ enters.
+\paragraph{What pass 1 computes.} Stage 1 runs one swif2 job per run on the ifarm. Each job reads ten evenly spaced splits of the run from tape (about 1.5 million events, matching the statistics of the local Table 21 samples), runs the exotic scan, the RF dump and the energy scan per split, and the control-v3 energy report over the run alone, and writes small per-run reductions without plots. The local stages on the Mac then merge the per-module histograms and per-run tables over runs (\texttt{merge.py}) and fit the resolution per module and per split with the definition of Section~\ref{sec:energy} (\texttt{fit\_energy.py}); the in-job out-of-sample value per split is the central quantity. \texttt{fit\_time.py} fits the core of the seed-time minus RF distribution per module and per run for the \ep{} sample and for all hits. \texttt{rates.py} counts the exclusive exotic types $f_1$ to $f_5$, the channels with $k \ge 2$ fitted pulses and the PR-cut pile-up per run, module and energy slice, with 68\pct{} Wilson intervals. \texttt{plots.py} and \texttt{scan\_summary.py} draw the per-energy pages. The watch-list modules W335, W613, W307, W457 and W398 are separate rows in every merged table and nothing is masked. At \SI{3.49}{GeV} the per-module energy table sums the 78 runs on the majority $E'$ axis (\SI{3479.6}{MeV}); runs 24529, 24531 and 24532 carry $E' = \SI{3482.6}{MeV}$, a different histogram axis, and enter only the run-level tables. The 30 runs 24671 to 24771 carry a 3\,MeV beam-energy caveat that shifts $\mu_{ep}$ and $E'$ only (Section~\ref{sec:open}); they stay in every table and are marked where $E'$ or $\mu_{ep}$ enters.
 
-\paragraph{Stage 2.} Stage 2, the Table 21 row from a multi-run energy report, runs one job per energy over all listed runs in chunks of about five, with the H/M ring calibration that needs at least two runs. It is complete at \SI{0.73}{GeV} (Section~\ref{sec:energy}) and submitted on the farm at 2.24 and \SI{3.49}{GeV}. The \texttt{--chain v4} variant, which the H$_2$ Table 21 rows quote, applies to the stage-2 rows only and has not been run. Nothing is pending at stage 1.
+\paragraph{Stage 2.} Stage 2 runs the energy report over several runs in one call. The ring calibration, which needs at least two runs, contributes exactly zero to the pool rows: with it on and off, the per-module arrays and the per-split rows of a 2-run report are bit-identical at all three energies, so stage 2 now runs without it. What a multi-run call does change, at 2.24 and \SI{3.49}{GeV}, is the position correction and its shape factor, which are fitted on the clusters of all runs of the call (the gains stay per run); \SI{0.73}{GeV} has no position correction, and its stage-2 rows reproduce the job rows (225 of 230 split pairs identical, mean difference zero). The stage-1 numbers of this report are single-run job rows. Stage-2 layouts with 2 runs, 8 runs and the whole run type per call are running on the farm at 2.24 and \SI{3.49}{GeV}; their pooled values will supersede the central values of Table~\ref{tab:headline} at these two energies by about the pooling shift of Section~\ref{sec:energy}. The \texttt{--chain v4} variant, which the H$_2$ Table 21 rows quote, applies to the stage-2 rows only and has not been run. Nothing is pending at stage 1.
 
 \section{Energy resolution}
 \label{sec:energy}
 
-\paragraph{Central value and scaling.} Figure~\ref{fig:res_vs_e} shows the central \ep{} resolution against $E'$ with the local Table 21 v3 values. The farm values are $3.1741 \pm 0.0051$, $1.7672 \pm 0.0011$ and $1.4807 \pm 0.0011\pct$ (weighted constant fits over the 21, 53 and 76 normal runs, $\chi^2/\mathrm{ndf}$ 28.9/20, 79.1/52 and 155/75, SE scaled by $\sqrt{\chi^2/\mathrm{ndf}}$). The mean over splits, which is what the local Table 21 row quotes, gives $3.176 \pm 0.005$, $1.7652 \pm 0.0012$ and $1.4790 \pm 0.0009\pct$; the differences to Table 21 are $+0.016 \pm 0.019$ ($0.8\sigma$), $+0.019 \pm 0.004$ ($4.4\sigma$) and $+0.009 \pm 0.007\pct$ ($1.3\sigma$).
+\paragraph{Resolution definition.} The resolution is the iterated Gaussian within $\pm 2\sigma$ of the elastic peak, fitted to the out-of-sample histogram of $x = E - E'_M$. Per split, the central value is the benchmark's own iterated Gaussian (\texttt{res\_g2\_oos}: seeded from a Gaussian fitted within $\pm 150\,\mathrm{MeV} \times \sqrt{E_\mathrm{beam}/\SI{2.24}{GeV}}$ of the highest bin, at most five iterations, 1\pct{} relative tolerance on the peak energy and on $\sigma$); its error is the SE over splits or the constant fit over runs. Per module, the fit runs on the run-summed histogram (20\,MeV bins at 2.24 and \SI{3.49}{GeV}, 11.4\,MeV at \SI{0.73}{GeV}) and is seeded as the highest-$x$ local maximum of the 3-bin-smoothed histogram with at least 20\pct{} of the largest bin, so a larger M{\o}ller peak below it does not capture the seed; $\sigma_0$ comes from the half-maximum crossing on the high-$x$ side. A bin-integrated Gaussian is fitted to the bins within $\mu \pm 2\sigma$, the window is re-set on the fitted $\mu \pm 2\sigma$, and the fit is repeated until $|\Delta\mu| < 0.05\sigma$ and $|\Delta\sigma| < 1\pct\,\sigma$, at most 10 times; the window never extends below the valley to a prominent secondary peak. $\sE = 100\,\sigma/(E'_M + \mu_x)$, with the error from the fit covariance scaled by the residual variance. Fits that do not converge (a two-bin-set limit cycle with $|\Delta\sigma|$ of about 1\pct) keep their last iteration and are flagged \texttt{nonconv}; windows with fewer than 50 counts or 5 bins are flagged \texttt{few}. The single Crystal Ball, the definition of the local Table 21, is kept only for that comparison and is marked CB wherever it appears.
 
-\paragraph{Stage-2 Table 21 at \SI{0.73}{GeV}.} The stage-2 row (five chunks of three to five runs, each with its own ring solve; 220 splits of 22 runs) is $3.1760 \pm 0.0048\pct$, the job-row value to $10^{-5}$. 215 of the 220 split rows are bit-identical, and the paired difference is $-0.8 \pm 0.6 \times 10^{-5}\pct$ (the five differing splits, all of run 24635, move by at most $9 \times 10^{-4}\pct$). This is what the v3 control predicts: the ring calibration changes the ring rows only, and the pool rows that Table 21 quotes are byte-identical with and without it at all four H$_2$ run types, so stage 2 cannot move the number. The farm job rows are therefore the Table 21 quantity. The remaining $+0.016 \pm 0.019\pct$ to the local value is run sampling: the local row is two runs (24590, 24603), and the farm's stride sample of the same two runs gives $3.162 \pm 0.017\pct$ against $3.160 \pm 0.018\pct$.
+\paragraph{Central value and scaling.} Figure~\ref{fig:res_vs_e} (left) shows the central \ep{} resolution against $E'$. The farm values are $3.650 \pm 0.012$, $1.8075 \pm 0.0008$ and $1.5226 \pm 0.0008\pct$ (weighted constant fits over the 21, 53 and 76 normal runs, $\chi^2/\mathrm{ndf}$ 99.4/20, 72.9/52 and 175/75, SE scaled by $\sqrt{\chi^2/\mathrm{ndf}}$). The mean over splits gives $3.825 \pm 0.030$, $1.8076 \pm 0.0010$ and $1.5227 \pm 0.0007\pct$ (220, 560 and 808 splits). At \SI{0.73}{GeV} the two disagree. The 11 normal runs up to 24605 sit at 3.50 to 3.73\pct{} with errors of 0.01 to 0.05\pct, while the 10 runs from 24633 on give 3.81 to 4.45\pct{} with errors of 0.07 to 0.25\pct, the signature of the unresolved M{\o}ller hump seen in the per-module fits below. The weighted fit follows the first group and the unweighted split mean the second. The Crystal Ball of the same splits (Figure~\ref{fig:res_vs_e}, right, and the CB rows of Table~\ref{tab:headline}) gives $3.1741 \pm 0.0051$, $1.7672 \pm 0.0011$ and $1.4807 \pm 0.0011\pct$. The Gaussian within $\pm 2\sigma$ is wider by construction, 3.65 against 3.17\pct{} at \SI{0.73}{GeV} and $+0.04\pct$ at the two higher energies: the Crystal Ball assigns the low-side events to its power-law tail, which narrows its Gaussian core, while the Gaussian within $\pm 2\sigma$ takes part of that tail into its width.
 
-\paragraph{Same runs at 2.24 and \SI{3.49}{GeV}.} The ring solve therefore cannot explain the \SI{2.24}{GeV} excess. The farm job rows on the runs the local table used (the farm's stride splits share no split with the local ones) give, at \SI{2.24}{GeV}, $1.7590 \pm 0.0039$ against $1.7458 \pm 0.0043\pct$ over the five runs 25228, 25257, 25260, 25299 and 25320, a difference of $+0.013 \pm 0.006\pct$ ($2.3\sigma$). Per run the differences are $-0.005$, $+0.025$, $+0.022$, $+0.019$ and $+0.009\pct$, each $\pm 0.012$ to $0.014$. At \SI{3.49}{GeV} the farm gives $1.4829 \pm 0.0055$ against $1.4698 \pm 0.0071\pct$ over runs 24698 and 24911, $+0.013 \pm 0.009\pct$ ($1.5\sigma$), agreement. The five \SI{2.24}{GeV} runs also sit $0.006\pct$ below the farm mean over splits of all 56 runs, so the run sample accounts for about $0.006\pct$ of the $+0.019\pct$ gap. The rest, carried by 25257, 25260 and 25299, is a difference between the two pipelines, with the same sign and size as the split-matched Mac validation of 19 December ($+0.030\pct$ at 25257, $+0.026\pct$ at 24911 on identical splits). Candidates, none tested: the single-run job report against the multi-run local report (per-run gains, position-correction map and shape factor from one run's clusters) and the split stride (10 stride splits per run against the local 50-split spacing); Section~\ref{sec:open} gives the next check.
+\paragraph{Same runs as the local Table 21.} The local Table 21 is a Crystal Ball value over a multi-run report, so the comparison is made on the CB rows. The farm's stride splits share no split with the local ones, so the comparison is run by run. On the five \SI{2.24}{GeV} runs 25228, 25257, 25260, 25299 and 25320 the farm job rows give $1.7590 \pm 0.0039$ against $1.7458 \pm 0.0043\pct$, a difference of $+0.013 \pm 0.006\pct$ ($2.3\sigma$). At \SI{3.49}{GeV} they give $1.4829 \pm 0.0055$ against $1.4698 \pm 0.0071\pct$ over runs 24698 and 24911, $+0.013 \pm 0.009\pct$; at \SI{0.73}{GeV} $3.162 \pm 0.017$ against $3.160 \pm 0.018\pct$ over runs 24590 and 24603. The split-matched Mac validation of 19 December showed the same sign and size on identical splits ($+0.030\pct$ at 25257, $+0.026\pct$ at 24911). The cause is now measured. The farm's 2-run stage-2 chunks, compared split by split with the job rows of the same runs, sit lower by $-0.0127 \pm 0.0008\pct$ at \SI{2.24}{GeV} (16 chunks, 320 split pairs, chunk spread $-0.0175$ to $-0.0065\pct$) and by $-0.0228 \pm 0.0006\pct$ at \SI{3.49}{GeV} (24 chunks, 480 pairs) in the Crystal Ball. In the Gaussian within $\pm 2\sigma$ of the same pairs the shifts are $-0.0119 \pm 0.0006$ and $-0.0190 \pm 0.0004\pct$. At \SI{0.73}{GeV}, whose chunks hold 3 to 5 runs, 225 of 230 pairs are identical and the mean difference is zero. The shift comes from the position correction and shape factor fitted on all runs of the call, and it grows with the number of runs per call (the local table is a five-run report at \SI{2.24}{GeV}). At \SI{0.73}{GeV} the stage-2 row (five chunks of three to five runs; 220 splits with an \ep{} fit, run 24597 has none) equals the job rows to $10^{-5}\pct$ in both definitions ($3.1760 \pm 0.0048\pct$ CB, $3.825 \pm 0.030\pct$ Gaussian), and the remaining $+0.016 \pm 0.019\pct$ to the local value is run sampling.
 
-A two-parameter curve $\sigma^2 = a^2/E' + b^2$ through the \SI{2.24}{} and \SI{3.49}{GeV} points gives $a \approx 2.4\pct\,\sqrt{\mathrm{GeV}}$ and $b \approx 0.72\pct$ and predicts $2.92\pct$ at $E' = \SI{0.727}{GeV}$; the measured $3.18\pct$ lies 9\pct{} above it. This is a two-point check: the two higher points fix the curve exactly, and the \SI{0.73}{GeV} value is a prediction. It says only that the \SI{0.73}{GeV} resolution is worse than a stochastic extrapolation of the two higher energies.
+A two-parameter curve $\sigma^2 = a^2/E' + b^2$ through the \SI{2.24}{} and \SI{3.49}{GeV} points gives $a \approx 2.44\pct\,\sqrt{\mathrm{GeV}}$ and $b \approx 0.78\pct$ and predicts $2.96\pct$ at $E' = \SI{0.727}{GeV}$; the measured $3.65\pct$ lies 23\pct{} above it. This is a two-point check: the two higher points fix the curve exactly, and the \SI{0.73}{GeV} value is a prediction. It says only that the \SI{0.73}{GeV} resolution is worse than a stochastic extrapolation of the two higher energies.
 
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=0.72\textwidth]{fig_resolution_vs_energy.pdf}
-\caption{Central \ep{} energy resolution versus $E'$: farm pass 1 (weighted constant fit over the normal runs, errors scaled by $\sqrt{\chi^2/\mathrm{ndf}}$), the local Table 21 v3 values and, at \SI{0.73}{GeV}, the stage-2 Table 21 row (hollow square, mean over splits, offset to the left), which coincides with the job-row mean over splits to $10^{-5}$. The dashed curve $\sigma^2 = a^2/E' + b^2$ passes through the two higher-energy farm points. The \SI{3.49}{GeV} point sits at the majority $E'$ of 3479.6\,MeV; 28 of its 76 normal runs (24671 to 24771) carry the 3\,MeV beam-energy caveat of Section~\ref{sec:open}, which shifts $\mu_{ep}$ and $E'$ only. Values: \texttt{figures/scan\_report\_figures\_numbers.tsv}.}
+\includegraphics[width=\textwidth]{fig_resolution_vs_energy.pdf}
+\caption{Central \ep{} energy resolution versus $E'$, farm pass 1 (weighted constant fit over the normal runs, errors scaled by $\sqrt{\chi^2/\mathrm{ndf}}$). Left: the iterated Gaussian within $\pm 2\sigma$, the definition of this report, with the dashed curve $\sigma^2 = a^2/E' + b^2$ through the two higher-energy points. Right: the Crystal Ball value of the same splits (Table 21 definition) with the local Table 21 v3 values (hollow diamonds, offset to the right) and, at \SI{0.73}{GeV}, the stage-2 Table 21 row (hollow square, mean over splits, offset to the left), which coincides with the job rows to $10^{-5}$. The \SI{3.49}{GeV} point sits at the majority $E'$ of 3479.6\,MeV; 28 of its 76 normal runs (24671 to 24771) carry the 3\,MeV beam-energy caveat of Section~\ref{sec:open}, which shifts $\mu_{ep}$ and $E'$ only. Values: \texttt{figures/scan\_report\_figures\_numbers.tsv}.}
 \label{fig:res_vs_e}
 \end{figure}
 
-\paragraph{Run-to-run stability.} The top row of Figure~\ref{fig:stab} and the per-energy pages (Figures~\ref{fig:stab_pages} and \ref{fig:perrun}) show the per-run values. The scatter is moderate: $\chi^2/\mathrm{ndf}$ 1.4 at \SI{0.73}{GeV}, 1.5 at \SI{2.24}{GeV} and 2.1 at \SI{3.49}{GeV}, with per-run ranges 3.124 to 3.232, 1.751 to 1.794 and 1.452 to 1.506\pct. Outliers beyond $3\sigma$ are single runs (25341 at \SI{2.24}{GeV}; 24735 and 24817 at \SI{3.49}{GeV}). At \SI{3.49}{GeV} the resolution does not move between the four run periods of Section~\ref{sec:timing} (period means $1.470 \pm 0.006$ to $1.481 \pm 0.002\pct$, within $0.011\pct$). Run 24920 split 0 failed (3050 pooled events, out-of-sample resolution 23.7\pct) and pollutes the run-type row of the \SI{3.49}{GeV} table21 TSV ($1.506 \pm 0.027\pct$), which must not be quoted; the per-split mean over the 808 good splits is the value above.
+\paragraph{Run-to-run stability.} The top row of Figure~\ref{fig:stab} and the per-energy pages (Figure~\ref{fig:stab_pages}) show the per-run values. The scatter is moderate at the two higher energies: $\chi^2/\mathrm{ndf}$ 1.4 at \SI{2.24}{GeV} and 2.3 at \SI{3.49}{GeV}, with per-run ranges 1.796 to 1.842 and 1.488 to 1.554\pct. Outliers beyond $3\sigma$ are single runs (25341 at \SI{2.24}{GeV}; 24682, 24720 and 24817 at \SI{3.49}{GeV}). At \SI{3.49}{GeV} the resolution does not move between the four run periods of Section~\ref{sec:timing} (period means $1.514 \pm 0.005$ to $1.525 \pm 0.001\pct$, within $0.012\pct$). At \SI{0.73}{GeV} the $\chi^2/\mathrm{ndf}$ of 5.0 comes from the two run groups described above (per-run range 3.50 to 4.45\pct; 24551 and 24662 beyond $3\sigma$). Run 24920 split 0 failed (3050 pooled events, out-of-sample Crystal Ball resolution 23.7\pct, Gaussian 3.38\pct) and pollutes the run-type row of the \SI{3.49}{GeV} table21 TSV ($1.5250 \pm 0.0024\pct$), which must not be quoted; the per-split mean over the 808 good splits is the value above.
 
-\paragraph{Per-module map.} The per-module maps (Figure~\ref{fig:maps}, top left panels) give 263 to 264 PbWO$_4$ modules with \ep{} fits per energy. The medians are $3.071 \pm 0.027$, $1.803 \pm 0.004$ and $1.556 \pm 0.010\pct$ (bootstrap over modules), with ranges 2.36 to 7.69, 1.61 to 2.58 and 1.29 to 2.42\pct. At \SI{2.24}{} and \SI{3.49}{GeV} the $N$-weighted mean over modules reproduces the pooled central value (1.764 vs 1.765\pct, 1.494 vs 1.479\pct). At \SI{0.73}{GeV} it does not: the $N$-weighted mean is 4.78\pct{} against the pooled 3.18\pct, because the 25 highest-statistics modules sit at $6.6 \pm 0.8\pct$ (range 2.7 to 7.7\pct). The gap is far beyond the per-module statistical errors (0.005 to 0.055\pct) and is unexplained. An angle correction of the per-module histograms is one candidate to test, although the kinematic spread of $E'$ across a module scales with $E'/M$ and should be smaller at \SI{0.73}{GeV} than at the higher energies.
+\paragraph{Per-module map.} The per-module maps (Figure~\ref{fig:maps}, top left panels) and the tables of Appendix~\ref{app:modules} give \nModListedLow{}, \nModListedMid{} and \nModListedHigh{} PbWO$_4$ modules with \ep{} fits per energy. The medians are $3.280 \pm 0.011$, $1.825 \pm 0.005$ and $1.595 \pm 0.008\pct$ (bootstrap over modules), with ranges 2.96 to 8.49, 1.64 to 2.57 and 1.28 to 2.37\pct. At \SI{2.24}{} and \SI{3.49}{GeV} the $N$-weighted mean over modules reproduces the pooled central value within $0.03\pct$ (1.784 vs 1.808\pct, 1.522 vs 1.523\pct). At \SI{0.73}{GeV} it does not: the $N$-weighted mean is 4.64\pct{} against the pooled 3.65\pct, because the 25 highest-statistics modules have a median of $4.53 \pm 0.30\pct$ (range 3.58 to 8.49\pct), where the M{\o}ller hump lies 2 to 3$\sigma$ below the elastic peak and the fit rests on one flank with errors of 0.2 to 0.4\pct. The gap is beyond these errors and is unexplained; a two-peak fit of the affected modules is the next check, and an angle correction of the per-module histograms is one candidate, although the kinematic spread of $E'$ across a module scales with $E'/M$ and should be smaller at \SI{0.73}{GeV} than at the higher energies.
 
 \section{Timing}
 \label{sec:timing}
 
-\paragraph{\ep{} time.} Figure~\ref{fig:time_vs_e} shows the core width of the cluster time for the \ep{} sample and for all hits. The \ep{} values are $128.99 \pm 0.14$, $84.03 \pm 0.03$ and $75.51 \pm 0.03$\,ps (weighted means over the normal runs with a time sample, 21, 52 and 76, SE scaled by $\sqrt{\chi^2/\mathrm{ndf}}$ of 91.2/20, 131/51 and 302/75). The local references of the same quantity are $129.24 \pm 0.24$, $83.92 \pm 0.07$ and $75.27 \pm 0.10$\,ps, so the differences are $-0.25 \pm 0.28$, $+0.11 \pm 0.08$ and $+0.24 \pm 0.10$\,ps. Per-run ranges are 128.0 to 130.5, 83.5 to 84.4 and 75.1 to 77.1\,ps. Per module the \ep{} medians are $128.78 \pm 0.73$, $85.11 \pm 0.34$ and $75.86 \pm 0.58$\,ps over 131 to 136 modules; a few per-module fits fail and give widths up to 760\,ps (1309\,ps for all hits), which the medians ignore.
+\paragraph{\ep{} time.} Figure~\ref{fig:time_vs_e} shows the core width of the cluster time for the \ep{} sample and for all hits. The \ep{} values are $128.99 \pm 0.14$, $84.03 \pm 0.03$ and $75.51 \pm 0.03$\,ps (weighted means over the normal runs with a time sample, 21, 52 and 76, SE scaled by $\sqrt{\chi^2/\mathrm{ndf}}$ of 91.2/20, 131/51 and 302/75). The local references of the same quantity are $129.24 \pm 0.24$, $83.92 \pm 0.07$ and $75.27 \pm 0.10$\,ps, so the differences are $-0.25 \pm 0.28$, $+0.11 \pm 0.08$ and $+0.24 \pm 0.10$\,ps. Per-run ranges are 128.0 to 130.5, 83.5 to 84.4 and 75.1 to 77.1\,ps. Per module the \ep{} medians are $128.78 \pm 0.73$, $85.11 \pm 0.34$ and $75.86 \pm 0.58$\,ps over \nModTimeLow{}, \nModTimeMid{} and \nModTimeHigh{} modules (Appendix~\ref{app:modules}); one per-module \ep{} fit fails (760\,ps at \SI{3.49}{GeV}, marked in Appendix~\ref{app:modules}); the all-hits fits fail on three modules at \SI{2.24}{GeV} and four at \SI{3.49}{GeV} (up to 1309\,ps), which the medians ignore.
 
 \begin{figure}[htbp]
 \centering
@@ -137,14 +142,14 @@ The local pile-up references (2 to 5 runs per energy) give $k \ge 2$ of $1.839 \
 Four figures of this report, and one page of the existing per-energy plots, would carry a publication on the waveform-level performance of HyCal.
 
 \begin{enumerate}
-\item \textbf{Resolution versus energy (Figure~\ref{fig:res_vs_e}).} Three energies, 150 normal runs, a central \ep{} resolution of $3.17$, $1.77$ and $1.48\pct$ with statistical errors of $0.005\pct$ or less, and the local Table 21 values on the same axes. Caveat: at \SI{0.73}{GeV} stage 2 confirms the job rows ($3.176\pct$ both ways); at \SI{2.24}{GeV} the farm rows sit $+0.013 \pm 0.006\pct$ above the local Table 21 on the same runs, a pipeline difference under investigation, and the stage-2 rows at 2.24 and \SI{3.49}{GeV} are on the farm. The \SI{0.73}{GeV} point lies 9\pct{} above the two-parameter extrapolation of the other two, and the $N$-weighted per-module mean at \SI{0.73}{GeV} disagrees with the pooled value, so the low-energy point needs the per-module discrepancy resolved before it is quoted.
+\item \textbf{Resolution versus energy (Figure~\ref{fig:res_vs_e}).} Three energies, 150 normal runs, a central \ep{} resolution of $3.65$, $1.81$ and $1.52\pct$ with statistical errors of $0.012\pct$ or less. Caveat: the values are single-run job rows, and the stage-2 pooled rows will lower the 2.24 and \SI{3.49}{GeV} points by at least the 2-run shift, $0.0119 \pm 0.0006$ and $0.0190 \pm 0.0004\pct$, through the position correction (Section~\ref{sec:energy}); the stage-2 layouts are on the farm. The \SI{0.73}{GeV} point lies 23\pct{} above the two-parameter extrapolation of the other two, its runs from 24633 on scatter to 4.45\pct{} with errors up to 0.25\pct, and the $N$-weighted per-module mean disagrees with the pooled value, so the low-energy point needs the per-module discrepancy resolved before it is quoted.
 \item \textbf{\ep{} time resolution versus energy (Figure~\ref{fig:time_vs_e}).} $129.0$, $84.0$ and $75.5$\,ps for the elastic sample, with \SI{3.49}{GeV} period means within $0.21$\,ps of each other, agreeing with the local references within $0.3$\,ps. Caveat: the all-hits width, which is what a trigger or pile-up study sees, steps by up to 15\,ps between run periods at \SI{0.73}{GeV} and 1.7\,ps at \SI{3.49}{GeV}; the figure must show the \ep{} series as the detector number and the all-hits series as the run-condition number.
 \item \textbf{Exotic and pile-up fractions versus energy (Figure~\ref{fig:rates_vs_e}).} The exotic fraction is below $0.1\pct$ at all energies, the $k \ge 2$ fraction rises and the PR-cut fraction falls with energy. Caveat: all three correlate with beam current, with run-to-run scatter 6 to 100 times binomial (exotic 12 to 35) and a current correlation of $r = 0.7$ to $0.9$ at \SI{3.49}{GeV}; the quotable errors are the run-to-run SE, and a current-binned version is the stronger figure.
 \item \textbf{Run-to-run stability across energies (Figure~\ref{fig:stab}).} One panel showing that the elastic resolution and time are flat while the all-hits time and the pile-up fraction step and drift. This is the figure that justifies the \ep{} selection as the detector benchmark. Caveat: run 25285 has no time sample and run 24918 no \ep{} sample (two open data questions, Section~\ref{sec:open}), and the \SI{3.49}{GeV} period boundaries coincide with changes of beam current and of the HyCal state, so the figure needs the run conditions in its caption.
-\item \textbf{Per-module maps (Figure~\ref{fig:maps}).} Resolution, time and exotic fraction on the HyCal face at each energy, with the hot modules W335, W613 and W307 visible. Caveat: the resolution map is in-sample, the $N$-weighted mean at \SI{0.73}{GeV} is unexplained, and a few per-module time fits fail; the map needs the out-of-sample column and a cleaned fit status before publication.
+\item \textbf{Per-module maps (Figure~\ref{fig:maps}) and tables (Appendix~\ref{app:modules}).} Resolution, time and exotic fraction on the HyCal face at each energy, with the hot modules W335, W613 and W307 visible. Caveat: the resolution map is in-sample, the $N$-weighted mean at \SI{0.73}{GeV} is unexplained, and a few per-module time fits fail; the map needs the out-of-sample column and a cleaned fit status before publication.
 \end{enumerate}
 
-\paragraph{Highlight for publications.} The result worth stating first is the elastic benchmark. Over 150 normal runs and three beam energies, the \ep{} energy resolution of PbWO$_4$ with the v3 waveform chain is $1.48\pct$ at \SI{3.49}{GeV} and $1.77\pct$ at \SI{2.24}{GeV}, with run-to-run scatter at the $0.01\pct$ level; the \ep{} time resolution is 75 to 84\,ps with run-to-run scatter at the 1\,ps level; and the exotic-waveform fraction stays below $0.1\pct$ of kept channels. Not yet publication-grade: the central resolution values, because the \SI{2.24}{GeV} pipeline difference of $+0.013 \pm 0.006\pct$ is open and the v4 chain has not been run; and the \SI{0.73}{GeV} point, because the per-module discrepancy and the excess over the two-parameter extrapolation are open. Also open: every rate, because the current dependence is not modelled; the per-module resolution map, because it is in-sample; and the $\mu_{ep}$ and $E'$ of the 30 runs 24671 to 24771, processed 3\,MeV below the RCDB beam energy (Section~\ref{sec:open}).
+\paragraph{Highlight for publications.} The result worth stating first is the elastic benchmark. Over 150 normal runs and three beam energies, the \ep{} energy resolution of PbWO$_4$ with the v3 waveform chain is $1.5226 \pm 0.0008\pct$ at \SI{3.49}{GeV} and $1.8075 \pm 0.0008\pct$ at \SI{2.24}{GeV}, with run-to-run scatter at the $0.01\pct$ level. The \ep{} time resolution is 75 to 84\,ps with run-to-run scatter at the 1\,ps level, and the exotic-waveform fraction stays below $0.1\pct$ of kept channels. Not yet publication-grade: the central resolution values at 2.24 and \SI{3.49}{GeV}, because the stage-2 pooled rows will supersede them and the v4 chain has not been run; and the \SI{0.73}{GeV} point, because the per-module discrepancy and the excess over the two-parameter extrapolation are open. Also open: every rate, because the current dependence is not modelled; the per-module resolution map, because it is in-sample; and the $\mu_{ep}$ and $E'$ of the 30 runs 24671 to 24771, processed 3\,MeV below the RCDB beam energy (Section~\ref{sec:open}).
 
 \section{Open issues and next steps}
 \label{sec:open}
@@ -152,10 +157,10 @@ Four figures of this report, and one page of the existing per-energy plots, woul
 \begin{enumerate}
 \item \textbf{GEM-only runs in the run list.} The seven \texttt{prad\_v2\_scint} runs pass the run-list rule (type A, target H$_2$, at least 10 minutes) because the rule does not see the run configuration. They are now tagged \texttt{gem\_only} in \texttt{h2\_3p49.txt} and skipped, and \texttt{make\_runlists.py} tags \texttt{prad\_v2\_scint} runs \texttt{gem\_only} (commit e8f7b41); the dry run gives 82 jobs.
 \item \textbf{Beam energy of runs 24671 to 24771.} RCDB lists \SI{3488.43}{MeV} for 24529 to 24771 and \SI{3485.41}{MeV} from 24798 on; the farm job used \SI{3485.4}{MeV} for 24671 to 24771 (30 runs) and \SI{3488.4}{MeV} only for 24529, 24531 and 24532. The 3\,MeV (0.09\pct) difference shifts $\mu_{ep}$ and the histogram axis of these 30 runs and leaves the width unchanged. They are marked in Table~\ref{tab:headline} and in the captions of Figures~\ref{fig:res_vs_e}, \ref{fig:time_vs_e}, \ref{fig:rates_vs_e} and \ref{fig:stab}; which value the data carry must be checked.
-\item \textbf{Run 24920 split 0.} 3050 pooled events, 236 used, out-of-sample resolution 23.7\pct: a file problem or a failed fit. Either way, \texttt{fit\_energy} or \texttt{red\_energy} needs a guard so that one bad split cannot pollute a run-type row.
-\item \textbf{Angle correction of the per-module table.} Apply the angle-dependent correction of the central chain to the per-module energy histograms and recheck the \SI{0.73}{GeV} $N$-weighted mean (4.78\pct) against the pooled 3.18\pct.
+\item \textbf{Run 24920 split 0.} 3050 pooled events, 236 used, out-of-sample Crystal Ball resolution 23.7\pct: a file problem or a failed fit. Either way, \texttt{fit\_energy} or \texttt{red\_energy} needs a guard so that one bad split cannot pollute a run-type row.
+\item \textbf{\SI{0.73}{GeV} double-hump modules and runs.} The modules where the M{\o}ller hump sits 2 to 3$\sigma$ below the elastic peak are fitted on one flank with errors of 0.2 to 0.4\pct, and the runs from 24633 on show the same signature per split (errors of 0.07 to 0.25\pct). A two-peak fit would resolve them; apply it, then recheck the $N$-weighted mean (4.64\pct) against the pooled 3.65\pct, with the angle correction of the central chain as the second candidate.
 \item \textbf{Rate drift versus current.} Build the exotic and pile-up fractions per run against the RCDB current at all three energies, fit the slope, and check whether the residual drift inside the \SI{3.49}{GeV} periods follows another run condition (target density, trigger rate) before quoting any rate.
-\item \textbf{\SI{2.24}{GeV} pipeline difference.} The $+0.013 \pm 0.006\pct$ on the local Table 21's own runs (Section~\ref{sec:energy}) is open. Next step: a matched-split comparison of $n_\mathrm{pool}$ and yield between the single-run job report and the multi-run local report on run 25257; the stage-2 rows at 2.24 and \SI{3.49}{GeV}, submitted on the farm, and the v4 chain are the formal check.
+\item \textbf{Runs per call of the stage-2 Table 21.} The pooled value at 2.24 and \SI{3.49}{GeV} depends on the number of runs per report call at the 0.01 to 0.02\pct{} level (Section~\ref{sec:energy}). The 2-run, 8-run and whole-run-type layouts are on the farm; which of them defines the Table 21 row is a decision to take when they return, and the v4 chain follows on the chosen layout.
 \item \textbf{Two data questions.} Run 24918 (\SI{3.49}{GeV}): the evio files read hold about 24\,k events each, six times fewer than 24917 and 24919, giving 4618 clusters and no \ep{} sample, while RCDB lists a normal run of 1\,h 1\,min with 53.4\,M events at 700\,nA and no comment. Are the files truncated on tape, or does the RCDB count not describe the files? Run 25285 (\SI{2.24}{GeV}): RCDB comment ``Veto scintillator test'', configuration \texttt{prad\_v3\_LowClustThr} like 24 other H$_2$ runs of the period, 320\,nA, 41.6\,M events; its evio files hold 466\,k events each (162\,k in 25283) and no cluster has an RF edge. Is the RF signal absent in this configuration of the veto test? Both runs stay in the tables as flagged.
 \item \textbf{All-hits time steps.} Check the steps at \SI{0.73}{GeV} and \SI{3.49}{GeV} (Section~\ref{sec:timing}) against the timing-state ledger.
 \end{enumerate}
@@ -166,56 +171,113 @@ Four figures of this report, and one page of the existing per-energy plots, woul
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=\textwidth]{fig_stability_runs.pdf}
-\caption{Run-to-run stability across the three energies: central \ep{} $\sE$, \ep{} time, all-hits time and $k \ge 2$ pulse fraction per run (statistical errors). Hollow markers: flagged runs, left out of the weighted constant fit over the normal runs (horizontal line; at \SI{3.49}{GeV} the $k \ge 2$ line, 3.068\pct, sits below the unweighted run mean of 3.099\pct{} because the fraction rises across the periods). Flagged runs outside the panel range are drawn as hollow triangles at the panel edge. Dotted lines: run-group boundaries at \SI{0.73}{GeV} (24581, 24603, 24633) and period boundaries at \SI{3.49}{GeV} (24671, 24817, 24835). The \SI{3.49}{GeV} runs between the first two dotted lines (24671 to 24771) carry the beam-energy caveat of Section~\ref{sec:open}.}
+\caption{Run-to-run stability across the three energies: central \ep{} $\sE$ (Gaussian within $\pm 2\sigma$), \ep{} time, all-hits time and $k \ge 2$ pulse fraction per run (statistical errors). Hollow markers: flagged runs, left out of the weighted constant fit over the normal runs (horizontal line; at \SI{3.49}{GeV} the $k \ge 2$ line, 3.068\pct, sits below the unweighted run mean of 3.099\pct{} because the fraction rises across the periods). Flagged runs outside the panel range are drawn as hollow triangles at the panel edge. Dotted lines: run-group boundaries at \SI{0.73}{GeV} (24581, 24603, 24633) and period boundaries at \SI{3.49}{GeV} (24671, 24817, 24835). The \SI{3.49}{GeV} runs between the first two dotted lines (24671 to 24771) carry the beam-energy caveat of Section~\ref{sec:open}.}
 \label{fig:stab}
 \end{figure}
 
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=0.49\textwidth,page=1]{stability_0p73GeV_H2_20261228.pdf}\hfill
-\includegraphics[width=0.49\textwidth,page=1]{stability_2p24GeV_H2_20261229.pdf}\\[2pt]
-\includegraphics[width=0.49\textwidth,page=1]{stability_3p49GeV_H2_20261229.pdf}\hfill
-\includegraphics[width=0.49\textwidth,page=2]{stability_3p49GeV_H2_20261229.pdf}
-\caption{Per-energy stability pages (\texttt{scan\_summary.py}): per-run values with the weighted constant fit over all runs and pulls beyond $3\sigma$ in red (0.73, 2.24 and 3.49\,GeV), and the \SI{3.49}{GeV} pile-up per energy slice page (bottom right; the 0.73 and 2.24\,GeV slice pages are in Figure~\ref{fig:slices}).}
+\includegraphics[width=0.49\textwidth,page=1]{stability_0p73GeV_H2_20261230.pdf}\hfill
+\includegraphics[width=0.49\textwidth,page=1]{stability_2p24GeV_H2_20261230.pdf}\\[2pt]
+\includegraphics[width=0.49\textwidth,page=1]{stability_3p49GeV_H2_20261230.pdf}\hfill
+\includegraphics[width=0.49\textwidth,page=2]{stability_3p49GeV_H2_20261230.pdf}
+\caption{Per-energy stability pages (\texttt{scan\_summary.py}): per-run values with the weighted constant fit over all runs and pulls beyond $3\sigma$ in red (0.73, 2.24 and 3.49\,GeV; the central resolution appears in both definitions, the Gaussian within $\pm 2\sigma$ in the second panel), and the \SI{3.49}{GeV} pile-up per energy slice page (bottom right; the 0.73 and 2.24\,GeV slice pages are in Figure~\ref{fig:slices}).}
 \label{fig:stab_pages}
 \end{figure}
 
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=0.49\textwidth,page=1]{farm_scan_0p73GeV_H2_20261228.pdf}\hfill
-\includegraphics[width=0.49\textwidth,page=1]{farm_scan_2p24GeV_H2_20261229.pdf}\\[2pt]
-\includegraphics[width=0.49\textwidth,page=1]{farm_scan_3p49GeV_H2_20261229.pdf}
-\caption{Energy resolution (Crystal Ball, out of sample) and time resolution per run from the job rows (\texttt{plots.py} page 1) at 0.73, 2.24 and 3.49\,GeV.}
-\label{fig:perrun}
-\end{figure}
-
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=0.49\textwidth,page=2]{farm_scan_0p73GeV_H2_20261228.pdf}\hfill
-\includegraphics[width=0.49\textwidth,page=2]{farm_scan_2p24GeV_H2_20261229.pdf}\\[2pt]
-\includegraphics[width=0.49\textwidth,page=2]{farm_scan_3p49GeV_H2_20261229.pdf}
+\includegraphics[width=0.49\textwidth,page=2]{farm_scan_0p73GeV_H2_20261230.pdf}\hfill
+\includegraphics[width=0.49\textwidth,page=2]{farm_scan_2p24GeV_H2_20261230.pdf}\\[2pt]
+\includegraphics[width=0.49\textwidth,page=2]{farm_scan_3p49GeV_H2_20261230.pdf}
 \caption{Exotic fractions $f_1$ to $f_5$, pile-up fractions, occupancy and dead modules per run (68\pct{} Wilson intervals; \texttt{plots.py} page 2). The flagged hot-channel runs stand out in $f_3$.}
 \label{fig:rates_run}
 \end{figure}
 
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=0.49\textwidth,page=3]{farm_scan_0p73GeV_H2_20261228.pdf}\hfill
-\includegraphics[width=0.49\textwidth,page=3]{farm_scan_2p24GeV_H2_20261229.pdf}\\[2pt]
-\includegraphics[width=0.49\textwidth,page=3]{farm_scan_3p49GeV_H2_20261229.pdf}\hfill
-\includegraphics[width=0.49\textwidth,page=2]{stability_0p73GeV_H2_20261228.pdf}\\[2pt]
-\includegraphics[width=0.49\textwidth,page=2]{stability_2p24GeV_H2_20261229.pdf}
+\includegraphics[width=0.49\textwidth,page=3]{farm_scan_0p73GeV_H2_20261230.pdf}\hfill
+\includegraphics[width=0.49\textwidth,page=3]{farm_scan_2p24GeV_H2_20261230.pdf}\\[2pt]
+\includegraphics[width=0.49\textwidth,page=3]{farm_scan_3p49GeV_H2_20261230.pdf}\hfill
+\includegraphics[width=0.49\textwidth,page=2]{stability_0p73GeV_H2_20261230.pdf}\\[2pt]
+\includegraphics[width=0.49\textwidth,page=2]{stability_2p24GeV_H2_20261230.pdf}
 \caption{Pile-up per cluster-energy slice: merged and per-run curves (\texttt{plots.py} page 3; open markers mark slices with few kept channels) and the \texttt{scan\_summary.py} slice pages for 0.73 and 2.24\,GeV.}
 \label{fig:slices}
 \end{figure}
 
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=0.49\textwidth,page=4]{farm_scan_0p73GeV_H2_20261228.pdf}\hfill
-\includegraphics[width=0.49\textwidth,page=4]{farm_scan_2p24GeV_H2_20261229.pdf}\\[2pt]
-\includegraphics[width=0.49\textwidth,page=4]{farm_scan_3p49GeV_H2_20261229.pdf}
-\caption{Per-module maps at 0.73, 2.24 and 3.49\,GeV (\texttt{plots.py} page 4): energy resolution (Crystal Ball, in sample), time resolution (all clusters), exotic fraction and relative occupancy; colour range 2 to 98 percentile, grey no value, red frame watch-list modules. The \SI{3.49}{GeV} energy map sums the 78 majority-axis runs.}
+\includegraphics[width=0.49\textwidth,page=4]{farm_scan_0p73GeV_H2_20261230.pdf}\hfill
+\includegraphics[width=0.49\textwidth,page=4]{farm_scan_2p24GeV_H2_20261230.pdf}\\[2pt]
+\includegraphics[width=0.49\textwidth,page=4]{farm_scan_3p49GeV_H2_20261230.pdf}
+\caption{Per-module maps at 0.73, 2.24 and 3.49\,GeV (\texttt{plots.py} page 4): energy resolution (Gaussian within $\pm 2\sigma$, in sample), time resolution (all clusters), exotic fraction and relative occupancy; colour range 2 to 98 percentile, grey no value, red frame watch-list modules. The \SI{3.49}{GeV} energy map sums the 78 majority-axis runs.}
 \label{fig:maps}
 \end{figure}
+
+\clearpage
+\appendix
+\section{Per-module energy and time resolution}
+\label{app:modules}
+
+Tables~\ref{tab:mod073} to \ref{tab:mod349} list every PbWO$_4$ module with \ep{} events in the run-summed out-of-sample energy histogram: \nModListedLow{}, \nModListedMid{} and \nModListedHigh{} of the 1152 modules at 0.73, 2.24 and \SI{3.49}{GeV}. The \nModEmptyLow{}, \nModEmptyMid{} and \nModEmptyHigh{} modules without \ep{} events are not listed. $\sE$ is the \ep{} energy resolution of Section~\ref{sec:energy} (iterated Gaussian within $\pm 2\sigma$, out of sample, in \%, with the fit error); (nc) marks a fit that did not converge and keeps its last iteration (\nModFlagLow{}, \nModFlagMid{} and \nModFlagHigh{} modules). $\sigma_t$ is the core width of the \ep{} seed time minus RF (Section~\ref{sec:timing}, in ps, with the fit error) for the \nModTimeLow{}, \nModTimeMid{} and \nModTimeHigh{} modules with an \ep{} time sample, and a dash for the others; (wide) marks a core width above three times the median of its energy, a failed fit (\nModWideLow{}, \nModWideMid{} and \nModWideHigh{} modules). $N$ is the number of \ep{} events in the energy histogram and $n$ the \ep{} time sample. The tables are generated by \texttt{farm\_scan/local/report\_module\_tables.py} from the \texttt{energy\_module} and \texttt{time\_module} tables of 2026-12-30.
+
+{\scriptsize
+\begin{longtable}{lllrr@{\hspace{1.5em}}lllrr}
+\caption{Per-module \ep{} energy and time resolution at \SI{0.73}{GeV}, 23 runs.}\label{tab:mod073}\\
+\toprule
+module & $\sE$ (\%) & $\sigma_t$ (ps) & $N$ & $n$ & module & $\sE$ (\%) & $\sigma_t$ (ps) & $N$ & $n$ \\
+\midrule
+\endfirsthead
+\caption[]{(continued) Per-module \ep{} energy and time resolution at \SI{0.73}{GeV}.}\\
+\toprule
+module & $\sE$ (\%) & $\sigma_t$ (ps) & $N$ & $n$ & module & $\sE$ (\%) & $\sigma_t$ (ps) & $N$ & $n$ \\
+\midrule
+\endhead
+\midrule
+\multicolumn{10}{r}{continued on the next page}\\
+\endfoot
+\bottomrule
+\endlastfoot
+\input{tables/modules_0p73GeV_H2.tex}
+\end{longtable}
+
+\begin{longtable}{lllrr@{\hspace{1.5em}}lllrr}
+\caption{Per-module \ep{} energy and time resolution at \SI{2.24}{GeV}, 56 runs.}\label{tab:mod224}\\
+\toprule
+module & $\sE$ (\%) & $\sigma_t$ (ps) & $N$ & $n$ & module & $\sE$ (\%) & $\sigma_t$ (ps) & $N$ & $n$ \\
+\midrule
+\endfirsthead
+\caption[]{(continued) Per-module \ep{} energy and time resolution at \SI{2.24}{GeV}.}\\
+\toprule
+module & $\sE$ (\%) & $\sigma_t$ (ps) & $N$ & $n$ & module & $\sE$ (\%) & $\sigma_t$ (ps) & $N$ & $n$ \\
+\midrule
+\endhead
+\midrule
+\multicolumn{10}{r}{continued on the next page}\\
+\endfoot
+\bottomrule
+\endlastfoot
+\input{tables/modules_2p24GeV_H2.tex}
+\end{longtable}
+
+\begin{longtable}{lllrr@{\hspace{1.5em}}lllrr}
+\caption{Per-module \ep{} energy and time resolution at \SI{3.49}{GeV}, 78 majority-axis runs in the energy histogram.}\label{tab:mod349}\\
+\toprule
+module & $\sE$ (\%) & $\sigma_t$ (ps) & $N$ & $n$ & module & $\sE$ (\%) & $\sigma_t$ (ps) & $N$ & $n$ \\
+\midrule
+\endfirsthead
+\caption[]{(continued) Per-module \ep{} energy and time resolution at \SI{3.49}{GeV}.}\\
+\toprule
+module & $\sE$ (\%) & $\sigma_t$ (ps) & $N$ & $n$ & module & $\sE$ (\%) & $\sigma_t$ (ps) & $N$ & $n$ \\
+\midrule
+\endhead
+\midrule
+\multicolumn{10}{r}{continued on the next page}\\
+\endfoot
+\bottomrule
+\endlastfoot
+\input{tables/modules_3p49GeV_H2.tex}
+\end{longtable}
+}
 
 \end{document}
