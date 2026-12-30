@@ -271,7 +271,9 @@ options (the bad `-stdout`) stay, so it does not fix this failure: regenerate in
 
 ### Stage-2 chunks OUT_OF_MEMORY
 
-A stage-2 chunk killed for memory (sacct `OUT_OF_MEMORY`) needs more RAM: it grows with the runs per chunk, about 1.3 GB per run plus a base. The first lever is fewer runs per chunk: lower `FS_STAGE2_CHUNK` in farm_config.sh (now 2; the 0.73 GeV stage 2 ran with chunk 5 / 10 GB).
+A stage-2 chunk killed for memory (sacct `OUT_OF_MEMORY`) needs more RAM: it grows with the runs per chunk, about 1.3 GB per run plus a base. The first lever is fewer runs per chunk: lower `FS_STAGE2_CHUNK` in farm_config.sh (now 1 run per chunk at 24000MB; the 0.73 GeV stage 2 ran with chunk 5 / 10 GB).
+
+Before regenerating with a different chunk size, the existing `out/<rt>/report_*` directories must be moved aside (chunk numbering changes; e.g. `mv` into `out/<rt>_report_chunk<old>_archive/`), never deleted. The same applies to `WORK/<rt>/report_*`: stage2_report.py only relinks the listed runs into `scan/` and BM.report globs `*.npz` there, so stale links from a previous layout would join the chunk.
 
 ```
 swif2 cancel farm_report_<rt>_<tag> -delete          # deletes the failed stage-2 workflow; the name can then be re-used

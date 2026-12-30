@@ -77,7 +77,7 @@ def test_dry_run(tmp_path, capsys):
 def test_stage2_dry_run(tmp_path, capsys):
     assert mw.main(["--dry-run", "--stage", "2", "--rt", "2p24GeV_H2", "--out-dir", str(tmp_path)]) == 0
     jobs = [ln for ln in capsys.readouterr().out.splitlines() if ln.startswith("swif2 add-job")]
-    assert len(jobs) == 28 and "farm_stage2.sh --rt 2p24GeV_H2 --chunk 0 --runs 25205" in jobs[0]
+    assert len(jobs) == 56 and "farm_stage2.sh --rt 2p24GeV_H2 --chunk 0 --runs 25205" in jobs[0]
     assert all("-stdout /dev/null -stderr /dev/null" in ln and "/volatile" not in ln.split(" bash ")[0] for ln in jobs)
 
 
