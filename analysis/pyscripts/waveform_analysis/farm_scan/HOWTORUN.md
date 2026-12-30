@@ -271,7 +271,7 @@ options (the bad `-stdout`) stay, so it does not fix this failure: regenerate in
 
 ### Stage-2 chunks OUT_OF_MEMORY
 
-A stage-2 chunk killed for memory (sacct `OUT_OF_MEMORY`) needs more RAM: it grows with the runs per chunk, about 1.3 GB per run plus a base.
+A stage-2 chunk killed for memory (sacct `OUT_OF_MEMORY`) needs more RAM: it grows with the runs per chunk, about 1.3 GB per run plus a base. The first lever is fewer runs per chunk: lower `FS_STAGE2_CHUNK` in farm_config.sh (now 2; the 0.73 GeV stage 2 ran with chunk 5 / 10 GB).
 
 ```
 swif2 cancel farm_report_<rt>_<tag> -delete          # deletes the failed stage-2 workflow; the name can then be re-used
