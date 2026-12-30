@@ -54,6 +54,16 @@ v3 and v4 rows coexist; Ta rows are always v3. `compare_farm_local.py v4` checks
 
 Local tools (`local/`): `fit_energy.py --stage2-table` writes only the stage-2 Table 21 (`table21_stage2`); `--allow-mixed-provenance` (all local tools) accepts reruns and chunks made by another commit or runlist version, recording them in the header (`mixed_provenance`); `table21` run rows carry the manifest `calib` flags (the job `energy_module` sums leave those runs out) and `scan_summary.py` excludes poscorr-skipped runs from the resolution fits and runs without a time sample from the timing tables (`notes_<date>.txt`).
 
+### Per-module spectra (`local/module_spectra.py`)
+
+`module_spectra.py --rt <rt> --in-dir out/local_pass1_<tag>_<rt>_<N>runs [--tree out/pass1_20261219] [--date YYYYMMDD] [--axis-majority] [--allow-mixed-provenance]`
+writes `module_spectra_<rt>_<date>.pdf` into the products directory: a cover page (run set, fit definitions, colour code, counts of failed and excluded
+modules), then A4 pages of 4 x 6 panels ordered by module number, energy pages first and time pages after. Energy panel: the run-summed out-of-sample
+histogram of x = E - E'_M that `fit_energy.py` fits (`res_pct_oos`), Crystal Ball overlaid, mu_x, sigma/mu with error and chi2/ndf. Time panel: the e-p RF
+residual with the `fit_time.py` core Gaussian, sigma_t with error. The fits are the tables' own functions (`cb_single`, `gauss_core`), the run set comes from
+the table header and each panel number is checked against the table entry (cover page; `--strict` exits 1 on a difference). Modules without events are counted,
+not drawn; red frames mark failed or excluded fits, grey frames empty ones. About 15 s per energy, about 1.2 MB, 18 pages. Needs `prad2py` on `PYTHONPATH`.
+
 ## Not in git, needed at runtime
 
 `waveform_analysis/pulse_templates/<rt>/templates_<rt>.npz` (gitignored `*.npz`): copy them to the clone once (HOWTORUN step 1).
