@@ -218,7 +218,7 @@ User decision 2026-12-30: run stage 2 (v3) at 2.24 and 3.49 GeV in three layouts
 `all` = the whole run type in one call: 56 runs at 2.24 GeV, 82 at 3.49 GeV). Each layout has its own workflow, job, log and output names
 (`farm_report_<rt>_c<N>_<tag>`, `fr_<rt>_c<N>_<k>`, `out/<rt>/report_c<N>_<k>[_v4]`, `work/<rt>/report_c<N>_<k>[_v4]`; `cAll` for the whole run type), so the
 layouts and the default `report_<K>` never collide and nothing is moved aside. `-ram`/`-time` per job come from its run count
-(`fs_stage2_ram_mb` / `fs_stage2_time` in `farm_config.sh`, from the Mac measurement with the ring calibration off: peak RSS 2.0-2.7 GB for 1 and 2 runs, 145-220 s per run; 1.5x margin, linear extrapolation; 2 runs 8000MB/3h, 8 runs 10350MB/4h, 56 runs 53550MB/12h (estimate 18 h), 82 runs 64000MB/12h (estimate 26 h): the cAll layouts hit the time cap; raise `FS_S2_TIME_CAP_H` for that layout if sacct Elapsed of c8 says so). Stage 1 must be complete (`missing.sh` empty). On ifarm, from `farm_scan/` of the clone (bash):
+(`fs_stage2_ram_mb` / `fs_stage2_time` in `farm_config.sh`, from the Mac measurement with the ring calibration off: peak RSS 2.0-2.7 GB for 1 and 2 runs, 145-220 s per run; 1.5x margin, linear extrapolation; 2 runs 8000MB/3h, 8 runs 10350MB/4h, 56 runs 53550MB/18h, 82 runs 64000MB/26h (computed; `FS_S2_TIME_CAP_H` is 36 h): refit both against sacct Elapsed of c8 once it is in). Stage 1 must be complete (`missing.sh` empty). On ifarm, from `farm_scan/` of the clone (bash):
 
 ```bash
 bash                                                         # ifarm login shell is tcsh

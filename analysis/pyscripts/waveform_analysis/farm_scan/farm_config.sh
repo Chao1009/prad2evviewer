@@ -100,7 +100,7 @@ FS_S2_TIME_BASE_MIN=30
 FS_S2_TIME_PER_RUN_MIN=12
 FS_S2_TIME_MARGIN_PCT=150
 FS_S2_TIME_FLOOR_H=3
-FS_S2_TIME_CAP_H=12                              # swif2/Slurm maximum is 2 days; the estimate for cAll is 18 h at 2.24 GeV (56 runs) and 26 h at 3.49 GeV (82 runs), so those layouts may need FS_S2_TIME_CAP_H raised
+FS_S2_TIME_CAP_H=36                              # cAll estimates 18 h (56 runs) / 26 h (82 runs); production max 2 days
 
 # fs_stage2_ram_mb N: MB of a stage-2 job of N runs = clamp(MARGIN x (BASE + PER_RUN x N), FLOOR, CAP)   (N=2: 8000, N=8: 10350, N=56: 53550, N=82: 64000)
 fs_stage2_ram_mb() {
@@ -110,7 +110,7 @@ fs_stage2_ram_mb() {
     [ "$v" -gt "$FS_S2_RAM_CAP_MB" ] && v="$FS_S2_RAM_CAP_MB"
     echo "$v"
 }
-# fs_stage2_time N: whole hours of a stage-2 job of N runs = clamp(ceil(MARGIN x (BASE + PER_RUN x N) / 60), FLOOR, CAP)   (N=2: 3h, N=8: 4h, N=56: 12h, N=82: 12h)
+# fs_stage2_time N: whole hours of a stage-2 job of N runs = clamp(ceil(MARGIN x (BASE + PER_RUN x N) / 60), FLOOR, CAP)   (N=2: 3h, N=8: 4h, N=56: 18h, N=82: 26h)
 fs_stage2_time() {
     local n="${1:?runs per job}" m h
     m=$(( (FS_S2_TIME_BASE_MIN + FS_S2_TIME_PER_RUN_MIN * n) * FS_S2_TIME_MARGIN_PCT / 100 )); h=$(( (m + 59) / 60 ))

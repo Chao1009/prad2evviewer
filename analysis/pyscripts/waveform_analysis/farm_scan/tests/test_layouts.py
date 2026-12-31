@@ -43,7 +43,7 @@ def test_chunk_runs_v4_and_resources(tmp_path, capsys):
     ram, time = mw.stage2_resources(8)
     assert f"-ram {ram} " in jobs[0] and f"-time {time} " in jobs[0] and (ram, time) == ("10350MB", "4h")
     assert mw.stage2_resources(2) == ("8000MB", "3h")
-    assert mw.stage2_resources(56) == ("53550MB", "12h") and mw.stage2_resources(82) == ("64000MB", "12h")
+    assert mw.stage2_resources(56) == ("53550MB", "18h") and mw.stage2_resources(82) == ("64000MB", "26h")
 
 
 def test_default_layout_unchanged(tmp_path, capsys):
