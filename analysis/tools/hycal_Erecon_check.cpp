@@ -693,10 +693,9 @@ static bool processRootFile(const std::string &input_file, const RunConfig &run_
             if (module_index < 0 || module_index >= 1156) continue;
             const auto [xd_hycal, yd_hycal] = mod->cell_offset(hc_hit.x, hc_hit.y);
 
-            use_gem_hit = false;
-            const float angle_x = use_gem_hit ? gem_hit.x : hc_hit.x;
-            const float angle_y = use_gem_hit ? gem_hit.y : hc_hit.y;
-            const float angle_z = use_gem_hit ? gem_hit.z : hc_hit.z;
+            const float angle_x = hc_hit.x;
+            const float angle_y = hc_hit.y;
+            const float angle_z = hc_hit.z;
             const float theta = std::atan2(
                 std::sqrt(angle_x * angle_x + angle_y * angle_y), angle_z)
                 * 180.0f / M_PI;
