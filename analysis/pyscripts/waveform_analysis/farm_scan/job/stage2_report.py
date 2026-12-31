@@ -5,6 +5,7 @@ Inputs : WORK/<rt>/run_<run>/bm/<bm_rt>/run_<run>.npz of the listed runs (stage 
          runtime only: THR_DUMP = True, NPROC, RUN_TYPE_OF[run]); the report runs at the control gate (BM.CONTROL_GATE[bm_rt]).
 Outputs: OUT/<rt>/report_<chunk>/{energy_mod.npz, energy_run.tsv (chunk column, run column always), manifest.json (written last)}, each with the
          fs_io header; the BM report itself stays in WORK/<rt>/report_<chunk>/report/<bm_rt>/.  Re-entrant: skipped when the manifest exists.
+         Chunk ids c<N>_<k> / cAll_<k> (make_workflow.py --chunk-runs) give report_c<N>_<k> and header layout c<N> / cAll; WORK/<rt>/report_<chunk> holds that layout's scan links.
          --chain v4 (default v3; the farm jobs stay v3): v4 constants of energy_resolution/v4 through BM.take_overrides, output report_<chunk>_v4
          (header chain, chain_effective, chain_sets); Ta run types are always v3 (user decision) and use the plain report_<chunk>.
          Runs without a scan file are listed in the manifest (missing_runs); a failed report gives no_ep rows, never an exception.
@@ -17,6 +18,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import sys
 import time
 from pathlib import Path
@@ -34,6 +36,12 @@ def chain_for(rt: str, chain: str) -> str:
     if chain not in ("v3", "v4"):
         raise ValueError(f"chain {chain!r}: v3 or v4")
     return "v3" if fs_io.is_ta(rt) else chain
+
+
+def layout_of(chunk: str) -> str:
+    """Layout of a chunk id: 'c<N>' / 'cAll' from c<N>_<k> / cAll_<k> (make_workflow.py --chunk-runs), '' for the default layout (plain number)."""
+    m = re.fullmatch(r"(c\d+|cAll)_\d+", str(chunk))
+    return m.group(1) if m else ""
 
 
 def v4_sets(bm_rt: str, runs, nonlin: str = NONLIN_DEFAULT, lms: bool = True) -> list[str]:
@@ -115,7 +123,7 @@ def stage2(rt: str, chunk: str, runs, out_root: Path, work_root: Path, tag: str 
     splits = sorted({r["split"] for r in rows if r.get("kind") == "split"})
     header = fs_io.make_header(None, rt, splits, None, runlist.name if runlist else "",
                                fs_io.sha256_file(runlist) if runlist and runlist.exists() else "", tag=tag, chunk=chunk, runs=[int(r) for r in runs], missing_runs=missing,
-                               analysis_rt=bm_rt, report_seconds=round(t_rep, 1), chain=chain, chain_effective=eff,
+                               layout=layout_of(chunk), analysis_rt=bm_rt, report_seconds=round(t_rep, 1), chain=chain, chain_effective=eff,
                                chain_sets=sets, ring_calib=ring, chain_note="Ta run types are always v3 (user decision)" if eff != chain else "")
     fs_io.save_npz(out / "energy_mod.npz", header, **mod)
     fs_io.write_tsv(out / "energy_run.tsv", header, rows, ["chunk"] + list(red_energy.COLS))

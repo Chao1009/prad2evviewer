@@ -18,6 +18,7 @@ import datetime
 import json
 import math
 import os
+import re
 import sys
 from pathlib import Path
 
@@ -148,7 +149,7 @@ def list_rts(out: Path) -> list[str]:
 class RT:
     """The complete runs (and stage-2 chunks) of one run type of an out tree, with the provenance check done."""
 
-    def __init__(self, out: Path, rt: str, quiet: bool = False, chain: str = "v3"):
+    def __init__(self, out: Path, rt: str, quiet: bool = False, chain: str = "v3", layout: str = ""):
         self.out, self.rt = Path(out), rt
         self.chain = "v3" if fs_io.is_ta(rt) else chain          # effective chain of the stage-2 chunks: Ta is always v3 (user decision)
         sfx = "_v4" if self.chain == "v4" else ""
@@ -159,7 +160,10 @@ class RT:
             if d.is_dir() and is_complete(d):
                 self.dirs[int(d.name[4:])] = d
         self.runs = sorted(self.dirs)
-        mine = [d for d in sorted(base.glob("report_*")) if d.is_dir() and d.name.endswith("_v4") == (sfx == "_v4")]   # v3 and v4 chunks never mix
+        # v3 and v4 chunks never mix; layouts never mix: layout "" = the default report_<K> (plain number), "c2" / "c8" / "cAll" = report_<layout>_<K> (make_workflow.py --chunk-runs)
+        pat = re.compile(rf"report_{re.escape(layout)}_\d+(_v4)?" if layout else r"report_\d+(_v4)?")
+        mine = [d for d in sorted(base.glob("report_*")) if d.is_dir() and pat.fullmatch(d.name) and d.name.endswith("_v4") == (sfx == "_v4")]
+        self.layout = layout
         self.chunks = {d.name[7:len(d.name) - len(sfx)]: d for d in mine if is_complete(d)}
         self.skipped += sorted(d.name for d in mine if not is_complete(d))
         self.headers = {}
@@ -274,6 +278,15 @@ def sum_mods(mods: list[dict], what: str = "") -> dict:
         else:
             out[k] = np.sum([m[k] for m in live], axis=0)
     return out
+
+
+def layouts(out: Path, rt: str) -> list[str]:
+    """Stage-2 layouts present for rt: '' (default report_<K>) and the c<N> / cAll of report_c<N>_<K>[_v4] directories."""
+    found = set()
+    for d in (Path(out) / rt).glob("report_*"):
+        m = re.fullmatch(r"report_(c\d+|cAll)_\d+(_v4)?", d.name)
+        found.add(m.group(1) if m else ("" if re.fullmatch(r"report_\d+(_v4)?", d.name) else None))
+    return sorted(x for x in found if x is not None)
 
 
 def load_all(out: Path, quiet: bool = False, chain: str = "v3") -> list[RT]:

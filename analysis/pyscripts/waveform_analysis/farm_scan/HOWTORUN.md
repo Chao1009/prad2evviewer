@@ -212,6 +212,46 @@ python3 submit/make_workflow.py --rt 2p24GeV_H2 --stage 2 --chain v4            
 `LMS_CORR` is on for a 2.24 GeV chunk only when every run of the chunk has an LMS file; 25272, 25285 and 25341 have none, so their chunks
 (with chunk 2: 25268+25272, 25283+25285, 25339+25341) run v4 without LMS (`chain_sets` in the header says which).
 
+### Stage-2 layouts (2 runs, 8 runs, whole run type per call; compared)
+
+User decision 2026-12-30: run stage 2 (v3) at 2.24 and 3.49 GeV in three layouts and compare the Table 21 rows (`--chunk-runs 2|8|all`;
+`all` = the whole run type in one call: 56 runs at 2.24 GeV, 82 at 3.49 GeV). Each layout has its own workflow, job, log and output names
+(`farm_report_<rt>_c<N>_<tag>`, `fr_<rt>_c<N>_<k>`, `out/<rt>/report_c<N>_<k>[_v4]`, `work/<rt>/report_c<N>_<k>[_v4]`; `cAll` for the whole run type), so the
+layouts and the default `report_<K>` never collide and nothing is moved aside. `-ram`/`-time` per job come from its run count
+(`fs_stage2_ram_mb` / `fs_stage2_time` in `farm_config.sh`, from the Mac measurement with the ring calibration off: peak RSS 2.0-2.7 GB for 1 and 2 runs, 145-220 s per run; 1.5x margin, linear extrapolation; 2 runs 8000MB/3h, 8 runs 10350MB/4h, 56 runs 53550MB/12h (estimate 18 h), 82 runs 64000MB/12h (estimate 26 h): the cAll layouts hit the time cap; raise `FS_S2_TIME_CAP_H` for that layout if sacct Elapsed of c8 says so). Stage 1 must be complete (`missing.sh` empty). On ifarm, from `farm_scan/` of the clone (bash):
+
+```bash
+bash                                                         # ifarm login shell is tcsh
+cd <clone>/analysis/pyscripts/waveform_analysis/farm_scan; git pull
+T=$(bash -c 'source farm_config.sh; echo $FS_TAG'); G=submit/generated/$T
+for rt in 2p24GeV_H2 3p49GeV_H2; do
+  for n in 2 8 all; do
+    python3 submit/make_workflow.py --rt $rt --stage 2 --chunk-runs $n --dry-run | grep -c '^swif2 add-job'   # writes $G/swif2_report_${rt}_c${n}_<tag>.sh; prints the job count (c2: 28 / 41, c8: 7 / 11, all: 1)
+  done
+done
+ls $G/swif2_report_*_c*_*.sh                                 # six scripts (cAll for "all"); check the -ram / -time of one add-job line
+# submit (each script: swif2 create, one add-job per chunk, swif2 run):
+for rt in 2p24GeV_H2 3p49GeV_H2; do
+  bash $G/swif2_report_${rt}_c2_$T.sh        # v4: ..._c2_v4_$T.sh
+  bash $G/swif2_report_${rt}_c8_$T.sh        # v4: ..._c8_v4_$T.sh
+  bash $G/swif2_report_${rt}_cAll_$T.sh        # v4: ..._cAll_v4_$T.sh
+done
+swif2 status farm_report_2p24GeV_H2_c2_<tag>                 # likewise _c8_ / _cAll_ and 3p49GeV_H2
+```
+
+Do not run `make_workflow.py` without `--dry-run` as well: it runs the script itself and a second `swif2 run`/`add-job` submits every chunk twice.
+Add `--chain v4` to both commands for the v4 chain (names `..._c<N>_v4_...`, `report_c<N>_<k>_v4`). Logs: `work/logs/fr_<rt>_c<N>_<k>[_v4].log`.
+On the Mac, after `rsync` of `out/<rt>/report_c*` (and `run_*` for the stage-1 job rows) into `out/<tag>/`:
+
+```bash
+for rt in 2p24GeV_H2 3p49GeV_H2; do
+  python3 local/stage2_layout_compare.py out/pass1_20261219 --rt $rt --out-dir local/cache/layouts   # optional: --layouts c2 c8 cAll, --chain v4
+done                                                         # stage2_layouts_<rt>_<date>.{tsv,md}: Table 21 rows per layout, paired differences, vs the job rows
+```
+
+`fit_energy.py` and the other local tools read the default `report_<K>` only (layout directories are ignored), so the layouts never enter the
+production Table 21 until one is chosen.
+
 ## 7. Fetch out/ to the Mac
 
 Only `out/` comes back (about 0.3 MB per run); evio and `work/` (about 0.8 GB per run of hit-level files) stay on /volatile.

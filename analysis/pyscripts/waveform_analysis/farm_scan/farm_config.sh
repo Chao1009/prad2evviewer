@@ -83,6 +83,41 @@ FS_STAGE2_CHUNK=2
 FS_RAM_STAGE2=32000MB
 FS_DISK_STAGE2=5GB
 FS_TIME_STAGE2=6h
+# Per-layout resources (make_workflow.py --stage 2 --chunk-runs N|all): -ram and -time of a job follow its run count N (fs_stage2_ram_mb, fs_stage2_time).
+# Basis: Mac measurement 2026-12-30, ring calibration off (the stage2_report.py default), --nproc 1, /usr/bin/time -l, 1 vs 2 runs per call
+# (about 7-11 splits per run, production has 10):
+#   2.24 GeV 25228 / 25257 / both: peak RSS 2.07 / 2.08 / 2.68 GB, wall 221 / 145 / 364 s;   3.49 GeV 24698 / 24911 / both: 2.30 / 1.99 / 1.99 GB, 162 / 150 / 300 s.
+#   Memory is nearly flat from 1 to 2 runs (+0.6 GB at 2.24, -0.3 GB at 3.49: the peak is one phase of the report, not the sum of the runs); time is linear,
+#   about 145-220 s per run.  Assumption: both are linear in N beyond 2 runs, with the largest measured slope (0.6 GB/run) and a 1.5x margin; the 1-2 run
+#   data cannot show a slope change at 56-82 runs, so cAll is an extrapolation until sacct MaxRSS / Elapsed of c8 are in.
+#   Time on the farm: the 0.73 GeV stage-2 chunk of 3 runs took 34 min (about 3-4x the Mac per run): 12 min per run + 30 min fixed, x1.5.
+FS_S2_RAM_BASE_MB=2100                           # fixed part (python, BM, templates, reducer): the 1-run peak, 2.0-2.3 GB, rounded
+FS_S2_RAM_PER_RUN_MB=600                         # largest measured increase per extra run
+FS_S2_RAM_MARGIN_PCT=150                         # 1.5 x
+FS_S2_RAM_FLOOR_MB=8000                          # also covers Linux-vs-macOS RSS and the 8.3-15.9 GB of 2-run chunks with the ring calibration on (2026-12-30 sacct)
+FS_S2_RAM_CAP_MB=64000                           # production nodes have 94 GB
+FS_S2_TIME_BASE_MIN=30
+FS_S2_TIME_PER_RUN_MIN=12
+FS_S2_TIME_MARGIN_PCT=150
+FS_S2_TIME_FLOOR_H=3
+FS_S2_TIME_CAP_H=12                              # swif2/Slurm maximum is 2 days; the estimate for cAll is 18 h at 2.24 GeV (56 runs) and 26 h at 3.49 GeV (82 runs), so those layouts may need FS_S2_TIME_CAP_H raised
+
+# fs_stage2_ram_mb N: MB of a stage-2 job of N runs = clamp(MARGIN x (BASE + PER_RUN x N), FLOOR, CAP)   (N=2: 8000, N=8: 10350, N=56: 53550, N=82: 64000)
+fs_stage2_ram_mb() {
+    local n="${1:?runs per job}" v
+    v=$(( (FS_S2_RAM_BASE_MB + FS_S2_RAM_PER_RUN_MB * n) * FS_S2_RAM_MARGIN_PCT / 100 ))
+    [ "$v" -lt "$FS_S2_RAM_FLOOR_MB" ] && v="$FS_S2_RAM_FLOOR_MB"
+    [ "$v" -gt "$FS_S2_RAM_CAP_MB" ] && v="$FS_S2_RAM_CAP_MB"
+    echo "$v"
+}
+# fs_stage2_time N: whole hours of a stage-2 job of N runs = clamp(ceil(MARGIN x (BASE + PER_RUN x N) / 60), FLOOR, CAP)   (N=2: 3h, N=8: 4h, N=56: 12h, N=82: 12h)
+fs_stage2_time() {
+    local n="${1:?runs per job}" m h
+    m=$(( (FS_S2_TIME_BASE_MIN + FS_S2_TIME_PER_RUN_MIN * n) * FS_S2_TIME_MARGIN_PCT / 100 )); h=$(( (m + 59) / 60 ))
+    [ "$h" -lt "$FS_S2_TIME_FLOOR_H" ] && h="$FS_S2_TIME_FLOOR_H"
+    [ "$h" -gt "$FS_S2_TIME_CAP_H" ] && h="$FS_S2_TIME_CAP_H"
+    echo "${h}h"
+}
 FS_CONC=100                                      # max simultaneous Slurm array tasks (D4 fallback)
 
 # fs_check_config [KEY ...]: non-zero and names the unset keys while any is SET_ME (default: the five submit keys)

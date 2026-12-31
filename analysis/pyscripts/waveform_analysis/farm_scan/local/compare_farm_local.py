@@ -539,7 +539,7 @@ def run_v4(a) -> int:
     BM = _bm()
     tsv = {(r["run_type"], r["key"], r["quantity"]): r for r in read_plain_tsv(V4_TSV) if r["table"] == "table21"}
     n_chunk = 0
-    for d in sorted(Path(a.out_root).glob("*/report_*_v4")):
+    for d in sorted(x for x in Path(a.out_root).glob("*/report_*_v4") if not x.name.startswith("report_c")):   # layout chunks report_c<N>_<k>_v4 excluded
         rt = d.parent.name
         if not (d / "manifest.json").exists() or fs_io.is_ta(rt):
             continue

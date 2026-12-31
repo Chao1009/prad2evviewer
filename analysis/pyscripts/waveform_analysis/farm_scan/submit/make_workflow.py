@@ -6,8 +6,13 @@ Inputs: farm_config.sh (sourced by bash; run types, run lists, resources, roots)
 Outputs under --out-dir (default submit/generated/<tag>/): jobs_<rt>_<tag>.tsv (run, n_avail, splits, mss paths) and swif2_<rt>_<tag>.sh
 (stage 1: workflow farm_scan_<rt>_<tag>, one add-job per run with one -input per split); with --stage 2 jobs_report_<rt>_<tag>.tsv and
 swif2_report_<rt>_<tag>.sh (workflow farm_report_<rt>_<tag>, one job per chunk of FS_STAGE2_CHUNK runs, a 1-run tail joined to the previous chunk, to be submitted after stage 1);
+--stage 2 --chunk-runs N|all (N runs per job, 0 or "all" = the whole run type in one job) adds a layout tag so that layouts never collide:
+workflow farm_report_<rt>_c<N>_<tag> (cAll for the whole run type), jobs fr_<rt>_c<N>_<k>, script swif2_report_<rt>_c<N>_<tag>.sh, jobs_report_<rt>_c<N>_<tag>.tsv, chunk
+id c<N>_<k> (farm_stage2.sh --chunk), outputs OUT/<rt>/report_c<N>_<k>/ and WORK/<rt>/report_c<N>_<k>/, log fr_<rt>_c<N>_<k>.log; -ram and -time of each job come
+from its run count (farm_config.sh fs_stage2_ram_mb / fs_stage2_time).  Without --chunk-runs the names above and FS_STAGE2_CHUNK / FS_RAM_STAGE2 are unchanged.
 --stage 2 --chain v4 names them jobs_report_<rt>_v4_<tag>.tsv, swif2_report_<rt>_v4_<tag>.sh, workflow farm_report_<rt>_v4_<tag>, jobs fr_<rt>_<k>_v4,
-and passes --chain v4 to farm_stage2.sh (output OUT/<rt>/report_<k>_v4/; the v3 names and outputs are unchanged).
+and passes --chain v4 to farm_stage2.sh (output OUT/<rt>/report_<k>_v4/; the v3 names and outputs are unchanged); with a layout the v4 mark follows the layout:
+..._<rt>_c<N>_v4_<tag>, fr_<rt>_c<N>_<k>_v4, report_c<N>_<k>_v4.
 --dry-run writes the files, prints the script and never calls swif2.  Without it the config must have no SET_ME and the scripts are run.
 """
 from __future__ import annotations
@@ -116,16 +121,52 @@ def stage1_script(cfg: dict, rt: str, jobs: list[tuple[int, list[int]]], runlist
     return "\n".join(L) + "\n"
 
 
-def stage2_script(cfg: dict, rt: str, chunks: list[list[int]], suffix: str, chain: str = "v3") -> str:
+def stage2_resources(n_runs: int, config: Path = CONFIG) -> tuple[str, str]:
+    """(-ram, -time) of a stage-2 job of n_runs runs: fs_stage2_ram_mb / fs_stage2_time of farm_config.sh (one source of the rule)."""
+    p = subprocess.run(["bash", "-c", 'source "$1"; echo "$(fs_stage2_ram_mb "$2")MB"; fs_stage2_time "$2"', "_", str(config), str(n_runs)],
+                       check=True, capture_output=True, text=True)
+    ram, time = p.stdout.split()
+    return ram, time
+
+
+def layout_tag(chunk_runs: int | None) -> str:
+    """Layout tag of --chunk-runs: '' (default layout, legacy names), 'c<N>', or 'cAll' for the whole run type (0 / 'all')."""
+    if chunk_runs is None:
+        return ""
+    return "cAll" if chunk_runs == 0 else f"c{chunk_runs}"
+
+
+def chunk_runs_arg(v: str) -> int:
+    if v.lower() == "all":
+        return 0
+    if not v.isdigit():
+        raise argparse.ArgumentTypeError(f"--chunk-runs: a positive integer, 0 or 'all' (got {v!r})")
+    return int(v)
+
+
+def stage2_chunks(runs: list[int], k: int) -> list[list[int]]:
+    """Chunks of k runs (k 0: all runs in one); a 1-run tail joins the previous chunk (a 1-run report reproduces the job rows, HOWTORUN 6)."""
+    k = k or max(len(runs), 1)
+    chunks = [runs[i:i + k] for i in range(0, len(runs), k)]
+    if k >= 2 and len(chunks) > 1 and len(chunks[-1]) == 1:
+        chunks[-2:] = [chunks[-2] + chunks[-1]]
+    return chunks
+
+
+def stage2_script(cfg: dict, rt: str, chunks: list[list[int]], suffix: str, chain: str = "v3", layout: str = "") -> str:
+    """layout '' = default names and FS_RAM_STAGE2 / FS_TIME_STAGE2; 'c<N>' / 'cAll' = layout names and per-job resources of the run count."""
     cs = "_v4" if chain == "v4" else ""
-    wf = f"farm_report_{rt}{cs}_{cfg['FS_TAG']}{suffix}"
+    lt = f"_{layout}" if layout else ""
+    wf = f"farm_report_{rt}{lt}{cs}_{cfg['FS_TAG']}{suffix}"
     farm_dir = f"{cfg['FS_CHECKOUT']}/waveform_analysis/farm_scan"
     L = ["#!/bin/bash", "set -euo pipefail", SWIF2_NOTE,
          f"swif2 create -workflow {wf} 2>/dev/null || true", "# submit only after the stage-1 workflow has finished"]
     for k, runs in enumerate(chunks):
-        name = f"fr_{rt}_{k}{cs}{suffix}"
-        opts = common_opts(cfg, name, cfg["FS_RAM_STAGE2"], cfg["FS_DISK_STAGE2"], cfg["FS_TIME_STAGE2"])
-        L.append(f"swif2 add-job -workflow {wf} {opts} bash {farm_dir}/job/farm_stage2.sh --rt {rt} --chunk {k} "
+        name = f"fr_{rt}{lt}_{k}{cs}{suffix}"
+        ram, time = stage2_resources(len(runs)) if layout else (cfg["FS_RAM_STAGE2"], cfg["FS_TIME_STAGE2"])
+        opts = common_opts(cfg, name, ram, cfg["FS_DISK_STAGE2"], time)
+        cid = f"{layout}_{k}" if layout else str(k)
+        L.append(f"swif2 add-job -workflow {wf} {opts} bash {farm_dir}/job/farm_stage2.sh --rt {rt} --chunk {cid} "
                  f"--runs {','.join(str(r) for r in runs)}" + (" --chain v4" if chain == "v4" else ""))
     L.append(f"swif2 run -workflow {wf}")
     return "\n".join(L) + "\n"
@@ -142,11 +183,16 @@ def main(argv=None) -> int:
     ap.add_argument("--skip-tags", help="space-separated tags to skip (default FS_SKIP_TAGS; '' skips none)")
     ap.add_argument("--stage", type=int, choices=(1, 2), default=1)
     ap.add_argument("--chain", choices=("v3", "v4"), default="v3", help="stage 2 only: energy chain of the report (v4 -> report_<k>_v4, own workflow)")
+    ap.add_argument("--chunk-runs", type=chunk_runs_arg, default=None, metavar="N|all",
+                    help="stage 2 only: runs per job overriding FS_STAGE2_CHUNK (0 or 'all' = whole run type in one job); names get the layout tag c<N> / cAll, "
+                         "-ram / -time follow the run count (farm_config.sh fs_stage2_ram_mb / fs_stage2_time)")
     ap.add_argument("--suffix", default="", help="appended to workflow and job names (resubmission of missing runs)")
     ap.add_argument("--out-dir", type=Path, help="default submit/generated/<tag>")
     ap.add_argument("--dry-run", action="store_true")
     a = ap.parse_args(argv)
 
+    if a.chunk_runs is not None and a.stage != 2:
+        ap.error("--chunk-runs needs --stage 2")
     if a.chain == "v4" and a.stage != 2:
         ap.error("--chain v4 needs --stage 2 (stage 1 is always v3)")
     cfg = load_config()
@@ -169,13 +215,13 @@ def main(argv=None) -> int:
         if a.stage == 2:
             if a.chain == "v4" and "_Ta_" in rt:
                 ap.error(f"{rt}: Ta run types are always v3 (farm_stage2.sh would write the v3 report_<k>); submit them without --chain v4")
-            k = int(cfg["FS_STAGE2_CHUNK"])
-            chunks = [runs[i:i + k] for i in range(0, len(runs), k)]
-            if k >= 2 and len(chunks) > 1 and len(chunks[-1]) == 1:   # a 1-run chunk reproduces the job rows (position correction of one run): join it to the previous one
-                chunks[-2:] = [chunks[-2] + chunks[-1]]
+            k = int(cfg["FS_STAGE2_CHUNK"]) if a.chunk_runs is None else a.chunk_runs
+            chunks = stage2_chunks(runs, k)
+            lay = layout_tag(a.chunk_runs)
+            lt = f"_{lay}" if lay else ""
             cs = "_v4" if a.chain == "v4" else ""
-            (out / f"jobs_report_{rt}{cs}_{tag}.tsv").write_text("chunk\truns\n" + "".join(f"{i}\t{','.join(map(str, c))}\n" for i, c in enumerate(chunks)))
-            script, path = stage2_script(cfg, rt, chunks, a.suffix, a.chain), out / f"swif2_report_{rt}{cs}_{tag}.sh"
+            (out / f"jobs_report_{rt}{lt}{cs}_{tag}.tsv").write_text("chunk\truns\n" + "".join(f"{i}\t{','.join(map(str, c))}\n" for i, c in enumerate(chunks)))
+            script, path = stage2_script(cfg, rt, chunks, a.suffix, a.chain, lay), out / f"swif2_report_{rt}{lt}{cs}_{tag}.sh"
         else:
             jobs, rows = [], []
             for run in runs:
