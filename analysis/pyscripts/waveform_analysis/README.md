@@ -47,7 +47,7 @@ python3 waveform_analysis/compare_old_vs_new_3p49.py
 
 ### waveform_timing/
 
-- `waveform_timing/wf_chi2_samples.py` refits the e-p PbWO4 member waveforms of one local split per H2 energy with the scan's matched filter and writes the chi2/dof distribution with 100 good and 100 bad examples per energy to one PDF (`waveform_timing/README.md`).
+- `waveform_timing/wf_chi2_samples.py` refits the seed (e-p pulse) waveforms of the e-p clusters of one local split per H2 energy with the scan's matched filter and writes the chi2/dof distribution with up to 100 good and 100 bad examples per energy to one PDF (`waveform_timing/README.md`).
 
 ### pileup_analysis/
 

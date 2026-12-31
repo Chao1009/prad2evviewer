@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """wf_chi2_samples.py -- chi2/dof of the waveform-method (matched-filter template) time fit on e-p PbWO4 pulses, three H2 energies.
 
-    python3 waveform_analysis/waveform_timing/wf_chi2_samples.py fit [--n-clusters N] [<run type> ...]   # cache per run type
-    python3 waveform_analysis/waveform_timing/wf_chi2_samples.py report                                  # PDF + results md
+    python3 waveform_analysis/waveform_timing/wf_chi2_samples.py fit [<run type> ...]     # cache per run type
+    python3 waveform_analysis/waveform_timing/wf_chi2_samples.py report [--members]       # PDF + results md
 
 Run from analysis/pyscripts after `source setup_env.sh` (fit needs prad2py; report and the tests do not).
 
@@ -17,9 +17,11 @@ chi2/dof as pileup_analysis/pileup_rates.py fit(): chi2 = sum over the union of 
 sqrt(sigma_ref^2 + 1/12); dof = N_window - 2 k - 1 (A and t0 per pulse, plus db).
 Selection (e-p): the cluster_time e-p sample that red_time uses: cluster_time/ct_common.py ep_mask on the e-p cluster table
 (cached under output/cluster_time/), i.e. one cluster above 500 MeV x kE, pool seed, seed_e >= 200 MeV x kE, elastic-window
-module set, |E/E' - 1| <= 2.5 s_ref, not Moller, RF edge.  The pulses are the PbWO4 members of those clusters (member list of the
-BM report dump thr_clusters.npz); the first N_CLUSTERS[run type] clusters of the split in event order.  A member waveform counts as a fit
-when MF finds a pulse with t0 + t50 in BM's (PRE_LO, PRE_HI) window whose fit window is not cut by the record end (as a BM hit).
+module set, |E/E' - 1| <= 2.5 s_ref, not Moller, RF edge.  Every selected cluster of the split is joined on (split, event number,
+seed) to the BM report dump thr_clusters.npz for its energies and member list (checked: seed in the list and the highest-energy
+member, window and Moller cuts recomputed from the dump).  The e-p pulse is the seed module's waveform (default sample); the other
+PbWO4 members are fitted for the first N_MEMBER_CLUSTERS clusters only (report --members).  A waveform counts as a fit when MF
+finds a pulse with t0 + t50 in BM's (PRE_LO, PRE_HI) window whose fit window is not cut by the record end (as a BM hit).
 Good: chi2/dof < GOOD_LT; bad: chi2/dof >= GOOD_LT.  Bad categories (first that applies): saturated (a sample at 4095 ADC),
 pile-up (k >= 2 fitted pulses), pre-rise dip (a sample of the 4 around the main pulse's onset, 2 before to 1 after the onset
 sample, more than DIP_NSIG sigma below the fitted baseline), baseline (30-sample baseline more than 3 sigma from the per-file
@@ -45,8 +47,7 @@ STAMP = "20261230"
 # run type -> (run, split): one local split per energy, all in the good-run lists / RUN_TYPE_OF of BM
 RUNS = {"0p73GeV_H2": (24590, 10), "2p24GeV_H2": (25228, 50), "3p49GeV_H2": (24698, 50)}
 LABEL = {"0p73GeV_H2": "0.73 GeV H2", "2p24GeV_H2": "2.24 GeV H2", "3p49GeV_H2": "3.49 GeV H2"}
-N_CLUSTERS = {"0p73GeV_H2": 4500, "2p24GeV_H2": 800, "3p49GeV_H2": 800}   # e-p clusters per run type (first in event order of
-                            # the split); 0.73 GeV needs more: about 0.4 % of its fits are bad and N_SAMPLE bad ones are drawn
+N_MEMBER_CLUSTERS = 800     # members other than the seed are fitted for the first this many e-p clusters of the split
 GOOD_LT = 3.0               # good: chi2/dof < this
 N_SAMPLE = 100              # good and bad examples per run type
 SEED = 20261230             # sample draw
@@ -133,10 +134,10 @@ def pick(chi2, n, seed=SEED):
 
 
 # ------------------------------------------------------------------ selection --
-def ep_clusters(run, split, n_clusters):
-    """The e-p clusters of one split (ct_common.ep_mask on the cached e-p table) joined to the BM report dump for their members:
-    dict EVIO event number -> (seed module index, PbWO4 member module indices), the first n_clusters by event number, and the
-    cut flow of the run."""
+def ep_clusters(run, split, log=print):
+    """Every e-p cluster of one split (ct_common.ep_mask on the cached e-p table) joined to the BM report dump on (split, EVIO event
+    number, seed): dict event number -> cluster dict (seed, PbWO4 members, e (corrected), er (raw), e_seed (raw seed energy), ep
+    (E' at the seed centre), dev = e / ep - 1, cut = YIELD_NSIGMA s_ref), the run's cut flow and the verification counts."""
     sys.path.insert(0, str(WA / "cluster_time"))
     import ct_common as K
     tab = K._table(run, ep=True)
@@ -144,21 +145,41 @@ def ep_clusters(run, split, n_clusters):
     m = sel & (tab["split"] == split)
     keys = K._key(tab["split"][m], tab["ev_number"][m], tab["seed"][m])
     rt = K.RUN_TYPE[run]
-    z = np.load(os.path.join(K.EP_DIR, K.EP_CFG[rt]["dir"], "thr_clusters.npz"))
+    c = K.EP_CFG[rt]
+    with np.load(os.path.join(K.EP_DIR, c["dir"], "thr_clusters.npz")) as f:   # arrays read once (NpzFile reloads per access)
+        z = {q: f[q] for q in ("nmem", "run", "mi", "me", "e", "er", "x", "y")}
     off = np.r_[0, np.cumsum(z["nmem"])]
     irun = np.flatnonzero(z["run"] == run)
     d = K.ep_dump(run)                                       # same rows as irun, with ev_number
     kd = K._key(d["split"], d["ev_number"], d["seed"])
     pos = {int(q): i for i, q in enumerate(kd)}
     pwo4 = np.asarray(tab["mod_pwo4"], bool)
-    out = {}
+    mx, my = np.asarray(tab["mod_x"]), np.asarray(tab["mod_y"])
+    cut = K.YIELD_NSIGMA * c["s_ref"]
+    out, chk = {}, dict(n_selected_split=int(m.sum()), n_joined=0, seed_not_member=0, seed_not_max=0, window_fail=0,
+                        moller=0, not_pwo4_seed=0)
     for q in sorted(keys.tolist(), key=lambda q: (q >> 12) & ((1 << 28) - 1)):
-        i = irun[pos[q]]
-        mem = z["mi"][off[i]:off[i + 1]]
-        out[int((q >> 12) & ((1 << 28) - 1))] = (int(q & 4095), mem[pwo4[mem]].astype(np.int64))
-        if len(out) >= n_clusters:
-            break
-    return out, flow, int(m.sum())
+        i = irun[pos[q]]                                     # KeyError here would mean a cluster without its dump row
+        seed = int(q & 4095)
+        mi, me = z["mi"][off[i]:off[i + 1]].astype(np.int64), z["me"][off[i]:off[i + 1]]
+        e, er = float(z["e"][i]), float(z["er"][i])
+        ep = float(K.e_elastic(K.theta_deg(mx[seed], my[seed], c["hz"]), c["ebeam"], K.MASS[c["target"]]))
+        isd = mi == seed
+        e_seed = float(me[isd].max()) if isd.any() else np.nan
+        chk["n_joined"] += 1
+        chk["seed_not_member"] += int(not isd.any())
+        chk["seed_not_max"] += int(isd.any() and e_seed < me.max())
+        chk["window_fail"] += int(abs(e / ep - 1.0) > cut)
+        chk["moller"] += int(K.moller_tag(np.array([e]), np.array([z["x"][i]]), np.array([z["y"][i]]), rt)[0])
+        chk["not_pwo4_seed"] += int(not pwo4[seed])
+        out[int((q >> 12) & ((1 << 28) - 1))] = dict(seed=seed, members=np.unique(mi[pwo4[mi]]), e=e, er=er, e_seed=e_seed, ep=ep,
+                                                     dev=e / ep - 1.0, cut=cut)
+    th = K.theta_deg(mx[[v["seed"] for v in out.values()]], my[[v["seed"] for v in out.values()]], c["hz"])
+    epr = K.e_elastic(np.array([th.min(), th.max()]), c["ebeam"], K.MASS[c["target"]])
+    chk["e_lo"], chk["e_hi"] = float(epr.min() * (1 - cut)), float(epr.max() * (1 + cut))
+    chk["ep_lo"], chk["ep_hi"], chk["cut"], chk["ebeam"] = float(epr.min()), float(epr.max()), cut, c["ebeam"]
+    log(f"[select] run {run} split {split}: flow (run) {flow}; checks {chk}", flush=True)
+    return out, flow, chk
 
 
 # ------------------------------------------------------------------ fit --
@@ -191,15 +212,17 @@ def mf_fit(BM, mf, Y, m, sig, b_ref):
     return T0, A, V, trunc, far, base, DB, W
 
 
-def fit(rt, n_clusters, log=print):
-    """Fit the e-p PbWO4 member waveforms of one run type's split and write CACHE/fits_<rt>.npz."""
+def fit(rt, log=print):
+    """Fit the seed waveforms of every e-p cluster of one run type's split (and the other PbWO4 members of the first
+    N_MEMBER_CLUSTERS clusters) and write CACHE/fits_<rt>.npz."""
     sys.path.insert(0, str(WA))
     import energy_resolution_benchmark as BM
     from prad2py import dec
     t_start = time.monotonic()
     run, split = RUNS[rt]
     evio = DATA_DIR / f"prad_{run:06d}.evio.{split:05d}"
-    targets, flow, n_ep_split = ep_clusters(run, split, n_clusters)
+    targets, flow, chk = ep_clusters(run, split, log)
+    member_ev = set(sorted(targets)[:N_MEMBER_CLUSTERS])
     last_ev = max(targets)
     cfg = BM.run_config(run)
     core = BM.build(run, str(BM.DB_DIR / cfg["calib"]))
@@ -257,10 +280,10 @@ def fit(rt, n_clusters, log=print):
     good = ~BM.bad_waveform(R)
     b_ref, sig_ref = BM.noise_reference(R[good, :BM.PED_NSAMPLES], mi_[good], n_mod)
     del R, rows
-    log(f"[{rt}] run {run} split {split}: {len(targets)} e-p clusters (of {n_ep_split} in the split), reference done "
+    log(f"[{rt}] run {run} split {split}: {len(targets)} e-p clusters, reference done "
         f"{time.monotonic() - t_start:.0f} s", flush=True)
 
-    Y, ev_l, mod_l, seed_l = [], [], [], []
+    Y, ev_l, mod_l, seed_l, cl_l = [], [], [], [], []
     n_events = n_found = 0
     for fe in events():
         n_events += 1
@@ -269,20 +292,24 @@ def fit(rt, n_clusters, log=print):
         evn = int(fe.info.event_number)
         if evn in targets:
             n_found += 1
-            seed, mem = targets[evn]
-            want = set(mem.tolist())
+            cl = targets[evn]
+            want = set(cl["members"].tolist()) if evn in member_ev else {cl["seed"]}
             for mi, cd in channels(fe):
                 if mi in want and cd.nsamples == BM.NS_EXPECT:
                     Y.append(np.asarray(cd.samples, dtype=np.uint16))
                     ev_l.append(evn)
                     mod_l.append(mi)
-                    seed_l.append(mi == seed)
+                    seed_l.append(mi == cl["seed"])
+                    cl_l.append(cl)
         if evn >= last_ev:
             break
     Y, ev_a, mod_a, seed_a = np.stack(Y), np.array(ev_l, np.int64), np.array(mod_l, np.int64), np.array(seed_l)
-    n_members = len(Y)
+    clq = {q: np.array([c[q] for c in cl_l]) for q in ("seed", "e", "er", "e_seed", "ep", "dev", "cut")}
+    n_wf, n_wf_seed = len(Y), int(seed_a.sum())
     bad = BM.bad_waveform(Y)
+    n_bad_seed = int((bad & seed_a).sum())
     Y, ev_a, mod_a, seed_a = Y[~bad], ev_a[~bad], mod_a[~bad], seed_a[~bad]
+    clq = {q: v[~bad] for q, v in clq.items()}
     m = bank.row[mod_a]
     sig = sig_ref[mod_a].astype(BM.F32)
     out = [mf_fit(BM, mf, Y[i:i + BM.BLOCK], m[i:i + BM.BLOCK], sig[i:i + BM.BLOCK], b_ref[mod_a[i:i + BM.BLOCK]])
@@ -306,7 +333,7 @@ def fit(rt, n_clusters, log=print):
     fine = np.stack([np.where(v[:, kk, None], a[:, kk, None], 0.0) * bank.shape(m[:, None], tf[None, :] - t0[:, kk, None])
                      for kk in range(BM.KMAX)], axis=1)
     # check against the BM scan hit time of the same (event, module), if the scan is on disk
-    n_match = -1
+    n_match = n_match_seed = -1
     scan = sorted((PYS / "output" / "energy_resolution" / "scan" / rt).glob(f"run_{run}*.npz"))
     if scan:
         z = np.load(scan[0], allow_pickle=True)
@@ -319,25 +346,33 @@ def fit(rt, n_clusters, log=print):
         q = np.array([evmap.get(int(e), -1) for e in ev_a[keep]]) * 4096 + mod_a[keep]
         p = np.minimum(np.searchsorted(hk[o], q), hk.size - 1)
         hit = hk[o][p] == q
-        n_match = int((hit & (np.abs(ht[o][p] - t[keep, j[keep]]) < 1e-3)).sum())
+        ok = hit & (np.abs(ht[o][p] - t[keep, j[keep]]) < 1e-3)
+        n_match, n_match_seed = int(ok.sum()), int((ok & seed_a[keep]).sum())
     a_main = a[r, j]
     dbc = np.abs(db) >= 0.99 * BM.BASE_CLIP * sig
     sel = keep
     res = dict(rt=rt, run=run, split=split, evio=str(evio), n_events=n_events, n_found=n_found, n_clusters=len(targets),
-               n_ep_split=n_ep_split, n_members=n_members, n_bad_wf=int(bad.sum()), n_nohit=int((~inw.any(1)).sum()),
-               n_trunc=int((inw.any(1) & tm).sum()), n_match_bm=n_match, bank=str(bank_path.relative_to(PYS)),
+               n_member_clusters=len(member_ev), n_wf=n_wf, n_wf_seed=n_wf_seed, n_bad_wf=int(bad.sum()), n_bad_wf_seed=n_bad_seed,
+               n_nohit=int((~inw.any(1)).sum()), n_nohit_seed=int((~inw.any(1) & seed_a).sum()),
+               n_trunc=int((inw.any(1) & tm).sum()), n_trunc_seed=int((inw.any(1) & tm & seed_a).sum()),
+               n_match_bm=n_match, n_match_bm_seed=n_match_seed, bank=str(bank_path.relative_to(PYS)),
                flow_keys=np.array(list(flow)), flow_vals=np.array(list(flow.values())),
+               chk_keys=np.array(list(chk)), chk_vals=np.array([float(v) for v in chk.values()]), mod_name=names,
+               **{f"cl_{q}": v[sel] for q, v in clq.items()},
                Y=Y[sel], ev=ev_a[sel], mod=mod_a[sel], name=names[mod_a[sel]], seed=seed_a[sel], chi2=chi2[sel], dof=dof[sel],
                k=k[sel], t_main=t[r, j][sel], a_main=a_main[sel], t0=t0[sel], a=np.where(v, a, 0.0)[sel], base=base[sel],
                db=db[sel], far=far[sel], db_clip=dbc[sel], nclip=(Y >= BM.OVERFLOW).sum(1)[sel], sig=sig[sel],
                mask=mask[sel], fine=fine[sel].astype(np.float32), tf=tf)
     CACHE.mkdir(parents=True, exist_ok=True)
     np.savez_compressed(CACHE / f"fits_{rt}.npz", **res)
-    log(f"[{rt}] {n_found} events, {n_members} member waveforms, {int(sel.sum())} fits "
-        f"(BM time match {n_match}); {time.monotonic() - t_start:.0f} s", flush=True)
+    log(f"[{rt}] {n_found} events, {n_wf} waveforms ({n_wf_seed} seeds), {int(sel.sum())} fits ({int(seed_a[sel].sum())} seeds; "
+        f"BM time match {n_match}, seeds {n_match_seed}); {time.monotonic() - t_start:.0f} s", flush=True)
 
 
 # ------------------------------------------------------------------ report --
+PER_FIT_SKIP = ("mod_name", "tf", "flow_keys", "flow_vals", "chk_keys", "chk_vals")
+
+
 def load(rt):
     z = np.load(CACHE / f"fits_{rt}.npz", allow_pickle=False)
     d = {q: z[q] for q in z.files}
@@ -345,7 +380,25 @@ def load(rt):
     j = np.argmax(d["a"] == d["a_main"][:, None], axis=1)                 # the timed pulse
     d["dip"] = pre_rise_dip(d["Y"], d["base"] + d["db"], d["t0"][r, j], d["sig"])
     d["cat"] = classify(d["nclip"], d["k"], d["dip"], d["far"], d["a_main"])
+    d["flow"] = dict(zip(d["flow_keys"].tolist(), d["flow_vals"].tolist()))
+    d["chk"] = dict(zip(d["chk_keys"].tolist(), d["chk_vals"].tolist()))
     return d
+
+
+def subset(d, mask):
+    """The fits of d where mask (per fit) is set; run-level entries unchanged."""
+    n = d["k"].size
+    return {q: (v[mask] if isinstance(v, np.ndarray) and v.ndim and v.shape[0] == n and q not in PER_FIT_SKIP else v)
+            for q, v in d.items()}
+
+
+def samples(d, members):
+    """(label, fits) per page set: the e-p seed pulses; with members also every PbWO4 member of the member clusters."""
+    out = [("e-p seed pulses", subset(d, d["seed"]))]
+    if members:
+        ev = np.unique(d["ev"][~d["seed"]])
+        out.append((f"all PbWO4 members of the first {ev.size} e-p clusters", subset(d, np.isin(d["ev"], ev))))
+    return out
 
 
 def panel(ax, d, i, bad):
@@ -369,15 +422,62 @@ def panel(ax, d, i, bad):
     ax.axvline(d["t_main"][i], lw=0.5, color="C1")
     ax.set_xlim(0, 4.0 * ns)
     top = max(y.max(), b + f.sum(0).max())
-    ax.set_ylim(min(y.min(), b) - 0.05 * (top - b) - 2, top + 0.30 * (top - b) + 2)
-    txt = (f"{d['name'][i]}{' seed' if d['seed'][i] else ''}  ev {d['ev'][i]}\n"
+    ax.set_ylim(min(y.min(), b) - 0.05 * (top - b) - 2, top + 0.45 * (top - b) + 2)
+    dev, cut = d["cl_dev"][i], d["cl_cut"][i]
+    who = "seed" if d["seed"][i] else f"member of seed {d['mod_name'][d['cl_seed'][i]]}"
+    txt = (f"{d['name'][i]} {who}  ev {d['ev'][i]}\n"
+           f"E_cl={d['cl_e'][i]:.0f} MeV E'={d['cl_ep'][i]:.0f}  E_seed/E_cl={d['cl_e_seed'][i] / d['cl_er'][i]:.2f}\n"
+           f"|E/E'-1|={abs(dev):.3f} <= {cut:.3f} {'ok' if abs(dev) <= cut else 'FAIL'}\n"
            f"t={d['t_main'][i]:.2f} ns  A={d['a_main'][i]:.0f} ADC  k={d['k'][i]}\n"
            f"chi2/dof={d['chi2'][i]:.2f} ({d['dof'][i]})" + (f"  [{CATS[d['cat'][i]]}]" if bad else ""))
-    ax.text(0.02, 0.97, txt, transform=ax.transAxes, va="top", ha="left", fontsize=5.2, family="monospace")
+    ax.text(0.02, 0.97, txt, transform=ax.transAxes, va="top", ha="left", fontsize=4.6, family="monospace")
     ax.tick_params(labelsize=5)
 
 
-def report():
+def cover_lines(data):
+    lines = [f"Waveform-method time fit: chi2/dof of e-p PbWO4 seed pulses  ({STAMP})", ""]
+    for rt, d in data.items():
+        f, c = d["flow"], d["chk"]
+        lines += [f"{LABEL[rt]}: run {d['run']} split {d['split']:05d} ({os.path.basename(str(d['evio']))}), {d['n_events']} events read",
+                  f"   ep_mask cut flow (whole run): pool clusters {f['pool_clusters']} (not in the timing table {f['pool_unmatched']}) "
+                  f"-> single {f['single']}",
+                  f"   -> pool seed {f['pool_seed']} -> seed_e {f['seed_e']} -> module set {f['used_module']} -> window {f['window']} "
+                  f"-> not Moller {f['not_moller']}",
+                  f"   this split: {int(c['n_selected_split'])} selected, {int(c['n_joined'])} joined to the dump; checks: seed not a member "
+                  f"{int(c['seed_not_member'])},",
+                  f"   seed not the highest-energy member {int(c['seed_not_max'])}, window fail {int(c['window_fail'])}, Moller "
+                  f"{int(c['moller'])}, non-PbWO4 seed {int(c['not_pwo4_seed'])}",
+                  f"   elastic window: E' = {c['ep_lo']:.0f}-{c['ep_hi']:.0f} MeV over the seed angles, |E/E'-1| <= {c['cut']:.4f} "
+                  f"-> E = {c['e_lo']:.0f}-{c['e_hi']:.0f} MeV",
+                  f"   seed waveforms {int(d['n_wf_seed'])}: bad waveform {int(d['n_bad_wf_seed'])}, no in-window pulse "
+                  f"{int(d['n_nohit_seed'])}, truncated {int(d['n_trunc_seed'])} -> {int(d['seed'].sum())} seed fits; time = BM "
+                  f"scan h_t (< 1 ps) for {int(d['n_match_bm_seed'])}", f"   bank {d['bank']}", ""]
+    lines += ["Selection (cluster_time e-p sample, ct_common.ep_mask, as red_time; kE = E_beam / 2239.51 MeV):",
+              "  1 single cluster: exactly one cluster above 500 MeV x kE in the event (island clustering of the BM scan",
+              "    hits, control time gate); 2 pool seed: PbWO4 seed, centre radius < 200 mm, not in rows/cols 15-20;",
+              "  3 seed module energy >= 200 MeV x kE; 4 seed in the run type's elastic-window module set (BM report);",
+              "  5 elastic window |E/E'(theta_seed) - 1| <= 2.5 s_ref, E = cluster energy after gains and position",
+              "    correction, E' = elastic H2 energy at the seed-centre angle minus energy loss; 6 not Moller (|E - E_ee| < 3",
+              "    sigma and |E - E'| > 2 sigma at the centroid angle is rejected); 7 RF edge for the event (timing table).",
+              "  The pulse is the seed module (highest-energy member) of each selected cluster; E_seed/E_cl = raw seed",
+              "  energy / raw cluster energy.",
+              "Fit (energy_resolution_benchmark.py MF, the time of red_time / cluster_time):",
+              "  three-stage matched filter + joint fit with the run type's per-module spline template s_m,",
+              "  model = baseline + db + sum_k A_k s_m(t - t0_k), k <= 6 pulses, |db| <= 1 sigma; time = t0 + t50 of the",
+              "  largest pulse with 100 < t < 200 ns.",
+              "chi2 = sum over the fit windows (32 samples from 3 before each onset, unclipped) of (y - model)^2 / V,",
+              "  V = sigma_ref^2 + 1/12 + (A shape_sigma(t) sqrt(a_band / max(A, 20)))^2 (per-file noise reference,",
+              "  template shape scatter); dof = N_window - 2 k - 1 (A, t0 per pulse and db).  As pileup_rates.py.",
+              f"Good: chi2/dof < {GOOD_LT:g}; bad: >= {GOOD_LT:g}.  Examples: up to {N_SAMPLE} good and {N_SAMPLE} bad drawn at random",
+              f"  (numpy seed {SEED}).  Bad categories, first that applies: saturated (sample at 4095), pile-up (k >= 2),",
+              f"  pre-rise dip (a sample of onset sample -2 .. +1 > {DIP_NSIG:g} sigma below the fitted baseline), baseline",
+              f"  (30-sample baseline > 3 sigma from the per-file reference), low amplitude (A < {LOW_A:g} ADC), shape.",
+              "Panels: black dots = samples in the fit windows (grey band), grey = outside; red = fit; blue dashed =",
+              "  single pulses (k >= 2); green = fitted baseline; orange = fitted time."]
+    return lines
+
+
+def report(members=False):
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
@@ -385,127 +485,113 @@ def report():
     data = {rt: load(rt) for rt in RUNS if (CACHE / f"fits_{rt}.npz").exists()}
     if not data:
         sys.exit(f"[ERROR] no fit caches in {CACHE}; run `fit` first")
-    pdf_path = HERE / f"wf_chi2_samples_{STAMP}.pdf"
-    md = [f"# Waveform-method time fit: chi2/dof of e-p PbWO4 pulses ({STAMP})", "",
+    pdf_path = HERE / f"wf_chi2_samples_ep_seed_{STAMP}{'_members' if members else ''}.pdf"
+    md = [f"# Waveform-method time fit: chi2/dof of e-p PbWO4 seed pulses ({STAMP})", "",
           "Purpose: how well the matched-filter template fit that gives the PbWO4 hit time (BM scan, used by red_time and "
-          "cluster_time) describes the e-p pulses, per beam energy; good = chi2/dof < 3.  Script `wf_chi2_samples.py` (definitions "
-          f"in its docstring); figures in `wf_chi2_samples_{STAMP}.pdf`.  Errors: half-width of the Wilson 68 % interval.", "",
-          "| energy | run / split | e-p clusters | fits | good (chi2/dof < 3) | median chi2/dof | 90 % / 99 % quantile | > 10 | > 100 | seeds good |",
-          "|---|---|---|---|---|---|---|---|---|---|"]
+          "cluster_time) describes the e-p pulse proper, the seed module of each selected e-p cluster, per beam energy; good = "
+          f"chi2/dof < 3.  Script `wf_chi2_samples.py` (definitions in its docstring); figures in `{pdf_path.name}`.  Errors: "
+          "half-width of the Wilson 68 % interval; for 0 or all, the 68 % bound.", "",
+          "Selection per split (ct_common.ep_mask; checks against the BM report dump):", "",
+          "| energy | run / split | selected e-p clusters | elastic window E (MeV) | seed not member / not max / window fail / Moller | seed fits |",
+          "|---|---|---|---|---|---|"]
+    for rt, d in data.items():
+        c = d["chk"]
+        md.append(f"| {LABEL[rt]} | {d['run']} / {d['split']:05d} | {int(c['n_selected_split'])} | {c['e_lo']:.0f}-{c['e_hi']:.0f} "
+                  f"(\\|E/E'-1\\| <= {c['cut']:.4f}) | {int(c['seed_not_member'])} / {int(c['seed_not_max'])} / "
+                  f"{int(c['window_fail'])} / {int(c['moller'])} | {int(d['seed'].sum())} |")
+    md += ["", "| energy | seed fits | good (chi2/dof < 3) | median chi2/dof | 90 % / 99 % quantile | > 10 | > 100 | bad | drawn good / bad |",
+           "|---|---|---|---|---|---|---|---|---|"]
     cat_rows, amp_rows, flag_rows = [], [], []
     pct = lambda q: fmt(int(q.sum()), q.size)   # noqa: E731
+    nx = lambda x, t: int((x > t).sum())   # noqa: E731
     with PdfPages(pdf_path) as pdf:
         fig = plt.figure(figsize=(8.5, 11))
-        lines = [f"Waveform-method time fit: chi2/dof of e-p PbWO4 pulses  ({STAMP})", ""]
-        for rt, d in data.items():
-            lines += [f"{LABEL[rt]}: run {d['run']} split {d['split']:05d} ({os.path.basename(str(d['evio']))}), "
-                      f"{d['n_events']} events read,",
-                      f"   {d['n_clusters']} e-p clusters (first in event order; {d['n_ep_split']} in the split), "
-                      f"{d['n_members']} PbWO4 member waveforms,",
-                      f"   {d['n_bad_wf']} bad waveforms (0 or undershoot), {d['n_nohit']} without an in-window pulse, "
-                      f"{d['n_trunc']} truncated -> {d['chi2'].size} fits;",
-                      f"   bank {d['bank']};", f"   time equal to the BM scan hit time (< 1 ps): {d['n_match_bm']} of {d['chi2'].size}", ""]
-        lines += ["Fit (energy_resolution_benchmark.py MF, the time of red_time / cluster_time):",
-                  "  three-stage matched filter + joint fit with the run type's per-module spline template s_m,",
-                  "  model = baseline + db + sum_k A_k s_m(t - t0_k), k <= 6 pulses, |db| <= 1 sigma; time = t0 + t50 of the",
-                  "  largest pulse with 100 < t < 200 ns.",
-                  "chi2 = sum over the fit windows (32 samples from 3 before each onset, unclipped) of (y - model)^2 / V,",
-                  "  V = sigma_ref^2 + 1/12 + (A shape_sigma(t) sqrt(a_band / max(A, 20)))^2 (per-file noise reference,",
-                  "  template shape scatter); dof = N_window - 2 k - 1 (A, t0 per pulse and db).  As pileup_rates.py.",
-                  "Selection: cluster_time e-p sample (ct_common.ep_mask): one cluster > 500 MeV x E/2.24 GeV, pool seed",
-                  "  (r < 200 mm, not rows/cols 15-20), seed >= 200 MeV x kE, elastic-window module set, |E/E' - 1| <= 2.5 s_ref,",
-                  "  not Moller, RF edge; pulses = PbWO4 members of the cluster (BM report dump).",
-                  f"Good: chi2/dof < {GOOD_LT:g}; bad: >= {GOOD_LT:g}.  Examples: {N_SAMPLE} good and {N_SAMPLE} bad drawn at random",
-                  f"  (numpy seed {SEED}).  Bad categories, first that applies: saturated (sample at 4095), pile-up (k >= 2),",
-                  f"  pre-rise dip (a sample of onset sample -2 .. +1 > {DIP_NSIG:g} sigma below the fitted baseline), baseline",
-                  f"  (30-sample baseline > 3 sigma from the per-file reference), low amplitude (A < {LOW_A:g} ADC), shape.",
-                  "Panels: black dots = samples in the fit windows (grey band), grey = outside; red = fit; blue dashed =",
-                  "  single pulses (k >= 2); green = fitted baseline; orange = fitted time."]
-        fig.text(0.05, 0.96, "\n".join(lines), va="top", ha="left", fontsize=7.2, family="monospace")
+        fig.text(0.04, 0.97, "\n".join(cover_lines(data)), va="top", ha="left", fontsize=6.3, family="monospace")
         pdf.savefig(fig)
         plt.close(fig)
-        for rt, d in data.items():
-            s, ss = summary(d["chi2"]), summary(d["chi2"][d["seed"]])
-            bad = d["chi2"] >= GOOD_LT
-            nb = int(bad.sum())
-            cnt = np.bincount(d["cat"][bad], minlength=len(CATS))
-            gi, bi = pick(d["chi2"], N_SAMPLE)
-            cs = np.bincount(d["cat"][bi], minlength=len(CATS))
-            fig, ax0 = plt.subplots(figsize=(8.5, 6))
-            axs = [ax0]
-            ctr = np.sqrt(CHI_EDGES[:-1] * CHI_EDGES[1:])
-            axs[0].step(ctr, s["hist"], where="mid", color="k", label=f"all members (N={s['n']})")
-            axs[0].step(ctr, ss["hist"], where="mid", color="C3", label=f"seeds (N={ss['n']})")
-            axs[0].axvline(GOOD_LT, color="C1", ls="--", lw=1, label=f"chi2/dof = {GOOD_LT:g}")
-            axs[0].set_xscale("log")
-            axs[0].set_yscale("log")
-            axs[0].set_xlabel("chi2/dof (end bins hold under- and overflow)")
-            axs[0].set_ylabel("fits per bin")
-            axs[0].set_title(f"{LABEL[rt]}, run {d['run']} split {d['split']:05d}: chi2/dof of the waveform time fit")
-            axs[0].legend(fontsize=7, loc="upper right")
-            nx = lambda x, t: int((x > t).sum())   # noqa: E731
-            chi, chs = d["chi2"], d["chi2"][d["seed"]]
-            txt = (f"good (<{GOOD_LT:g}): {fmt(int((chi < GOOD_LT).sum()), s['n'])}\n"
-                   f"seeds good: {fmt(int((chs < GOOD_LT).sum()), ss['n'])}\n"
-                   f"median {s['median']:.2f}, q90 {s['q90']:.2f}, q99 {s['q99']:.1f}\n"
-                   f">10: {fmt(nx(chi, 10.0), s['n'], 2)}\n>100: {fmt(nx(chi, 100.0), s['n'], 2)}\nbad {nb}:\n" + "\n".join(f"  {c} {cnt[i]}" for i, c in enumerate(CATS)))
-            axs[0].text(0.62, 0.80, txt, transform=axs[0].transAxes, va="top", fontsize=6.5, family="monospace")
-            fig.tight_layout()
-            pdf.savefig(fig, dpi=150)
-            plt.close(fig)
-            for kind, idx in (("good", gi), ("bad", bi)):
-                for p0 in range(0, max(len(idx), 1), 20):
-                    fig, axs = plt.subplots(5, 4, figsize=(8.5, 11))
-                    for ax, i in zip(axs.flat, idx[p0:p0 + 20]):
-                        panel(ax, d, i, kind == "bad")
-                    for ax in axs.flat[len(idx[p0:p0 + 20]):]:
-                        ax.axis("off")
-                    fig.suptitle(f"{LABEL[rt]} run {d['run']}: {kind} fits (chi2/dof {'<' if kind == 'good' else '>='} {GOOD_LT:g}), "
-                                 f"{p0 + 1}-{min(p0 + 20, len(idx))} of {len(idx)} drawn; x: ns, y: ADC", fontsize=8)
-                    fig.tight_layout(rect=(0, 0, 1, 0.98))
-                    pdf.savefig(fig)
-                    plt.close(fig)
-            md.append(f"| {LABEL[rt]} | {d['run']} / {d['split']:05d} | {d['n_clusters']} | {s['n']} | "
-                      f"{fmt(int((chi < GOOD_LT).sum()), s['n'])} | {s['median']:.2f} | {s['q90']:.2f} / {s['q99']:.1f} | "
-                      f"{fmt(nx(chi, 10.0), s['n'], 2)} | {fmt(nx(chi, 100.0), s['n'], 2)} | "
-                      f"{fmt(int((chs < GOOD_LT).sum()), ss['n'])} (N={ss['n']}) |")
-            amp_rows.append(f"| {LABEL[rt]} | " + " | ".join(
-                pct(d["chi2"][(d["a_main"] >= lo) & (d["a_main"] < hi)] < GOOD_LT) + f" (N={int(((d['a_main'] >= lo) & (d['a_main'] < hi)).sum())})"
-                for lo, hi in zip(A_BINS[:-1], A_BINS[1:])) + " |")
-            flag_rows.append(f"| {LABEL[rt]} | " + " | ".join(f"{pct(f[~bad])} / {pct(f[bad])}" for f in (
-                d["dip"], d["db_clip"], d["a_main"] < LOW_A, d["k"] >= 2)) + " |")
-            cat_rows.append(f"| {LABEL[rt]} | {nb} | " + " | ".join(f"{cnt[i]} ({fmt(cnt[i], nb)})" for i in range(len(CATS)))
-                            + f" | {len(bi)}: " + ", ".join(f"{c} {cs[i]}" for i, c in enumerate(CATS)) + " |")
-    md += ["", "Good fraction per amplitude bin of the timed pulse:", "",
+        for rt, d0 in data.items():
+            for si, (lab, d) in enumerate(samples(d0, members)):
+                chi = d["chi2"]
+                s = summary(chi)
+                bad = chi >= GOOD_LT
+                nb = int(bad.sum())
+                cnt = np.bincount(d["cat"][bad], minlength=len(CATS))
+                gi, bi = pick(chi, N_SAMPLE)
+                cs = np.bincount(d["cat"][bi], minlength=len(CATS))
+                fig, ax = plt.subplots(figsize=(8.5, 6))
+                ctr = np.sqrt(CHI_EDGES[:-1] * CHI_EDGES[1:])
+                ax.step(ctr, s["hist"], where="mid", color="k", label=f"{lab} (N={s['n']})")
+                ax.axvline(GOOD_LT, color="C1", ls="--", lw=1, label=f"chi2/dof = {GOOD_LT:g}")
+                ax.set_xscale("log")
+                ax.set_yscale("log")
+                ax.set_xlabel("chi2/dof (end bins hold under- and overflow)")
+                ax.set_ylabel("fits per bin")
+                ax.set_title(f"{LABEL[rt]}, run {d['run']} split {d['split']:05d}: chi2/dof of the waveform time fit, {lab}", fontsize=9)
+                ax.legend(fontsize=7, loc="upper right")
+                txt = (f"good (<{GOOD_LT:g}): {fmt(int((chi < GOOD_LT).sum()), s['n'])}\n"
+                       f"median {s['median']:.2f}, q90 {s['q90']:.2f}, q99 {s['q99']:.1f}\n"
+                       f">10: {fmt(nx(chi, 10.0), s['n'], 2)}\n>100: {fmt(nx(chi, 100.0), s['n'], 2)}\nbad {nb}:\n"
+                       + "\n".join(f"  {c} {cnt[i]}" for i, c in enumerate(CATS)))
+                ax.text(0.62, 0.80, txt, transform=ax.transAxes, va="top", fontsize=6.5, family="monospace")
+                fig.tight_layout()
+                pdf.savefig(fig)
+                plt.close(fig)
+                for kind, idx in (("good", gi), ("bad", bi)):
+                    for p0 in range(0, max(len(idx), 1), 20):
+                        fig, axs = plt.subplots(5, 4, figsize=(8.5, 11))
+                        for a_, i in zip(axs.flat, idx[p0:p0 + 20]):
+                            panel(a_, d, i, kind == "bad")
+                        for a_ in axs.flat[len(idx[p0:p0 + 20]):]:
+                            a_.axis("off")
+                        if not len(idx):
+                            axs.flat[0].text(0, 0.5, f"no {kind} fit in this sample", fontsize=9)
+                        fig.suptitle(f"{LABEL[rt]} run {d['run']}, {lab}: {kind} fits (chi2/dof {'<' if kind == 'good' else '>='} "
+                                     f"{GOOD_LT:g}), {min(p0 + 1, len(idx))}-{min(p0 + 20, len(idx))} of {len(idx)} drawn "
+                                     f"({nb if kind == 'bad' else s['n'] - nb} exist); x: ns, y: ADC", fontsize=7.5)
+                        fig.tight_layout(rect=(0, 0, 1, 0.98))
+                        pdf.savefig(fig)
+                        plt.close(fig)
+                if si:
+                    continue                                     # md tables: the seed sample only
+                md.append(f"| {LABEL[rt]} | {s['n']} | {fmt(int((chi < GOOD_LT).sum()), s['n'])} | {s['median']:.2f} | "
+                          f"{s['q90']:.2f} / {s['q99']:.1f} | {fmt(nx(chi, 10.0), s['n'], 2)} | {fmt(nx(chi, 100.0), s['n'], 2)} | "
+                          f"{nb} | {len(gi)} / {len(bi)} |")
+                amp_rows.append(f"| {LABEL[rt]} | " + " | ".join(
+                    pct(chi[(d["a_main"] >= lo) & (d["a_main"] < hi)] < GOOD_LT)
+                    + f" (N={int(((d['a_main'] >= lo) & (d['a_main'] < hi)).sum())})" for lo, hi in zip(A_BINS[:-1], A_BINS[1:])) + " |")
+                flag_rows.append(f"| {LABEL[rt]} | " + " | ".join(f"{pct(f[~bad])} / {pct(f[bad])}" for f in (
+                    d["dip"], d["db_clip"], d["a_main"] < LOW_A, d["k"] >= 2)) + " |")
+                cat_rows.append(f"| {LABEL[rt]} | {nb} | " + " | ".join(f"{cnt[i]} ({fmt(cnt[i], nb)})" for i in range(len(CATS)))
+                                + f" | {len(bi)}: " + ", ".join(f"{c} {cs[i]}" for i, c in enumerate(CATS)) + " |")
+    md += ["", "Good fraction of the seed fits per amplitude bin of the timed pulse:", "",
            "| energy | " + " | ".join(f"A {lo:g}-{hi:g} ADC" for lo, hi in zip(A_BINS[:-1], A_BINS[1:])) + " |",
            "|---|" + "---|" * (len(A_BINS) - 1)] + amp_rows
-    md += ["", "Flag rates among good and bad fits (flags not exclusive; dip: pre-rise dip, db clip: baseline offset at its 1 sigma "
-           "clip):", "", "| energy | dip good / bad | db clip good / bad | A < 50 ADC good / bad | k >= 2 good / bad |",
+    md += ["", "Flag rates among good and bad seed fits (flags not exclusive; dip: pre-rise dip, db clip: baseline offset at its "
+           "1 sigma clip):", "", "| energy | dip good / bad | db clip good / bad | A < 50 ADC good / bad | k >= 2 good / bad |",
            "|---|---|---|---|---|"] + flag_rows
-    md += ["", "Bad fits (chi2/dof >= 3) by category (first that applies: saturated, pile-up k >= 2, pre-rise dip, baseline, "
-           "A < 50 ADC, shape), "
-           "all bad fits and the 100 drawn for the PDF:", "",
+    md += ["", "Bad seed fits (chi2/dof >= 3) by category (first that applies: saturated, pile-up k >= 2, pre-rise dip, baseline, "
+           "A < 50 ADC, shape), all bad fits and those drawn for the PDF:", "",
            "| energy | bad fits | " + " | ".join(CATS) + " | drawn |", "|---|---|" + "---|" * len(CATS) + "---|"] + cat_rows
     md_path = HERE / f"results_{STAMP}.md"
     old = md_path.read_text() if md_path.exists() else ""
-    keep = old[old.index("## Observations"):] if "## Observations" in old else ""   # hand-written section survives a rerun
+    keep = old[old.index("## Observations"):] if "## Observations" in old else ""   # hand-written sections survive a rerun
     md_path.write_text("\n".join(md) + "\n" + ("\n" + keep if keep else ""))
-    print(f"[report] {pdf_path} ({pdf_path.stat().st_size / 1e6:.2f} MB), {HERE / f'results_{STAMP}.md'}")
+    print(f"[report] {pdf_path} ({pdf_path.stat().st_size / 1e6:.2f} MB), {md_path}")
 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     sp = ap.add_subparsers(dest="cmd", required=True)
     f = sp.add_parser("fit")
-    f.add_argument("--n-clusters", type=int, default=None, help="default: N_CLUSTERS of the run type")
     f.add_argument("rts", nargs="*", default=list(RUNS))
-    sp.add_parser("report")
+    r = sp.add_parser("report")
+    r.add_argument("--members", action="store_true", help="also the page sets of all PbWO4 members of the member clusters")
     a = ap.parse_args()
     if a.cmd == "fit":
         for rt in a.rts:
-            fit(rt, a.n_clusters or N_CLUSTERS[rt])
+            fit(rt)
     else:
-        report()
+        report(a.members)
 
 
 if __name__ == "__main__":

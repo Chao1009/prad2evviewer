@@ -53,3 +53,13 @@ def test_pick_is_reproducible_and_split():
 def test_fmt_always_shows_an_uncertainty():
     assert W.fmt(0, 100) == "< 0.99 %" and W.fmt(100, 100).startswith("> 99.0")
     assert W.fmt(27950, 28060) == "99.61 ± 0.04 %" and W.fmt(0, 0) == "-"
+
+
+def test_seed_sample_is_default_and_members_optional():
+    n = 6
+    d = dict(k=np.ones(n, int), chi2=np.arange(n, dtype=float), seed=np.array([1, 0, 0, 1, 1, 0], bool),
+             ev=np.array([10, 10, 10, 11, 12, 12]), mod_name=np.array(["W1"] * n), tf=np.arange(n), run=1)
+    (lab, s), = W.samples(d, members=False)
+    assert s["chi2"].tolist() == [0.0, 3.0, 4.0] and s["seed"].all() and s["run"] == 1 and s["mod_name"].size == n
+    sets = W.samples(d, members=True)
+    assert len(sets) == 2 and sets[1][1]["ev"].tolist() == [10, 10, 10, 12, 12]   # members of clusters 10 and 12, seeds included
