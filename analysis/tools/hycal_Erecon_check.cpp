@@ -733,6 +733,22 @@ static bool processRootFile(const std::string &input_file, const RunConfig &run_
                 if (event.cl_nblocks[j] < 3) continue;
                 if (event.matchFlag[j] == 0) continue;
 
+                if (event.n_clusters == 2) {
+                    const MollerEvent moller(
+                        {event.cl_x[0], event.cl_y[0], event.cl_z[0], event.cl_energy[0]},
+                        {event.cl_x[1], event.cl_y[1], event.cl_z[1], event.cl_energy[1]});
+                    const float theta1 = PhysicsTools::GetThetaAngle(
+                        moller.first.x, moller.first.y, moller.first.z);
+                    const float theta2 = PhysicsTools::GetThetaAngle(
+                        moller.second.x, moller.second.y, moller.second.z);
+                    const bool is_moller =
+                        std::isfinite(theta1) && std::isfinite(theta2)
+                        && PhysicsTools::isMoller_kinematic(
+                            theta1, moller.first.E, theta2, moller.second.E, run_config.Ebeam, 0.03f * 2.0f)
+                        && PhysicsTools::isBackToBack(moller, 8.f);
+                    if (!is_moller) continue;
+                }
+
                 HCHit hc_hit;
                 hc_hit.x = event.cl_x[j];
                 hc_hit.y = event.cl_y[j];
@@ -762,11 +778,11 @@ static bool processRootFile(const std::string &input_file, const RunConfig &run_
 
                 VetoHits veto_results[4];
                 if (run_config.Ebeam < 1000.f){
-                    FillVetoResult(event, event.cl_time[0], veto_results);
+                    FillVetoResult(event, event.cl_time[j], veto_results);
                     for (int veto = 0; veto < 4; ++veto) {
                         const VetoHits &hit = veto_results[veto];
                         if (!hit.hit) continue;
-                        result->h1_veto_delta_time[veto]->Fill(event.cl_time[0] - hit.time);
+                        result->h1_veto_delta_time[veto]->Fill(event.cl_time[j] - hit.time);
                         result->h1_veto_integral[veto]->Fill(hit.integral);
                         result->h1_veto_height[veto]->Fill(hit.height);
                     }

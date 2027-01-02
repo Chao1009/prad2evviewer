@@ -708,7 +708,7 @@ long long process_event(TTree *tree, const EventVars_Recon &ev, const fdec::HyCa
             
             if (!is_ep && Ebeam < 1000.f) {
                 VetoHits veto_results[4];
-                FillVetoResult(ev, ev.cl_time[0], veto_results);
+                FillVetoResult(ev, ev.cl_time[j], veto_results);
 
                 const float veto_theta = std::atan2(
                     std::sqrt(hc_hit.x * hc_hit.x + hc_hit.y * hc_hit.y),

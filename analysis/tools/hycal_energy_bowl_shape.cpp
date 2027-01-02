@@ -734,6 +734,23 @@ static bool processRootFile(const std::string &input_file, const RunConfig &run_
 
         if (mode == EnergyMode::Ee) {
             if (event.n_clusters > 2) continue;
+
+            if (event.n_clusters == 2) {
+                const MollerEvent moller(
+                    {event.cl_x[0], event.cl_y[0], event.cl_z[0], event.cl_energy[0]},
+                    {event.cl_x[1], event.cl_y[1], event.cl_z[1], event.cl_energy[1]});
+                const float theta1 = PhysicsTools::GetThetaAngle(
+                    moller.first.x, moller.first.y, moller.first.z);
+                const float theta2 = PhysicsTools::GetThetaAngle(
+                    moller.second.x, moller.second.y, moller.second.z);
+                const bool is_moller =
+                    std::isfinite(theta1) && std::isfinite(theta2)
+                    && PhysicsTools::isMoller_kinematic(
+                        theta1, moller.first.E, theta2, moller.second.E, run_config.Ebeam, 0.03f * 2.0f)
+                    && PhysicsTools::isBackToBack(moller, 8.f);
+                if (!is_moller) continue;
+            }
+
             for (int j = 0; j < event.n_clusters; ++j) {
                 if (event.cl_nblocks[j] < 3) continue;
                 if (event.matchFlag[j] == 0) continue;
@@ -747,7 +764,6 @@ static bool processRootFile(const std::string &input_file, const RunConfig &run_
                 hc_hit.y = event.cl_y[j];
                 hc_hit.z = event.cl_z[j];
                 hc_hit.energy = event.cl_energy[j];
-                if (!InHyCalRing(hc_hit.x, hc_hit.y, 2.0, 16.)) continue;
 
                 VetoHits veto_results[4];
                 if (run_config.Ebeam < 1000.f){
