@@ -31,6 +31,7 @@ struct GEMHit {
     float y = 0.f;
     float z = 0.f;
     uint8_t det_id = 5; // 0-3 for GEM1-GEM4
+    float energy = 0.f; // HyCal energy of the this hit
 };
 
 struct HCHit {
