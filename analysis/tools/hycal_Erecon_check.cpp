@@ -688,7 +688,6 @@ static bool processRootFile(const std::string &input_file, const RunConfig &run_
 
             const auto *mod = hycal.module_by_id(event.cl_center[0]);
             if (!mod) continue;
-            if (PhysicsTools::cut_dead_region(mod->x, mod->y, run_config, hycal)) continue;
             const int module_index = mod->id - 1001;
             if (module_index < 0 || module_index >= 1156) continue;
             const auto [xd_hycal, yd_hycal] = mod->cell_offset(hc_hit.x, hc_hit.y);
