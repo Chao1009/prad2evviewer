@@ -406,9 +406,8 @@ bool PhysicsTools::cut_dead_region(double x, double y,
     for (const auto &name : run_config.hycal_dead_modules) {
         const auto *mod = hycal.module_by_name(name);
         if (!mod || !mod->is_pwo4()) continue;
-        // A dead crystal and its eight neighbors form a 3x3 rectangle.
-        if (x >= mod->x - 1.5 * mod->size_x && x < mod->x + 1.5 * mod->size_x
-            && y >= mod->y - 1.5 * mod->size_y && y < mod->y + 1.5 * mod->size_y)
+        // Exclude a circle of radius 1.5 module widths around the dead crystal.
+        if (std::hypot(x - mod->x, y - mod->y) < 1.5 * mod->size_x)
             return true;
     }
 
