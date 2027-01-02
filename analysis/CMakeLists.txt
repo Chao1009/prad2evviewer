@@ -30,6 +30,7 @@ set(ANA_TOOLS
     hycal_rf_offset_calib nonlinearity calib_5by5 hycal_module_time_calib
     hycal_shower_profile time_recon_check physics_calib leakage_correction_check
     hycal_cluster_density hycal_Erecon_check hycal_Erecon_check_runs
+    general_analysis
     hycal_energy_bowl_shape
     gain_refinement)
 foreach(_t IN LISTS ANA_TOOLS)

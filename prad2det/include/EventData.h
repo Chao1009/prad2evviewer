@@ -283,7 +283,7 @@ struct ReconEventData {
     float    mHit_x[kMaxClusters] = {};
     float    mHit_y[kMaxClusters] = {};
     float    mHit_z[kMaxClusters] = {};
-    float    mHit_gx[kMaxClusters][2] = {};
+    float    mHit_gx[kMaxClusters][2] = {}; // upstream GEM hit (mHit_g*[j][1]), downstream GEM hit (mHit_g*[j][0])
     float    mHit_gy[kMaxClusters][2] = {};
     float    mHit_gz[kMaxClusters][2] = {};
     uint8_t    mHit_gid[kMaxClusters][2] = {}; //det_id for matched GEM hits
